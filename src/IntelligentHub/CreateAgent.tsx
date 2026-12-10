@@ -1,0 +1,707 @@
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import AppLayout from '../Layout/AppLayout'
+import { toast } from '../components/Toast'
+import { agentApi, type AgentUser } from '../api/agentApi'
+import UserAccessPicker from './UserAccessPicker'
+import {
+  knowledgeSourceApi,
+  type CustomApiItem,
+  type DocumentFolderItem,
+  type KnowledgeStatusMap,
+} from '../api/knowledgeSourceApi'
+import { apiIcon, connectorIcon, connectorLabel, docIcon } from './sourceMeta'
+
+const BROWN = '#0B1F4D'
+const ORANGE = '#FF6B00'
+const MUTED = 'rgba(11, 31, 77, 0.6)'
+const BORDER = 'rgba(11, 31, 77, 0.15)'
+
+const STEPS = ['Agent Details', 'Connect Sources', 'Configuration', 'Review & Submit']
+
+const css = `
+@keyframes ca-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.ca-in { animation: ca-in .35s cubic-bezier(.2,.7,.2,1); }
+.ca-input:focus { border-color: ${ORANGE} !important; box-shadow: 0 0 0 3px rgba(245,124,0,.15); }
+.ca-row { transition: background-color .15s, border-color .15s; }
+.ca-row:hover { background-color: rgba(0, 71, 255, 0.08); }
+@media (prefers-reduced-motion: reduce) { .ca-in { animation: none; } }
+`
+
+const inputStyle: CSSProperties = {
+  width: '100%',
+  boxSizing: 'border-box',
+  padding: '10px 12px',
+  fontSize: 14,
+  color: BROWN,
+  borderRadius: 6,
+  border: `1px solid ${BORDER}`,
+  outline: 'none',
+  fontFamily: 'inherit',
+  backgroundColor: '#FFFFFF',
+}
+
+const goToHub = () => window.location.assign('/intelligent-hub')
+
+// ---------- small building blocks ----------
+
+const STEP_INFO = [
+  { hint: 'Name, description and instructions', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0' },
+  { hint: 'Pick the knowledge sources', icon: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' },
+  { hint: 'Check sources and set status', icon: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4' },
+  { hint: 'Confirm and create the agent', icon: 'M9 12l2 2 4-4M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z' },
+]
+
+const stepperCss = `
+@keyframes st-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,179,71,.55); } 50% { box-shadow: 0 0 0 7px rgba(255,179,71,0); } }
+.st-active { animation: st-glow 1.8s ease-out infinite; }
+.st-step { transition: transform .2s, opacity .2s; }
+.st-step.st-click:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .st-active { animation: none; } }
+`
+
+// Header band in the sidebar colour, with a progress bar and the 4 steps
+function Stepper({ current, title, onJump }: { current: number; title: string; onJump: (i: number) => void }) {
+  const pct = Math.round((current / (STEPS.length - 1)) * 100)
+  return (
+    <div style={{ position: 'relative', overflow: 'hidden', padding: '22px 28px 24px', backgroundImage: 'linear-gradient(120deg, #0B1F4D 0%, #4E342E 60%, #1E3A8A 100%)', color: '#FFFFFF' }}>
+      <style>{stepperCss}</style>
+      <span aria-hidden="true" style={{ position: 'absolute', right: -50, top: -70, width: 200, height: 200, borderRadius: '50%', backgroundColor: 'rgba(245,124,0,.15)' }} />
+
+      <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+        <div>
+          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>{title}</h2>
+          <span style={{ fontSize: 13, color: 'rgba(255,255,255,.7)' }}>
+            Step {current + 1} of {STEPS.length} · {STEP_INFO[current].hint}
+          </span>
+        </div>
+        <span style={{ fontSize: 12, fontWeight: 600, color: '#FF8A33' }}>{pct}% complete</span>
+      </div>
+
+      {/* Progress bar */}
+      <div style={{ position: 'relative', height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,.15)', margin: '14px 0 20px' }}>
+        <div style={{ height: '100%', width: `${pct}%`, borderRadius: 2, backgroundImage: 'linear-gradient(90deg, #FF6B00, #FF8A33)', transition: 'width .4s cubic-bezier(.2,.7,.2,1)' }} />
+      </div>
+
+      <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: `repeat(${STEPS.length}, minmax(0, 1fr))`, gap: 12 }}>
+        {STEPS.map((label, i) => {
+          const done = i < current
+          const active = i === current
+          return (
+            <button
+              key={label}
+              type="button"
+              disabled={!done}
+              onClick={() => done && onJump(i)}
+              className={`st-step${done ? ' st-click' : ''}`}
+              title={done ? `Go back to ${label}` : undefined}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                padding: '10px 12px',
+                borderRadius: 10,
+                textAlign: 'left',
+                cursor: done ? 'pointer' : 'default',
+                color: '#FFFFFF',
+                border: `1px solid ${active ? 'rgba(255,179,71,.6)' : 'rgba(255,255,255,.12)'}`,
+                backgroundColor: active ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.04)',
+                opacity: active || done ? 1 : 0.6,
+              }}
+            >
+              <span
+                className={active ? 'st-active' : undefined}
+                style={{
+                  width: 38,
+                  height: 38,
+                  flexShrink: 0,
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  transition: 'all .25s',
+                  color: active ? '#0B1F4D' : '#FFFFFF',
+                  backgroundColor: active ? '#FF8A33' : done ? '#FF6B00' : 'transparent',
+                  border: active || done ? 'none' : '1.5px solid rgba(255,255,255,.4)',
+                }}
+              >
+                <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d={done ? 'm5 12 5 5 9-10' : STEP_INFO[i].icon} />
+                </svg>
+              </span>
+              <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, lineHeight: 1.3 }}>
+                <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0.4, textTransform: 'uppercase', color: active ? '#FF8A33' : 'rgba(255,255,255,.6)' }}>
+                  Step {i + 1}
+                </span>
+                <span style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function Field({ label, required, hint, children }: { label: string; required?: boolean; hint?: string; children: ReactNode }) {
+  return (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <span style={{ fontSize: 13, fontWeight: 600, color: BROWN }}>
+        {label} {required && <span style={{ color: '#C62828' }}>*</span>}
+      </span>
+      {children}
+      {hint && <span style={{ fontSize: 12, color: MUTED }}>{hint}</span>}
+    </label>
+  )
+}
+
+function Checkbox({ checked, onChange }: { checked: boolean; onChange: () => void }) {
+  return (
+    <input
+      type="checkbox"
+      checked={checked}
+      onChange={onChange}
+      style={{ width: 17, height: 17, accentColor: BROWN, cursor: 'pointer', flexShrink: 0, margin: 0 }}
+    />
+  )
+}
+
+function IconBox({ children }: { children: ReactNode }) {
+  return (
+    <span
+      style={{
+        width: 34,
+        height: 34,
+        flexShrink: 0,
+        borderRadius: 6,
+        border: `1px solid ${BORDER}`,
+        backgroundColor: '#FFFFFF',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {children}
+    </span>
+  )
+}
+
+function SourceRow({
+  checked,
+  onToggle,
+  icon,
+  title,
+  subtitle,
+  nested,
+}: {
+  checked: boolean
+  onToggle: () => void
+  icon: ReactNode
+  title: string
+  subtitle?: string
+  nested?: boolean
+}) {
+  return (
+    <label
+      className="ca-row"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        padding: nested ? '8px 12px' : '12px 14px',
+        borderRadius: 6,
+        cursor: 'pointer',
+        border: `1px solid ${checked ? 'rgba(245, 124, 0, 0.55)' : BORDER}`,
+        backgroundColor: checked ? 'rgba(245, 124, 0, 0.06)' : '#FFFFFF',
+      }}
+    >
+      <Checkbox checked={checked} onChange={onToggle} />
+      <IconBox>{icon}</IconBox>
+      <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <span style={{ fontSize: 14, fontWeight: 600, color: BROWN, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</span>
+        {subtitle && <span style={{ fontSize: 12, color: MUTED }}>{subtitle}</span>}
+      </span>
+    </label>
+  )
+}
+
+function SectionTitle({ children, extra }: { children: ReactNode; extra?: ReactNode }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+      <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: BROWN }}>{children}</h3>
+      {extra}
+    </div>
+  )
+}
+
+function Chip({ icon, label, onRemove }: { icon: ReactNode; label: string; onRemove?: () => void }) {
+  return (
+    <span
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 8,
+        padding: '6px 10px',
+        borderRadius: 999,
+        fontSize: 13,
+        fontWeight: 500,
+        color: BROWN,
+        backgroundColor: 'rgba(0, 71, 255, 0.12)',
+        border: '1px solid rgba(0, 71, 255, 0.35)',
+      }}
+    >
+      {icon}
+      {label}
+      {onRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remove ${label}`}
+          style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: MUTED, padding: 0, fontSize: 16, lineHeight: 1 }}
+        >
+          ×
+        </button>
+      )}
+    </span>
+  )
+}
+
+const linkBtn: CSSProperties = { border: 'none', background: 'transparent', color: ORANGE, fontWeight: 600, fontSize: 12, cursor: 'pointer', padding: 0 }
+
+// ---------- page ----------
+
+function CreateAgent() {
+  const editId = useMemo(() => new URLSearchParams(window.location.search).get('id'), [])
+
+  const [step, setStep] = useState(0)
+  const [saving, setSaving] = useState(false)
+  const [loading, setLoading] = useState(true)
+
+  // Step 1
+  const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+  const [instructions, setInstructions] = useState('')
+
+  // Step 2: what is available
+  const [status, setStatus] = useState<KnowledgeStatusMap | null>(null)
+  const [folders, setFolders] = useState<DocumentFolderItem[]>([])
+  const [customApis, setCustomApis] = useState<CustomApiItem[]>([])
+
+  // Step 2: what is picked
+  const [connectors, setConnectors] = useState<string[]>([])
+  const [useFolders, setUseFolders] = useState(false)
+  const [folderIds, setFolderIds] = useState<string[]>([])
+  const [useApis, setUseApis] = useState(false)
+  const [apiIds, setApiIds] = useState<string[]>([])
+
+  // Step 3
+  const [isActive, setIsActive] = useState(true)
+  const [allUsers, setAllUsers] = useState<AgentUser[]>([])
+  const [allowedUserIds, setAllowedUserIds] = useState<string[]>([])
+
+  useEffect(() => {
+    const sources = Promise.all([
+      knowledgeSourceApi.getStatus(),
+      knowledgeSourceApi.listFolders(),
+      knowledgeSourceApi.listCustomApis(),
+    ]).then(([s, f, a]) => {
+      setStatus(s)
+      setFolders(f)
+      setCustomApis(a)
+    })
+
+    // Users list for the access picker (not critical: the agent still works without it)
+    agentApi.users().then(setAllUsers).catch(() => setAllUsers([]))
+
+    const agent = editId
+      ? agentApi.get(editId).then((a) => {
+          setName(a.name)
+          setDescription(a.description)
+          setInstructions(a.instructions)
+          setConnectors(a.connectors)
+          const existingFolders = (a.folders || []).map((f) => f.id)
+          setFolderIds(existingFolders)
+          setUseFolders(existingFolders.length > 0)
+          setApiIds(a.customApis.map((c) => c.id))
+          setUseApis(a.customApis.length > 0)
+          setIsActive(a.isActive)
+          setAllowedUserIds(a.allowedUsers.map((u) => u.id))
+        })
+      : Promise.resolve()
+
+    Promise.all([sources, agent])
+      .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to load data'))
+      .finally(() => setLoading(false))
+  }, [editId])
+
+  const connectedConnectors = useMemo(
+    () => (status ? Object.entries(status).filter(([, v]) => v?.connected) : []),
+    [status],
+  )
+
+  const toggle = (list: string[], set: (v: string[]) => void, id: string) =>
+    set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
+
+  const pickedFolders = useFolders ? folders.filter((f) => folderIds.includes(f.id)) : []
+  const pickedApis = useApis ? customApis.filter((a) => apiIds.includes(a.id)) : []
+  const totalPicked = connectors.length + pickedFolders.length + pickedApis.length
+
+  const validate = (s: number) => {
+    if (s === 0) {
+      if (name.trim().length < 2) return 'Agent name must be at least 2 characters'
+      if (!instructions.trim()) return 'Please add agent instructions'
+    }
+    if (s === 1) {
+      if (useFolders && pickedFolders.length === 0) return 'Select at least one folder, or untick Document Folders'
+      if (useApis && pickedApis.length === 0) return 'Select at least one custom API, or untick Custom APIs'
+      if (totalPicked === 0) return 'Select at least one knowledge source'
+    }
+    if (s === 2 && totalPicked === 0) return 'Select at least one knowledge source'
+    return ''
+  }
+
+  const next = () => {
+    const err = validate(step)
+    if (err) return toast.error(err)
+    setStep((s) => Math.min(s + 1, STEPS.length - 1))
+  }
+
+  const submit = async () => {
+    for (let s = 0; s < 3; s++) {
+      const err = validate(s)
+      if (err) {
+        setStep(s)
+        return toast.error(err)
+      }
+    }
+    setSaving(true)
+    const payload = {
+      name: name.trim(),
+      description: description.trim(),
+      instructions: instructions.trim(),
+      connectors,
+      folderIds: pickedFolders.map((f) => f.id),
+      documentIds: [],
+      customApiIds: pickedApis.map((a) => a.id),
+      isActive,
+      allowedUserIds,
+    }
+    try {
+      if (editId) await agentApi.update(editId, payload)
+      else await agentApi.create(payload)
+      toast.success(editId ? 'Agent updated' : 'Agent created')
+      setTimeout(goToHub, 600)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save agent')
+      setSaving(false)
+    }
+  }
+
+  // ---------- step bodies ----------
+
+  const stepDetails = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 760 }}>
+      <Field label="Agent Name" required>
+        <input className="ca-input" style={inputStyle} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="e.g. Farm Advisor" />
+      </Field>
+      <Field label="Agent Description" hint={`${description.length}/300`}>
+        <textarea
+          className="ca-input"
+          style={{ ...inputStyle, minHeight: 80, resize: 'vertical' }}
+          value={description}
+          maxLength={300}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="A short summary of what this agent does"
+        />
+      </Field>
+      <Field label="Agent Instructions" required hint="Tell the agent how it should answer and what it should focus on.">
+        <textarea
+          className="ca-input"
+          style={{ ...inputStyle, minHeight: 160, resize: 'vertical' }}
+          value={instructions}
+          maxLength={5000}
+          onChange={(e) => setInstructions(e.target.value)}
+          placeholder="e.g. Answer questions using the selected documents. Keep answers short and clear."
+        />
+      </Field>
+    </div>
+  )
+
+  const emptyNote = (text: string) => (
+    <div style={{ padding: '12px 14px', borderRadius: 6, border: `1px dashed ${BORDER}`, fontSize: 13, color: MUTED }}>
+      {text}{' '}
+      <a href="/knowledge-source" style={{ color: ORANGE, fontWeight: 600 }}>
+        Go to Knowledge Source
+      </a>
+    </div>
+  )
+
+  const nestedList = (children: ReactNode) => (
+    <div className="ca-in" style={{ marginLeft: 28, paddingLeft: 14, borderLeft: `2px solid rgba(245, 124, 0, 0.35)`, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {children}
+    </div>
+  )
+
+  const stepSources = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22, maxWidth: 760 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <SectionTitle>Connectors</SectionTitle>
+        {connectedConnectors.length === 0
+          ? emptyNote('No connectors are connected yet.')
+          : connectedConnectors.map(([id, info]) => (
+              <SourceRow
+                key={id}
+                checked={connectors.includes(id)}
+                onToggle={() => toggle(connectors, setConnectors, id)}
+                icon={connectorIcon(id, 20)}
+                title={connectorLabel(id)}
+                subtitle={info.connectedEmail ? `Connected as ${info.connectedEmail}` : 'Connected'}
+              />
+            ))}
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <SectionTitle>Document Folders</SectionTitle>
+        {folders.length === 0 ? (
+          emptyNote('No folders created yet. Create a folder in Knowledge Source -> Internal Documents.')
+        ) : (
+          <>
+            <SourceRow
+              checked={useFolders}
+              onToggle={() => setUseFolders((v) => !v)}
+              icon={docIcon(20)}
+              title="Document Folders"
+              subtitle={`${folders.length} folder${folders.length === 1 ? '' : 's'} available (all files inside selected folders become knowledge)`}
+            />
+            {useFolders &&
+              nestedList(
+                <>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: MUTED }}>
+                    <span>{folderIds.filter((id) => folders.some((f) => f.id === id)).length} selected</span>
+                    <button
+                      type="button"
+                      style={linkBtn}
+                      onClick={() => setFolderIds(pickedFolders.length === folders.length ? [] : folders.map((f) => f.id))}
+                    >
+                      {pickedFolders.length === folders.length ? 'Clear all' : 'Select all'}
+                    </button>
+                  </div>
+                  {folders.map((f) => (
+                    <SourceRow
+                      key={f.id}
+                      nested
+                      checked={folderIds.includes(f.id)}
+                      onToggle={() => toggle(folderIds, setFolderIds, f.id)}
+                      icon={docIcon(18)}
+                      title={f.name}
+                      subtitle={`${f.fileCount} ${f.fileCount === 1 ? 'file' : 'files'}${f.description ? ` · ${f.description}` : ''}`}
+                    />
+                  ))}
+                </>,
+              )}
+          </>
+        )}
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <SectionTitle>Custom APIs</SectionTitle>
+        {customApis.length === 0 ? (
+          emptyNote('No custom APIs added yet.')
+        ) : (
+          <>
+            <SourceRow
+              checked={useApis}
+              onToggle={() => setUseApis((v) => !v)}
+              icon={apiIcon(20)}
+              title="Custom APIs"
+              subtitle={`${customApis.length} API${customApis.length === 1 ? '' : 's'} available`}
+            />
+            {useApis &&
+              nestedList(
+                <>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: MUTED }}>
+                    <span>{pickedApis.length} selected</span>
+                    <button
+                      type="button"
+                      style={linkBtn}
+                      onClick={() => setApiIds(pickedApis.length === customApis.length ? [] : customApis.map((a) => a.id))}
+                    >
+                      {pickedApis.length === customApis.length ? 'Clear all' : 'Select all'}
+                    </button>
+                  </div>
+                  {customApis.map((a) => (
+                    <SourceRow
+                      key={a.id}
+                      nested
+                      checked={apiIds.includes(a.id)}
+                      onToggle={() => toggle(apiIds, setApiIds, a.id)}
+                      icon={apiIcon(18)}
+                      title={a.name}
+                      subtitle={`${a.method} ${a.endpoint}`}
+                    />
+                  ))}
+                </>,
+              )}
+          </>
+        )}
+      </div>
+    </div>
+  )
+
+  const selectedGroups = (removable: boolean) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {connectors.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: MUTED }}>Connectors ({connectors.length})</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {connectors.map((id) => (
+              <Chip key={id} icon={connectorIcon(id, 16)} label={connectorLabel(id)} onRemove={removable ? () => toggle(connectors, setConnectors, id) : undefined} />
+            ))}
+          </div>
+        </div>
+      )}
+      {pickedFolders.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: MUTED }}>Folders ({pickedFolders.length})</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {pickedFolders.map((f) => (
+              <Chip key={f.id} icon={docIcon(16)} label={`${f.name} (${f.fileCount} files)`} onRemove={removable ? () => toggle(folderIds, setFolderIds, f.id) : undefined} />
+            ))}
+          </div>
+        </div>
+      )}
+      {pickedApis.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: MUTED }}>Custom APIs ({pickedApis.length})</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {pickedApis.map((a) => (
+              <Chip key={a.id} icon={apiIcon(16)} label={a.name} onRemove={removable ? () => toggle(apiIds, setApiIds, a.id) : undefined} />
+            ))}
+          </div>
+        </div>
+      )}
+      {totalPicked === 0 && <span style={{ fontSize: 13, color: MUTED }}>No knowledge sources selected. Go back to step 2 to pick some.</span>}
+    </div>
+  )
+
+  const statusToggle = (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '14px 16px', borderRadius: 6, border: `1px solid ${BORDER}` }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <span style={{ fontSize: 14, fontWeight: 600, color: BROWN }}>Agent Status</span>
+        <span style={{ fontSize: 12, color: MUTED }}>Inactive agents are saved but can't be opened.</span>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={isActive}
+        onClick={() => setIsActive((v) => !v)}
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 10, border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }}
+      >
+        <span style={{ fontSize: 13, fontWeight: 600, color: isActive ? '#2E7D32' : MUTED }}>{isActive ? 'Active' : 'Inactive'}</span>
+        <span style={{ position: 'relative', width: 42, height: 24, borderRadius: 999, backgroundColor: isActive ? '#2E7D32' : 'rgba(11, 31, 77,.25)', transition: 'background-color .2s' }}>
+          <span style={{ position: 'absolute', top: 3, left: isActive ? 21 : 3, width: 18, height: 18, borderRadius: '50%', backgroundColor: '#FFFFFF', transition: 'left .2s', boxShadow: '0 1px 3px rgba(0,0,0,.3)' }} />
+        </span>
+      </button>
+    </div>
+  )
+
+  const stepConfig = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 760 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <SectionTitle>Selected Knowledge Sources</SectionTitle>
+        <span style={{ fontSize: 12, color: MUTED, marginTop: -6 }}>Only the sources you picked in step 2 are shown. Remove any you don't need.</span>
+        {selectedGroups(true)}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <SectionTitle>Who can view this agent</SectionTitle>
+        <span style={{ fontSize: 12, color: MUTED, marginTop: -6 }}>
+          Superadmin always has access, and so do you. Only the users you pick here will see this agent in Intelligent Hub.
+        </span>
+        <UserAccessPicker users={allUsers} selected={allowedUserIds} onChange={setAllowedUserIds} />
+      </div>
+      {statusToggle}
+    </div>
+  )
+
+  const reviewRow = (label: string, value: ReactNode) => (
+    <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: 16, padding: '12px 0', borderBottom: `1px solid ${BORDER}` }}>
+      <span style={{ fontSize: 13, fontWeight: 600, color: MUTED }}>{label}</span>
+      <div style={{ fontSize: 14, color: BROWN, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{value}</div>
+    </div>
+  )
+
+  const stepReview = (
+    <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 860 }}>
+      {reviewRow('Agent Name', name || '-')}
+      {reviewRow('Description', description || '-')}
+      {reviewRow('Instructions', instructions || '-')}
+      {reviewRow('Knowledge Sources', selectedGroups(false))}
+      {reviewRow('Access', <UserAccessPicker users={allUsers} selected={allowedUserIds} onChange={setAllowedUserIds} readOnly />)}
+      {reviewRow(
+        'Status',
+        <span style={{ fontWeight: 600, color: isActive ? '#2E7D32' : MUTED }}>{isActive ? 'Active' : 'Inactive'}</span>,
+      )}
+    </div>
+  )
+
+  const bodies = [stepDetails, stepSources, stepConfig, stepReview]
+  const btn: CSSProperties = { height: 40, padding: '0 20px', borderRadius: 6, fontSize: 14, fontWeight: 600, cursor: 'pointer' }
+
+  return (
+    <AppLayout title={editId ? 'Edit Agent' : 'Create Agent'}>
+      <style>{css}</style>
+      <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <button
+          type="button"
+          onClick={goToHub}
+          style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, border: 'none', background: 'transparent', color: MUTED, fontSize: 13, fontWeight: 600, cursor: 'pointer', padding: 0 }}
+        >
+          <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+          Back to Intelligent Hub
+        </button>
+
+        <div style={{ borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', overflow: 'hidden', boxShadow: '0 10px 30px rgba(11, 31, 77, 0.08)' }}>
+          <Stepper current={step} title={editId ? 'Edit Agent' : 'Create Agent'} onJump={setStep} />
+
+          <div style={{ padding: '24px 28px', minHeight: 320 }}>
+            <h3 style={{ margin: '0 0 18px', fontSize: 17, fontWeight: 700, color: BROWN, display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ width: 4, height: 18, borderRadius: 2, backgroundColor: ORANGE }} />{STEPS[step]}</h3>
+            {loading ? (
+              <span style={{ fontSize: 14, color: MUTED }}>Loading...</span>
+            ) : (
+              <div key={step} className="ca-in">
+                {bodies[step]}
+              </div>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '16px 28px', borderTop: `1px solid ${BORDER}`, backgroundColor: 'rgba(0, 71, 255, 0.05)' }}>
+            <button
+              type="button"
+              onClick={() => (step === 0 ? goToHub() : setStep((s) => s - 1))}
+              style={{ ...btn, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', color: BROWN }}
+            >
+              {step === 0 ? 'Cancel' : 'Back'}
+            </button>
+            {step < STEPS.length - 1 ? (
+              <button type="button" onClick={next} disabled={loading} style={{ ...btn, border: 'none', backgroundColor: BROWN, color: '#FFFFFF' }}>
+                Next
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={submit}
+                disabled={saving}
+                style={{ ...btn, border: 'none', backgroundColor: ORANGE, color: '#FFFFFF', opacity: saving ? 0.7 : 1 }}
+              >
+                {saving ? 'Saving...' : editId ? 'Save Changes' : 'Create Agent'}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </AppLayout>
+  )
+}
+
+export default CreateAgent

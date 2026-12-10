@@ -1,0 +1,43 @@
+import type { CSSProperties } from 'react'
+
+export const BROWN = '#0B1F4D'
+export const ORANGE = '#FF6B00'
+export const MUTED = 'rgba(11, 31, 77, 0.6)'
+
+export const card: CSSProperties = {
+  backgroundColor: '#FFFFFF',
+  border: '1px solid rgba(11, 31, 77, 0.12)',
+  borderRadius: 6,
+  padding: 24,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 16,
+  boxSizing: 'border-box',
+}
+
+export const cardTitle: CSSProperties = {
+  margin: 0,
+  fontSize: 16,
+  fontWeight: 700,
+  color: BROWN,
+}
+
+export const cardText: CSSProperties = {
+  margin: 0,
+  fontSize: 13,
+  lineHeight: 1.5,
+  color: MUTED,
+}
+
+export const primaryButton = (disabled = false): CSSProperties => ({
+  height: 42,
+  padding: '0 20px',
+  border: 0,
+  borderRadius: 4,
+  fontSize: 14,
+  fontWeight: 600,
+  color: '#FFFFFF',
+  backgroundColor: BROWN,
+  cursor: disabled ? 'not-allowed' : 'pointer',
+  opacity: disabled ? 0.5 : 1,
+})

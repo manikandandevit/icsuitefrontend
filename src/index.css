@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: "Outfit", sans-serif;
+  font-weight: 500;
+}
+
+input,
+button {
+  font: inherit;
+}
+
+/* Tabbar logo rain on the left side */
+@keyframes logo-rain {
+  from {
+    transform: translateY(-120px) rotate(0deg);
+  }
+  to {
+    transform: translateY(calc(100vh + 120px)) rotate(var(--spin, 0deg));
+  }
+}
+
+.logo-drop {
+  position: absolute;
+  top: 0;
+  animation: logo-rain linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-drop {
+    animation: none;
+    display: none;
+  }
+}
+
