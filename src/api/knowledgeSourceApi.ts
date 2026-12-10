@@ -1,4 +1,4 @@
-import { apiFetch, getAccessToken } from './authApi'
+import { API_BASE, apiFetch, getAccessToken } from './authApi'
 
 export type KnowledgeProvider =
   | 'google_drive'
@@ -153,7 +153,7 @@ export const knowledgeSourceApi = {
 
   async downloadDocument(id: string, fileName: string) {
     const token = getAccessToken()
-    const res = await fetch(`/api/knowledge-source/documents/${id}/download`, {
+    const res = await fetch(`${API_BASE}/api/knowledge-source/documents/${id}/download`, {
       credentials: 'include',
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),

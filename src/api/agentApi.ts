@@ -1,4 +1,4 @@
-import { apiFetch, getAccessToken } from './authApi'
+import { API_BASE, apiFetch, getAccessToken } from './authApi'
 
 export type AgentUser = { id: string; userName: string; email: string; profileImage?: string }
 
@@ -155,7 +155,7 @@ export const agentActionApi = {
   },
   async openAttachment(agentId: string, actionId: string, fileName: string) {
     const token = getAccessToken()
-    const res = await fetch(`/api/agents/${agentId}/actions/${actionId}/attachments/${encodeURIComponent(fileName)}`, {
+    const res = await fetch(`${API_BASE}/api/agents/${agentId}/actions/${actionId}/attachments/${encodeURIComponent(fileName)}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       credentials: 'include',
     })

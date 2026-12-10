@@ -45,6 +45,10 @@ export function hasPermission(
 const TOKEN_KEY = 'csuite_access_token'
 const USER_KEY = 'csuite_user'
 
+export const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+
+const apiUrl = (path: string) => (path.startsWith('http') ? path : `${API_BASE}${path}`)
+
 export function getAccessToken(): string | null {
   return localStorage.getItem(TOKEN_KEY)
 }
@@ -127,7 +131,7 @@ async function getBrowserGeoLocation(): Promise<string> {
 }
 
 async function tryRefreshToken(): Promise<string | null> {
-  const res = await fetch('/api/auth/refresh', {
+  const res = await fetch(apiUrl('/api/auth/refresh'), {
     method: 'POST',
     credentials: 'include',
     headers: {
@@ -159,7 +163,7 @@ export async function apiFetch<T>(
     headers.set('Authorization', `Bearer ${token}`)
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     ...options,
     headers,
     credentials: 'include',
