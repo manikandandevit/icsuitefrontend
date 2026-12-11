@@ -131,7 +131,7 @@ export function AreaChart({
           })}
         <path d={area} fill={`url(#g${id})`} className="cc-fade" />
         <path d={line} fill="none" stroke={color} strokeWidth={2.5} strokeLinecap="round" className="cc-draw" vectorEffect="non-scaling-stroke" style={{ ['--len' as string]: 2000 }} pathLength={2000} />
-        {pts.map(([x, y], i) => (
+        {pts.map(([x], i) => (
           <g key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
             <rect x={x - step / 2} y={0} width={Math.max(step, 10)} height={H} fill="transparent" />
             {hover === i && <line x1={x} x2={x} y1={padTop} y2={H - padBottom} stroke={color} strokeOpacity={0.4} vectorEffect="non-scaling-stroke" />}
