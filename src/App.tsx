@@ -18,10 +18,6 @@ function App() {
   const [unlocked, setUnlocked] = useState({ email: false, password: false })
   const [loading, setLoading] = useState(false)
 
-  // Block copy, cut, paste and drag-drop in the inputs
-  const block = (e: React.SyntheticEvent) => e.preventDefault()
-  const noClipboard = { onCopy: block, onCut: block, onPaste: block, onDrop: block }
-
   const backToLogin = (successMsg = '') => {
     setMode('login')
     setTwoFactorToken(null)
@@ -315,7 +311,6 @@ function App() {
                 autoComplete="off"
                 readOnly={!unlocked.email}
                 onFocus={() => setUnlocked((u) => ({ ...u, email: true }))}
-                {...noClipboard}
                 className="h-12 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] pl-10 pr-3 text-[#0B1F4D] shadow-xs outline-none transition-all placeholder:text-slate-400 hover:border-[#0047FF]/40 focus:border-[#0047FF] focus:bg-white focus:ring-4 focus:ring-[#0047FF]/12"
               />
             </div>
@@ -338,7 +333,6 @@ function App() {
                 autoComplete="new-password"
                 readOnly={!unlocked.password}
                 onFocus={() => setUnlocked((u) => ({ ...u, password: true }))}
-                {...noClipboard}
                 className="h-12 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] pl-10 pr-16 text-[#0B1F4D] shadow-xs outline-none transition-all placeholder:text-slate-400 hover:border-[#0047FF]/40 focus:border-[#0047FF] focus:bg-white focus:ring-4 focus:ring-[#0047FF]/12"
               />
               <button

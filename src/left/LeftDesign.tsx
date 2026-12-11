@@ -1,4 +1,3 @@
-import LogoRain from './LogoRain'
 import { useTick } from './useTick'
 
 // Left side: CSuite hub with orbiting agents, plus small agent chats underneath
@@ -77,8 +76,6 @@ export default function LeftDesign() {
 
   return (
     <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#EEF4FF]">
-      <LogoRain />
-
       <img
         src="/Product%20Logo.png"
         alt="CSuite"
