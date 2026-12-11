@@ -7,6 +7,10 @@ export type AgentItem = {
   ownerId: string
   ownerName: string
   allowedUsers: AgentUser[]
+  capabilities?: string[]
+  executionMode?: 'on_demand' | 'autonomous' | 'hybrid'
+  requireHumanApproval?: boolean
+  automationRules?: AutomationRuleItem[]
   /** True for the creator and superadmins: they can edit, delete and change status */
   canManage: boolean
   name: string
@@ -30,6 +34,9 @@ export type AgentPayload = {
   documentIds: string[]
   customApiIds: string[]
   allowedUserIds: string[]
+  capabilities?: string[]
+  executionMode?: 'on_demand' | 'autonomous' | 'hybrid'
+  requireHumanApproval?: boolean
   isActive: boolean
 }
 
@@ -55,7 +62,21 @@ export const agentApi = {
   },
 }
 
-export type ChatMessageItem = { id: string; role: 'user' | 'agent'; text: string; createdAt: string }
+export type AgentStepItem = { icon: string; label: string; detail?: string }
+export type PendingApprovalItem = {
+  toolName: string
+  summary: string
+  status: 'pending' | 'approved' | 'rejected'
+}
+
+export type ChatMessageItem = {
+  id: string
+  role: 'user' | 'agent'
+  text: string
+  steps?: AgentStepItem[]
+  pendingApproval?: PendingApprovalItem | null
+  createdAt: string
+}
 export type ChatSummary = { id: string; title: string; createdAt: string; updatedAt: string }
 export type ChatDetail = ChatSummary & { messages: ChatMessageItem[] }
 
@@ -78,6 +99,12 @@ export const agentChatApi = {
   },
   send(agentId: string, chatId: string, text: string) {
     return apiFetch<ChatDetail>(`/api/agents/${agentId}/chats/${chatId}/messages`, { method: 'POST', body: JSON.stringify({ text }) })
+  },
+  resolveApproval(agentId: string, chatId: string, messageId: string, decision: 'approve' | 'reject') {
+    return apiFetch<ChatDetail>(`/api/agents/${agentId}/chats/${chatId}/messages/${messageId}/approval`, {
+      method: 'POST',
+      body: JSON.stringify({ decision }),
+    })
   },
 }
 
@@ -164,5 +191,75 @@ export const agentActionApi = {
     const url = URL.createObjectURL(blob)
     window.open(url, '_blank', 'noopener,noreferrer')
     setTimeout(() => URL.revokeObjectURL(url), 60000)
+  },
+}
+
+export type AutomationRuleItem = {
+  id: string
+  name: string
+  condition: string
+  action: string
+  assignedTo?: AgentUser | null
+  enabled: boolean
+}
+
+export type AgentRunItem = {
+  id: string
+  agentId: string
+  triggeredBy: { id: string; userName: string; email: string } | null
+  mode: string
+  status: 'success' | 'error'
+  summary: string
+  steps: AgentStepItem[]
+  error: string
+  durationMs: number
+  createdAt: string
+}
+
+export type AgentOverviewData = {
+  agent: AgentItem
+  stats: {
+    sourcesCount: number
+    totalRuns: number
+    totalChats: number
+    pendingActions: number
+    completedActions: number
+  }
+  latestRun: AgentRunItem | null
+  recentActions: {
+    id: string
+    title: string
+    status: 'pending' | 'completed'
+    assignedByName: string
+    assignedToName: string
+    createdAt: string
+  }[]
+}
+
+export const agentWorkspaceApi = {
+  overview(agentId: string) {
+    return apiFetch<AgentOverviewData>(`/api/agents/${agentId}/overview`)
+  },
+  run(agentId: string) {
+    return apiFetch<AgentRunItem>(`/api/agents/${agentId}/run`, { method: 'POST' })
+  },
+  listRuns(agentId: string) {
+    return apiFetch<AgentRunItem[]>(`/api/agents/${agentId}/runs`)
+  },
+  addRule(agentId: string, payload: { name: string; condition: string; action: string; assignedTo?: string | null }) {
+    return apiFetch<AgentItem>(`/api/agents/${agentId}/automation`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+  },
+  toggleRule(agentId: string, ruleId: string) {
+    return apiFetch<AgentItem>(`/api/agents/${agentId}/automation/${ruleId}/toggle`, {
+      method: 'PATCH',
+    })
+  },
+  deleteRule(agentId: string, ruleId: string) {
+    return apiFetch<AgentItem>(`/api/agents/${agentId}/automation/${ruleId}`, {
+      method: 'DELETE',
+    })
   },
 }

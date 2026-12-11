@@ -1111,10 +1111,20 @@ function KnowledgeSource() {
                         {api.method}
                       </span>
                     </div>
-                    <span style={{ fontSize: 11, color: 'rgba(11, 31, 77, 0.7)', wordBreak: 'break-all' }}>
+                    <span
+                      title={api.endpoint}
+                      style={{
+                        display: 'block',
+                        fontSize: 11,
+                        color: 'rgba(11, 31, 77, 0.6)',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
                       {api.endpoint}
                     </span>
-                    <div style={{ display: 'flex', gap: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <button
                         type="button"
                         disabled={testingId === api.id}
@@ -1152,23 +1162,41 @@ function KnowledgeSource() {
                           Remove
                         </button>
                       )}
+                      {testResult?.id === api.id && (
+                        <button
+                          type="button"
+                          onClick={() => setTestResult(null)}
+                          title="Click to dismiss"
+                          style={{
+                            marginLeft: 'auto',
+                            padding: '3px 8px',
+                            borderRadius: 999,
+                            border: 'none',
+                            backgroundColor:
+                              typeof testResult.body === 'object' &&
+                              testResult.body !== null &&
+                              'error' in testResult.body
+                                ? 'rgba(220, 38, 38, 0.12)'
+                                : 'rgba(22, 163, 74, 0.12)',
+                            color:
+                              typeof testResult.body === 'object' &&
+                              testResult.body !== null &&
+                              'error' in testResult.body
+                                ? '#DC2626'
+                                : '#16A34A',
+                            fontSize: 11,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {typeof testResult.body === 'object' &&
+                          testResult.body !== null &&
+                          'error' in testResult.body
+                            ? `✕ ${String((testResult.body as { error?: unknown }).error || 'Error')}`
+                            : '✓ Connected · OK'}
+                        </button>
+                      )}
                     </div>
-                    {testResult?.id === api.id && (
-                      <pre
-                        style={{
-                          margin: 0,
-                          padding: 8,
-                          borderRadius: 4,
-                          backgroundColor: 'rgba(11, 31, 77, 0.04)',
-                          fontSize: 11,
-                          color: BROWN,
-                          maxHeight: 140,
-                          overflow: 'auto',
-                        }}
-                      >
-                        {JSON.stringify(testResult.body, null, 2)}
-                      </pre>
-                    )}
                   </div>
                 ))
               )}

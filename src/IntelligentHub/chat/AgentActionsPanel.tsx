@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { agentActionApi, type AgentActionItem, type AgentUser } from '../../api/agentApi'
 import { getStoredUser } from '../../api/authApi'
 import { toast } from '../../components/Toast'
@@ -271,19 +271,22 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
   const [pendingFiles, setPendingFiles] = useState<{ fileName: string; mimeType: string; dataBase64: string; size: number }[]>([])
   const [completing, setCompleting] = useState(false)
 
+  const onCountChangeRef = useRef(onCountChange)
+  onCountChangeRef.current = onCountChange
+
   const load = useCallback(async () => {
     if (!agentId) return
     setLoading(true)
     try {
       const list = await agentActionApi.list(agentId)
       setActions(list)
-      onCountChange?.(list.filter((a) => a.status === 'pending').length)
+      onCountChangeRef.current?.(list.filter((a) => a.status === 'pending').length)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to load actions')
     } finally {
       setLoading(false)
     }
-  }, [agentId, onCountChange])
+  }, [agentId])
 
   useEffect(() => {
     load()

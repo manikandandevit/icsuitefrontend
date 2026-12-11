@@ -16,7 +16,26 @@ const ORANGE = '#FF6B00'
 const MUTED = 'rgba(11, 31, 77, 0.6)'
 const BORDER = 'rgba(11, 31, 77, 0.15)'
 
-const STEPS = ['Agent Details', 'Connect Sources', 'Configuration', 'Review & Submit']
+const STEPS = ['Agent Details', 'Connect Sources', 'Capabilities', 'Configuration', 'Review & Submit']
+
+const CAPABILITY_OPTIONS = [
+  { id: 'retrieve_information', title: 'Retrieve information', desc: 'Search connected knowledge sources' },
+  { id: 'analyse_data', title: 'Analyse data', desc: 'Identify patterns and insights' },
+  { id: 'identify_risks', title: 'Identify risks', desc: 'Detect exceptions and abnormalities' },
+  { id: 'forecast_outcomes', title: 'Forecast outcomes', desc: 'Predict future conditions' },
+  { id: 'recommend_actions', title: 'Recommend actions', desc: 'Provide actionable suggestions' },
+  { id: 'generate_reports', title: 'Generate reports', desc: 'Prepare structured reports' },
+  { id: 'execute_tasks', title: 'Execute tasks', desc: 'Perform authorised system actions' },
+  { id: 'automate_workflows', title: 'Automate workflows', desc: 'Execute configured business processes' },
+  { id: 'monitor_alert', title: 'Monitor & alert', desc: 'Monitor conditions and trigger notifications' },
+  { id: 'follow_up_escalate', title: 'Follow-up & escalate', desc: 'Track pending tasks and deadlines' },
+] as const
+
+const EXECUTION_MODES = [
+  { id: 'on_demand', label: 'On demand — user initiates' },
+  { id: 'autonomous', label: 'Autonomous — scheduled or event-driven' },
+  { id: 'hybrid', label: 'Hybrid — manual and automated' },
+] as const
 
 const css = `
 @keyframes ca-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -47,6 +66,7 @@ const goToHub = () => window.location.assign('/intelligent-hub')
 const STEP_INFO = [
   { hint: 'Name, description and instructions', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0' },
   { hint: 'Pick the knowledge sources', icon: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' },
+  { hint: 'Operational abilities & mode', icon: 'M13 2 3 14h9l-1 8 10-12h-9l1-8z' },
   { hint: 'Check sources and set status', icon: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4' },
   { hint: 'Confirm and create the agent', icon: 'M9 12l2 2 4-4M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z' },
 ]
@@ -207,6 +227,8 @@ function SourceRow({
         display: 'flex',
         alignItems: 'center',
         gap: 12,
+        minWidth: 0,
+        overflow: 'hidden',
         padding: nested ? '8px 12px' : '12px 14px',
         borderRadius: 6,
         cursor: 'pointer',
@@ -218,7 +240,11 @@ function SourceRow({
       <IconBox>{icon}</IconBox>
       <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <span style={{ fontSize: 14, fontWeight: 600, color: BROWN, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</span>
-        {subtitle && <span style={{ fontSize: 12, color: MUTED }}>{subtitle}</span>}
+        {subtitle && (
+          <span style={{ fontSize: 12, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {subtitle}
+          </span>
+        )}
       </span>
     </label>
   )
@@ -293,7 +319,12 @@ function CreateAgent() {
   const [useApis, setUseApis] = useState(false)
   const [apiIds, setApiIds] = useState<string[]>([])
 
-  // Step 3
+  // Step 3: Capabilities
+  const [capabilities, setCapabilities] = useState<string[]>(['retrieve_information', 'analyse_data'])
+  const [executionMode, setExecutionMode] = useState<'on_demand' | 'autonomous' | 'hybrid'>('hybrid')
+  const [requireHumanApproval, setRequireHumanApproval] = useState(true)
+
+  // Step 4: Configuration
   const [isActive, setIsActive] = useState(true)
   const [allUsers, setAllUsers] = useState<AgentUser[]>([])
   const [allowedUserIds, setAllowedUserIds] = useState<string[]>([])
@@ -325,6 +356,9 @@ function CreateAgent() {
           setUseApis(a.customApis.length > 0)
           setIsActive(a.isActive)
           setAllowedUserIds(a.allowedUsers.map((u) => u.id))
+          if (a.capabilities) setCapabilities(a.capabilities)
+          if (a.executionMode) setExecutionMode(a.executionMode)
+          if (typeof a.requireHumanApproval === 'boolean') setRequireHumanApproval(a.requireHumanApproval)
         })
       : Promise.resolve()
 
@@ -355,7 +389,7 @@ function CreateAgent() {
       if (useApis && pickedApis.length === 0) return 'Select at least one custom API, or untick Custom APIs'
       if (totalPicked === 0) return 'Select at least one knowledge source'
     }
-    if (s === 2 && totalPicked === 0) return 'Select at least one knowledge source'
+    if (s === 3 && totalPicked === 0) return 'Select at least one knowledge source'
     return ''
   }
 
@@ -366,7 +400,7 @@ function CreateAgent() {
   }
 
   const submit = async () => {
-    for (let s = 0; s < 3; s++) {
+    for (let s = 0; s < 4; s++) {
       const err = validate(s)
       if (err) {
         setStep(s)
@@ -382,6 +416,9 @@ function CreateAgent() {
       folderIds: pickedFolders.map((f) => f.id),
       documentIds: [],
       customApiIds: pickedApis.map((a) => a.id),
+      capabilities,
+      executionMode,
+      requireHumanApproval,
       isActive,
       allowedUserIds,
     }
@@ -442,12 +479,14 @@ function CreateAgent() {
   )
 
   const stepSources = (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22, maxWidth: 760 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <SectionTitle>Connectors</SectionTitle>
-        {connectedConnectors.length === 0
-          ? emptyNote('No connectors are connected yet.')
-          : connectedConnectors.map(([id, info]) => (
+        {connectedConnectors.length === 0 ? (
+          emptyNote('No connectors are connected yet.')
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {connectedConnectors.map(([id, info]) => (
               <SourceRow
                 key={id}
                 checked={connectors.includes(id)}
@@ -457,6 +496,8 @@ function CreateAgent() {
                 subtitle={info.connectedEmail ? `Connected as ${info.connectedEmail}` : 'Connected'}
               />
             ))}
+          </div>
+        )}
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -485,17 +526,19 @@ function CreateAgent() {
                       {pickedFolders.length === folders.length ? 'Clear all' : 'Select all'}
                     </button>
                   </div>
-                  {folders.map((f) => (
-                    <SourceRow
-                      key={f.id}
-                      nested
-                      checked={folderIds.includes(f.id)}
-                      onToggle={() => toggle(folderIds, setFolderIds, f.id)}
-                      icon={docIcon(18)}
-                      title={f.name}
-                      subtitle={`${f.fileCount} ${f.fileCount === 1 ? 'file' : 'files'}${f.description ? ` · ${f.description}` : ''}`}
-                    />
-                  ))}
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                    {folders.map((f) => (
+                      <SourceRow
+                        key={f.id}
+                        nested
+                        checked={folderIds.includes(f.id)}
+                        onToggle={() => toggle(folderIds, setFolderIds, f.id)}
+                        icon={docIcon(18)}
+                        title={f.name}
+                        subtitle={`${f.fileCount} ${f.fileCount === 1 ? 'file' : 'files'}${f.description ? ` · ${f.description}` : ''}`}
+                      />
+                    ))}
+                  </div>
                 </>,
               )}
           </>
@@ -528,17 +571,19 @@ function CreateAgent() {
                       {pickedApis.length === customApis.length ? 'Clear all' : 'Select all'}
                     </button>
                   </div>
-                  {customApis.map((a) => (
-                    <SourceRow
-                      key={a.id}
-                      nested
-                      checked={apiIds.includes(a.id)}
-                      onToggle={() => toggle(apiIds, setApiIds, a.id)}
-                      icon={apiIcon(18)}
-                      title={a.name}
-                      subtitle={`${a.method} ${a.endpoint}`}
-                    />
-                  ))}
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                    {customApis.map((a) => (
+                      <SourceRow
+                        key={a.id}
+                        nested
+                        checked={apiIds.includes(a.id)}
+                        onToggle={() => toggle(apiIds, setApiIds, a.id)}
+                        icon={apiIcon(18)}
+                        title={a.name}
+                        subtitle={`${a.method} · Connected API`}
+                      />
+                    ))}
+                  </div>
                 </>,
               )}
           </>
@@ -604,6 +649,114 @@ function CreateAgent() {
     </div>
   )
 
+  const stepCapabilities = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <SectionTitle>Agent Capabilities</SectionTitle>
+        <span style={{ fontSize: 12, color: MUTED, marginTop: -6 }}>
+          Configure the intelligence and operational capabilities of your AI Agent.
+        </span>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {CAPABILITY_OPTIONS.map((cap) => {
+            const active = capabilities.includes(cap.id)
+            return (
+              <button
+                key={cap.id}
+                type="button"
+                onClick={() => toggle(capabilities, setCapabilities, cap.id)}
+                className="ca-row"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: '12px 14px',
+                  borderRadius: 8,
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                  border: `1px solid ${active ? '#0047FF' : BORDER}`,
+                  backgroundColor: active ? 'rgba(0, 71, 255, 0.06)' : '#FFFFFF',
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: '50%',
+                    flexShrink: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    border: `1.5px solid ${active ? '#0047FF' : BORDER}`,
+                    backgroundColor: active ? '#0047FF' : 'transparent',
+                    color: '#FFFFFF',
+                  }}
+                >
+                  {active && (
+                    <svg viewBox="0 0 24 24" width={12} height={12} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 12.5 10 17l9-10" />
+                    </svg>
+                  )}
+                </span>
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: BROWN }}>{cap.title}</span>
+                  <span style={{ fontSize: 12, color: MUTED }}>{cap.desc}</span>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <SectionTitle>Agent execution mode</SectionTitle>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {EXECUTION_MODES.map((m) => {
+            const active = executionMode === m.id
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setExecutionMode(m.id)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  border: 'none',
+                  background: 'transparent',
+                  padding: '4px 0',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                }}
+              >
+                <span
+                  style={{
+                    width: 18,
+                    height: 18,
+                    borderRadius: '50%',
+                    border: `2px solid ${active ? '#0047FF' : BORDER}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  {active && <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#0047FF' }} />}
+                </span>
+                <span style={{ fontSize: 13, fontWeight: active ? 600 : 500, color: BROWN }}>{m.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer', paddingTop: 4 }}>
+        <Checkbox checked={requireHumanApproval} onChange={() => setRequireHumanApproval((v) => !v)} />
+        <span style={{ fontSize: 13, fontWeight: 600, color: BROWN }}>Require human approval for sensitive actions</span>
+      </label>
+    </div>
+  )
+
   const stepConfig = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 760 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -635,6 +788,18 @@ function CreateAgent() {
       {reviewRow('Description', description || '-')}
       {reviewRow('Instructions', instructions || '-')}
       {reviewRow('Knowledge Sources', selectedGroups(false))}
+      {reviewRow(
+        'Capabilities',
+        capabilities.length > 0
+          ? capabilities
+              .map((id) => CAPABILITY_OPTIONS.find((c) => c.id === id)?.title || id)
+              .join(', ')
+          : '-',
+      )}
+      {reviewRow(
+        'Execution Mode',
+        `${EXECUTION_MODES.find((m) => m.id === executionMode)?.label || executionMode}${requireHumanApproval ? ' · Human approval required' : ''}`,
+      )}
       {reviewRow('Access', <UserAccessPicker users={allUsers} selected={allowedUserIds} onChange={setAllowedUserIds} readOnly />)}
       {reviewRow(
         'Status',
@@ -643,7 +808,7 @@ function CreateAgent() {
     </div>
   )
 
-  const bodies = [stepDetails, stepSources, stepConfig, stepReview]
+  const bodies = [stepDetails, stepSources, stepCapabilities, stepConfig, stepReview]
   const btn: CSSProperties = { height: 40, padding: '0 20px', borderRadius: 6, fontSize: 14, fontWeight: 600, cursor: 'pointer' }
 
   return (

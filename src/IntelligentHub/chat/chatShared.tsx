@@ -171,6 +171,20 @@ export function useAgentChat(agentId: string | null) {
     }
   }
 
+  const resolveApproval = async (messageId: string, decision: 'approve' | 'reject') => {
+    if (!agentId || !active || sending) return
+    setSending(true)
+    try {
+      const updated = await agentChatApi.resolveApproval(agentId, active.id, messageId, decision)
+      setActive(updated)
+      toast.success(decision === 'approve' ? 'Action approved & executed' : 'Action rejected')
+    } catch (err) {
+      toast.error(errMsg(err, 'Failed to process approval'))
+    } finally {
+      setSending(false)
+    }
+  }
+
   // Voice typing: English speech is written into the input live while you talk
   const toggleMic = () => {
     if (listening) {
@@ -214,7 +228,7 @@ export function useAgentChat(agentId: string | null) {
     .map((g) => ({ label: g, items: filtered.filter((c) => groupOf(c.updatedAt) === g) }))
     .filter((g) => g.items.length > 0)
 
-  return { loading, chats, groups, active, openChat, input, setInput, sending, listening, search, setSearch, send, newChat, renameChat, deleteChat, toggleMic }
+  return { loading, chats, groups, active, openChat, input, setInput, sending, listening, search, setSearch, send, resolveApproval, newChat, renameChat, deleteChat, toggleMic }
 }
 
 export type AgentChatState = ReturnType<typeof useAgentChat>

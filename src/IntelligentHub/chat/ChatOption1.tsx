@@ -28,7 +28,7 @@ function HistoryItem({ title, active, onOpen, onRename, onDelete }: HistoryItemP
     <div
       className="ch-hist"
       onClick={() => !editing && onOpen()}
-      style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 8, cursor: 'pointer', fontSize: 13, color: C.brown, fontWeight: active ? 600 : 400, backgroundColor: active ? 'rgba(0, 71, 255,.2)' : 'transparent' }}
+      style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 8, cursor: 'pointer', fontSize: 13, color: C.brown, fontWeight: active ? 600 : 400, backgroundColor: active ? 'rgba(176,137,104,.2)' : 'transparent' }}
     >
       <span style={{ color: active ? C.orange : C.muted, display: 'flex' }}>{Icons.chat(15)}</span>
       {editing ? (
@@ -100,7 +100,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
     agentActionApi
       .list(agent.id)
       .then((list) => setPendingActions(list.filter((a) => a.status === 'pending').length))
-      .catch(() => {})
+      .catch(() => { })
   }, [agent?.id])
 
   return (
@@ -185,103 +185,192 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
             onCountChange={setPendingActions}
           />
         ) : (
-        <>
+          <>
 
-        <div ref={listRef} className="ch-scroll" style={{ flex: 1, overflowY: 'auto', padding: '24px 16px' }}>
-          <div style={{ maxWidth: 760, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
-            {chat.loading && <span style={{ fontSize: 14, color: C.muted, textAlign: 'center' }}>Loading chat...</span>}
-            {messages.map((m) =>
-              m.role === 'user' ? (
-                <div key={m.id} className="ch-in" style={{ alignSelf: 'flex-end', maxWidth: '75%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
-                  <div style={{ padding: '10px 14px', borderRadius: '16px 16px 4px 16px', backgroundColor: C.brown, color: '#FFFFFF', fontSize: 14, lineHeight: 1.55, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                    {m.text}
+            <div ref={listRef} className="ch-scroll" style={{ flex: 1, overflowY: 'auto', padding: '24px 16px' }}>
+              <div style={{ maxWidth: 760, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
+                {chat.loading && <span style={{ fontSize: 14, color: C.muted, textAlign: 'center' }}>Loading chat...</span>}
+                {messages.map((m) =>
+                  m.role === 'user' ? (
+                    <div key={m.id} className="ch-in" style={{ alignSelf: 'flex-end', maxWidth: '75%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+                      <div style={{ padding: '10px 14px', borderRadius: '16px 16px 4px 16px', backgroundColor: C.brown, color: '#FFFFFF', fontSize: 14, lineHeight: 1.55, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                        {m.text}
+                      </div>
+                      {agent?.id && (
+                        <button
+                          type="button"
+                          onClick={() => setAssignText(m.text)}
+                          style={{ border: 'none', background: 'transparent', color: C.muted, fontSize: 11, fontWeight: 600, cursor: 'pointer', padding: '0 4px' }}
+                        >
+                          Assign work
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div key={m.id} className="ch-in" style={{ display: 'flex', gap: 12, alignItems: 'flex-start', maxWidth: '85%' }}>
+                      <AgentAvatar size={30} radius={8} />
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, minWidth: 0 }}>
+                        {m.steps && m.steps.length > 0 && (
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
+                            {m.steps.map((s, idx) => (
+                              <span
+                                key={`${m.id}-step-${idx}`}
+                                title={s.detail || s.label}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 5,
+                                  padding: '3px 9px',
+                                  borderRadius: 999,
+                                  backgroundColor: '#F4F7FC',
+                                  border: `1px solid ${C.border}`,
+                                  fontSize: 11,
+                                  fontWeight: 600,
+                                  color: C.brown,
+                                }}
+                              >
+                                <span>{s.icon}</span>
+                                <span>{s.label}</span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <div style={{ fontSize: 14, lineHeight: 1.65, color: C.brown, paddingTop: 2, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{m.text}</div>
+                        {m.pendingApproval && (
+                          <div
+                            style={{
+                              marginTop: 4,
+                              padding: '10px 12px',
+                              borderRadius: 10,
+                              border: `1px solid ${C.border}`,
+                              backgroundColor: '#F4F7FC',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: 8,
+                              maxWidth: 460,
+                            }}
+                          >
+                            <div style={{ fontSize: 12, fontWeight: 700, color: C.brown }}>
+                              {m.pendingApproval.status === 'pending'
+                                ? 'Approval Required'
+                                : m.pendingApproval.status === 'approved'
+                                  ? '✓ Approved & Executed'
+                                  : '✕ Rejected'}
+                            </div>
+                            <div style={{ fontSize: 12, color: C.muted }}>{m.pendingApproval.summary}</div>
+                            {m.pendingApproval.status === 'pending' && (
+                              <div style={{ display: 'flex', gap: 8 }}>
+                                <button
+                                  type="button"
+                                  disabled={chat.sending}
+                                  onClick={() => chat.resolveApproval(m.id, 'approve')}
+                                  style={{
+                                    height: 30,
+                                    padding: '0 14px',
+                                    borderRadius: 6,
+                                    border: 'none',
+                                    backgroundColor: '#16A34A',
+                                    color: '#FFFFFF',
+                                    fontSize: 12,
+                                    fontWeight: 600,
+                                    cursor: chat.sending ? 'not-allowed' : 'pointer',
+                                  }}
+                                >
+                                  Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={chat.sending}
+                                  onClick={() => chat.resolveApproval(m.id, 'reject')}
+                                  style={{
+                                    height: 30,
+                                    padding: '0 14px',
+                                    borderRadius: 6,
+                                    border: '1px solid rgba(220,38,38,0.35)',
+                                    backgroundColor: '#FFFFFF',
+                                    color: '#DC2626',
+                                    fontSize: 12,
+                                    fontWeight: 600,
+                                    cursor: chat.sending ? 'not-allowed' : 'pointer',
+                                  }}
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        {agent?.id && (
+                          <button
+                            type="button"
+                            onClick={() => setAssignText(m.text)}
+                            style={{ border: 'none', background: 'transparent', color: C.orange, fontSize: 11, fontWeight: 600, cursor: 'pointer', padding: 0 }}
+                          >
+                            + Assign work
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ),
+                )}
+                {chat.sending && (
+                  <div className="ch-in" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                    <AgentAvatar size={30} radius={8} />
+                    <TypingDots />
                   </div>
-                  {agent?.id && (
-                    <button
-                      type="button"
-                      onClick={() => setAssignText(m.text)}
-                      style={{ border: 'none', background: 'transparent', color: C.muted, fontSize: 11, fontWeight: 600, cursor: 'pointer', padding: '0 4px' }}
-                    >
-                      Assign work
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <div key={m.id} className="ch-in" style={{ display: 'flex', gap: 12, alignItems: 'flex-start', maxWidth: '85%' }}>
-                  <AgentAvatar size={30} radius={8} />
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
-                    <div style={{ fontSize: 14, lineHeight: 1.65, color: C.brown, paddingTop: 4, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{m.text}</div>
-                    {agent?.id && (
-                      <button
-                        type="button"
-                        onClick={() => setAssignText(m.text)}
-                        style={{ border: 'none', background: 'transparent', color: C.orange, fontSize: 11, fontWeight: 600, cursor: 'pointer', padding: 0 }}
-                      >
-                        + Assign work
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ),
-            )}
-            {chat.sending && (
-              <div className="ch-in" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                <AgentAvatar size={30} radius={8} />
-                <TypingDots />
+                )}
               </div>
-            )}
-          </div>
-        </div>
-
-        {/* Input */}
-        <div style={{ padding: '12px 16px 18px' }}>
-          <div style={{ maxWidth: 760, margin: '0 auto', display: 'flex', alignItems: 'flex-end', gap: 8, padding: '8px 8px 8px 14px', borderRadius: 18, border: `1px solid ${chat.listening ? C.orange : C.border}`, boxShadow: '0 6px 20px rgba(11, 31, 77,.08)', backgroundColor: '#FFFFFF', transition: 'border-color .2s' }}>
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-              {chat.listening && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 4, color: C.orange, fontSize: 12, fontWeight: 600 }}>
-                  <Waveform bars={10} height={14} /> Listening... speak in English
-                </div>
-              )}
-              <textarea
-                className="ch-input"
-                rows={1}
-                value={chat.input}
-                disabled={!chat.active}
-                onChange={(e) => chat.setInput(e.target.value)}
-                onKeyDown={enterToSend(() => chat.send())}
-                placeholder={chat.listening ? 'Start speaking...' : `Message ${agentName}...`}
-                style={{ resize: 'none', border: 'none', outline: 'none', fontSize: 14, lineHeight: '20px', padding: '9px 0', maxHeight: 140, fontFamily: 'inherit', color: C.brown, background: 'transparent' }}
-              />
             </div>
-            <button
-              type="button"
-              onClick={chat.toggleMic}
-              disabled={!chat.active}
-              className={`ch-btn${chat.listening ? ' ch-ring' : ''}`}
-              aria-label={chat.listening ? 'Stop voice typing' : 'Voice typing'}
-              title={chat.listening ? 'Stop voice typing' : 'Voice typing'}
-              style={roundBtn(chat.listening ? C.orange : 'rgba(0, 71, 255,.15)', chat.listening ? '#FFFFFF' : C.brown, 38)}
-            >
-              {chat.listening ? <span style={{ width: 11, height: 11, borderRadius: 2, backgroundColor: '#FFFFFF' }} /> : Icons.mic()}
-            </button>
-            <button type="button" onClick={() => chat.send()} disabled={!chat.input.trim() || chat.sending || !chat.active} className="ch-btn" aria-label="Send" style={roundBtn(C.orange, '#FFFFFF', 38)}>
-              {Icons.send()}
-            </button>
-          </div>
-        </div>
-        </>
+
+            {/* Input */}
+            <div style={{ padding: '12px 16px 18px' }}>
+              <div style={{ maxWidth: 760, margin: '0 auto', display: 'flex', alignItems: 'flex-end', gap: 8, padding: '8px 8px 8px 14px', borderRadius: 18, border: `1px solid ${chat.listening ? C.orange : C.border}`, boxShadow: '0 6px 20px rgba(62,39,35,.08)', backgroundColor: '#FFFFFF', transition: 'border-color .2s' }}>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                  {chat.listening && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 4, color: C.orange, fontSize: 12, fontWeight: 600 }}>
+                      <Waveform bars={10} height={14} /> Listening... speak in English
+                    </div>
+                  )}
+                  <textarea
+                    className="ch-input"
+                    rows={1}
+                    value={chat.input}
+                    disabled={!chat.active}
+                    onChange={(e) => chat.setInput(e.target.value)}
+                    onKeyDown={enterToSend(() => chat.send())}
+                    placeholder={chat.listening ? 'Start speaking...' : `Message ${agentName}...`}
+                    style={{ resize: 'none', border: 'none', outline: 'none', fontSize: 14, lineHeight: '20px', padding: '9px 0', maxHeight: 140, fontFamily: 'inherit', color: C.brown, background: 'transparent' }}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={chat.toggleMic}
+                  disabled={!chat.active}
+                  className={`ch-btn${chat.listening ? ' ch-ring' : ''}`}
+                  aria-label={chat.listening ? 'Stop voice typing' : 'Voice typing'}
+                  title={chat.listening ? 'Stop voice typing' : 'Voice typing'}
+                  style={roundBtn(chat.listening ? C.orange : 'rgba(0, 71, 255,.15)', chat.listening ? '#FFFFFF' : C.brown, 38)}
+                >
+                  {chat.listening ? <span style={{ width: 11, height: 11, borderRadius: 2, backgroundColor: '#FFFFFF' }} /> : Icons.mic()}
+                </button>
+                <button type="button" onClick={() => chat.send()} disabled={!chat.input.trim() || chat.sending || !chat.active} className="ch-btn" aria-label="Send" style={roundBtn(C.orange, '#FFFFFF', 38)}>
+                  {Icons.send()}
+                </button>
+              </div>
+            </div>
+            </>
         )}
-      </section>
-      {agent?.id && (
-        <AssignWorkModal
-          open={assignText !== null}
-          agentId={agent.id}
-          chatId={chat.active?.id || null}
-          initialText={assignText || ''}
-          onClose={() => setAssignText(null)}
-          onCreated={() => setPendingActions((c) => c + 1)}
-        />
-      )}
+          </section>
+        {agent?.id && (
+          <AssignWorkModal
+            open={assignText !== null}
+            agentId={agent.id}
+            chatId={chat.active?.id || null}
+            initialText={assignText || ''}
+            onClose={() => setAssignText(null)}
+            onCreated={() => setPendingActions((c) => c + 1)}
+          />
+        )}
     </div>
   )
 }
