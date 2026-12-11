@@ -130,22 +130,32 @@ async function getBrowserGeoLocation(): Promise<string> {
   }
 }
 
+let refreshInFlight: Promise<string | null> | null = null
+
 async function tryRefreshToken(): Promise<string | null> {
-  const res = await fetch(apiUrl('/api/auth/refresh'), {
-    method: 'POST',
-    credentials: 'include',
-    headers: {
-      'x-device-location': getClientLocation(),
-    },
-  })
-  if (!res.ok) return null
-  const json = await res.json()
-  const newToken = json?.data?.accessToken as string | undefined
-  if (newToken) {
-    localStorage.setItem(TOKEN_KEY, newToken)
-    return newToken
-  }
-  return null
+  if (refreshInFlight) return refreshInFlight
+  refreshInFlight = (async () => {
+    try {
+      const res = await fetch(apiUrl('/api/auth/refresh'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'x-device-location': getClientLocation(),
+        },
+      })
+      if (!res.ok) return null
+      const json = await res.json()
+      const newToken = json?.data?.accessToken as string | undefined
+      if (newToken) {
+        localStorage.setItem(TOKEN_KEY, newToken)
+        return newToken
+      }
+      return null
+    } finally {
+      refreshInFlight = null
+    }
+  })()
+  return refreshInFlight
 }
 
 export async function apiFetch<T>(
