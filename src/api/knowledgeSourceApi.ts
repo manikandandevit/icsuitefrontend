@@ -9,6 +9,8 @@ export type KnowledgeProvider =
   | 'google_air_quality'
   | 'google_pollen'
   | 'google_earth_engine'
+  | 'acra'
+  | 'crif_bizinsights'
 
 export type ProviderStatus = {
   connected: boolean
@@ -83,6 +85,13 @@ export const knowledgeSourceApi = {
     return apiFetch<null>(`/api/knowledge-source/${provider}`, {
       method: 'DELETE',
     })
+  },
+
+  connectDemo(provider: 'acra' | 'crif_bizinsights') {
+    return apiFetch<{ provider: string; connected: boolean; connectedEmail: string }>(
+      `/api/knowledge-source/demo/${provider}/connect`,
+      { method: 'POST' }
+    )
   },
 
   listCustomApis() {

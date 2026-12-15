@@ -1,7 +1,102 @@
 import { useEffect, useState } from 'react'
-import { agentActionApi } from '../../api/agentApi'
+import { agentActionApi, type AgentReportItem } from '../../api/agentApi'
 import { AgentActionsPanel, AssignWorkModal } from './AgentActionsPanel'
 import { C, Icons, AgentAvatar, TypingDots, Waveform, enterToSend, roundBtn, useAutoScroll, type DesignProps } from './chatShared'
+
+const SECTION_COLORS = [
+  { color: '#0047FF', bg: '#EEF4FF' },
+  { color: '#15803D', bg: 'rgba(22,163,74,0.1)' },
+  { color: '#FF6B00', bg: 'rgba(255,107,0,0.1)' },
+  { color: '#7C3AED', bg: 'rgba(124,58,237,0.1)' },
+  { color: '#DC2626', bg: 'rgba(220,38,38,0.1)' },
+  { color: '#0B1F4D', bg: 'rgba(11,31,77,0.08)' },
+]
+
+function getReportSections(report: AgentReportItem) {
+  if (report.sections && report.sections.length > 0) return report.sections
+  const fallback: { heading: string; points: string[] }[] = []
+  if (report.keyFindings?.length) fallback.push({ heading: 'Key Findings', points: report.keyFindings })
+  if (report.recommendations?.length) fallback.push({ heading: 'Recommendations', points: report.recommendations })
+  return fallback
+}
+
+function buildReportHtml(report: AgentReportItem, agentName: string) {
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const sections = getReportSections(report)
+  const highlightsHtml = report.highlights?.length
+    ? `<div class="kpis">${report.highlights
+        .map((h) => `<div class="kpi"><div class="kpi-val">${esc(h.value)}</div><div class="kpi-lbl">${esc(h.label)}</div></div>`)
+        .join('')}</div>`
+    : ''
+  const sectionsHtml = sections
+    .map((sec, idx) => {
+      const theme = SECTION_COLORS[idx % SECTION_COLORS.length]
+      const listTag = idx % 2 === 0 ? 'ol' : 'ul'
+      return `<h2 style="color:${theme.color}; border-bottom:2px solid ${theme.bg};">${idx + 1}. ${esc(sec.heading)}</h2>
+      <${listTag}>${sec.points.map((p) => `<li>${esc(p)}</li>`).join('')}</${listTag}>`
+    })
+    .join('')
+  const sourcesHtml = report.sourcesCited?.length
+    ? `<div class="sources"><strong>Sources Cited:</strong> ${report.sourcesCited.map(esc).join(' · ')}</div>`
+    : ''
+  return `<!doctype html>
+<html><head><meta charset="utf-8"><title>${esc(report.title)}</title>
+<style>
+  body { font-family: Arial, sans-serif; color: #0B1F4D; max-width: 860px; margin: 36px auto; padding: 0 28px; line-height: 1.6; }
+  .letterhead { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0B1F4D; padding-bottom: 14px; margin-bottom: 20px; }
+  .brand { font-size: 18px; font-weight: 800; color: #0B1F4D; }
+  .brand span { color: #FF6B00; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #EEF4FF; color: #0047FF; font-size: 11px; font-weight: 700; }
+  h1 { margin: 10px 0 4px; font-size: 23px; }
+  .meta { color: #64748B; font-size: 12px; margin-bottom: 18px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0 20px; }
+  .kpi { padding: 12px 14px; border: 1px solid #CBD5E1; border-top: 3px solid #0047FF; border-radius: 8px; background: #F8FAFC; }
+  .kpi-val { font-size: 18px; font-weight: 800; color: #0B1F4D; }
+  .kpi-lbl { font-size: 11px; color: #64748B; margin-top: 2px; }
+  h2 { font-size: 15px; padding-bottom: 6px; margin-top: 22px; }
+  ul, ol { padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  .sources { margin-top: 26px; padding: 10px 14px; background: #F4F7FC; border-radius: 8px; font-size: 12px; color: #475569; }
+  .footer { margin-top: 18px; padding-top: 10px; border-top: 1px solid #E2E8F0; font-size: 11px; color: #64748B; display: flex; justify-content: space-between; }
+  @media print { body { margin: 16px; } }
+</style></head><body>
+  <div class="letterhead">
+    <div class="brand"><span>i</span>C-Suite · Enterprise Intelligence</div>
+    <span class="badge">${esc(report.reportType)} Report</span>
+  </div>
+  <h1>${esc(report.title)}</h1>
+  <div class="meta">Prepared by ${esc(agentName)} · ${new Date(report.generatedAt).toLocaleString()}</div>
+  ${highlightsHtml}
+  <h2 style="color:#0B1F4D; border-bottom:2px solid #E2E8F0;">Executive Summary</h2>
+  <p>${esc(report.executiveSummary)}</p>
+  ${sectionsHtml}
+  ${sourcesHtml}
+  <div class="footer">
+    <span>Confidential — Internal Due Diligence & Executive Briefing</span>
+    <span>Generated via iC-Suite AI</span>
+  </div>
+</body></html>`
+}
+
+function downloadReportFile(report: AgentReportItem, agentName: string) {
+  const html = buildReportHtml(report, agentName)
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `${report.title.replace(/[^a-z0-9-_ ]/gi, '').trim().replace(/\s+/g, '_') || 'Report'}.html`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 10000)
+}
+
+function printReportPdf(report: AgentReportItem, agentName: string) {
+  const win = window.open('', '_blank', 'width=920,height=720')
+  if (!win) return
+  win.document.write(buildReportHtml(report, agentName))
+  win.document.close()
+  win.focus()
+  setTimeout(() => win.print(), 250)
+}
 
 type HistoryItemProps = {
   title: string
@@ -236,6 +331,139 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
                           </div>
                         )}
                         <div style={{ fontSize: 14, lineHeight: 1.65, color: C.brown, paddingTop: 2, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{m.text}</div>
+                    {m.report && (
+                      <div
+                        style={{
+                          marginTop: 6,
+                          padding: '14px 16px',
+                          borderRadius: 12,
+                          border: `1px solid ${C.border}`,
+                          borderLeft: '4px solid #0047FF',
+                          backgroundColor: '#FFFFFF',
+                          boxShadow: '0 4px 14px rgba(11, 31, 77, 0.06)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 10,
+                          width: '100%',
+                          maxWidth: 560,
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+                          <div>
+                            <span style={{ padding: '2px 8px', borderRadius: 999, backgroundColor: '#EEF4FF', color: '#0047FF', fontSize: 10, fontWeight: 700 }}>
+                              {m.report.reportType} Report
+                            </span>
+                            <div style={{ fontSize: 14, fontWeight: 700, color: C.brown, marginTop: 4 }}>{m.report.title}</div>
+                          </div>
+                          <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                            <button
+                              type="button"
+                              onClick={() => m.report && printReportPdf(m.report, agentName)}
+                              style={{
+                                height: 32,
+                                padding: '0 10px',
+                                borderRadius: 8,
+                                border: `1px solid ${C.border}`,
+                                backgroundColor: '#FFFFFF',
+                                color: C.brown,
+                                fontSize: 12,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              🖨 Print / PDF
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => m.report && downloadReportFile(m.report, agentName)}
+                              style={{
+                                height: 32,
+                                padding: '0 12px',
+                                borderRadius: 8,
+                                border: 'none',
+                                backgroundColor: '#0047FF',
+                                color: '#FFFFFF',
+                                fontSize: 12,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              ⬇ Download
+                            </button>
+                          </div>
+                        </div>
+                        {m.report.highlights && m.report.highlights.length > 0 && (
+                          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                            {m.report.highlights.map((h, hIdx) => (
+                              <div
+                                key={hIdx}
+                                style={{
+                                  padding: '8px 10px',
+                                  borderRadius: 8,
+                                  border: `1px solid ${C.border}`,
+                                  borderTop: `2.5px solid ${SECTION_COLORS[hIdx % SECTION_COLORS.length].color}`,
+                                  backgroundColor: '#F8FAFC',
+                                }}
+                              >
+                                <div style={{ fontSize: 14, fontWeight: 800, color: C.brown }}>{h.value}</div>
+                                <div style={{ fontSize: 10.5, color: C.muted, marginTop: 1 }}>{h.label}</div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {m.report.executiveSummary && (
+                          <div style={{ fontSize: 12.5, color: C.brown, lineHeight: 1.55, padding: '8px 10px', borderRadius: 8, backgroundColor: '#F8FAFC' }}>
+                            {m.report.executiveSummary}
+                          </div>
+                        )}
+                        {getReportSections(m.report).map((sec, sIdx) => {
+                          const theme = SECTION_COLORS[sIdx % SECTION_COLORS.length]
+                          return (
+                            <div key={sIdx} style={{ display: 'flex', flexDirection: 'column', gap: 5, paddingTop: 4 }}>
+                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                                <span
+                                  style={{
+                                    padding: '2px 9px',
+                                    borderRadius: 6,
+                                    backgroundColor: theme.bg,
+                                    color: theme.color,
+                                    fontSize: 12,
+                                    fontWeight: 700,
+                                  }}
+                                >
+                                  {sIdx + 1}. {sec.heading}
+                                </span>
+                              </div>
+                              {sIdx % 2 === 0 ? (
+                                <ol style={{ margin: '2px 0 0', paddingLeft: 20, fontSize: 12.5, color: C.brown, lineHeight: 1.55, listStyleType: 'decimal' }}>
+                                  {sec.points.map((pt, pIdx) => (
+                                    <li key={pIdx} style={{ marginBottom: 3 }}>
+                                      {pt}
+                                    </li>
+                                  ))}
+                                </ol>
+                              ) : (
+                                <ul style={{ margin: '2px 0 0', paddingLeft: 20, fontSize: 12.5, color: C.brown, lineHeight: 1.55, listStyleType: 'disc' }}>
+                                  {sec.points.map((pt, pIdx) => (
+                                    <li key={pIdx} style={{ marginBottom: 3 }}>
+                                      {pt}
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          )
+                        })}
+                        <div style={{ marginTop: 4, paddingTop: 8, borderTop: `1px solid ${C.border}`, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 6, fontSize: 11, color: C.muted }}>
+                          <span>
+                            {m.report.sourcesCited?.length
+                              ? `Sources: ${m.report.sourcesCited.join(', ')}`
+                              : `Prepared by ${agentName}`}
+                          </span>
+                          <span>Confidential · iC-Suite</span>
+                        </div>
+                      </div>
+                    )}
                         {m.pendingApproval && (
                           <div
                             style={{

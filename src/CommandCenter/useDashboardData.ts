@@ -53,13 +53,24 @@ export function useDashboardData() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    let settled = false
+    const timer = window.setTimeout(() => {
+      if (!settled) setLoading(false)
+    }, 8000)
+
     Promise.allSettled([
       agentApi.list().then(setAgents),
       insightsApi.get().then(setInsights),
       knowledgeSourceApi.getStatus().then(setStatus),
       knowledgeSourceApi.listDocuments().then(setDocuments),
       knowledgeSourceApi.listCustomApis().then(setCustomApis),
-    ]).finally(() => setLoading(false))
+    ]).finally(() => {
+      settled = true
+      window.clearTimeout(timer)
+      setLoading(false)
+    })
+
+    return () => window.clearTimeout(timer)
   }, [])
 
   return useMemo(() => {

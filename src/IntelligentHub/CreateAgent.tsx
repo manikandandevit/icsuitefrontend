@@ -80,7 +80,7 @@ const stepperCss = `
 `
 
 // Header band in the sidebar colour, with a progress bar and the 4 steps
-function Stepper({ current, title, onJump }: { current: number; title: string; onJump: (i: number) => void }) {
+function Stepper({ current, title, onJump, allowAll = false }: { current: number; title: string; onJump: (i: number) => void; allowAll?: boolean }) {
   const pct = Math.round((current / (STEPS.length - 1)) * 100)
   return (
     <div style={{ position: 'relative', overflow: 'hidden', padding: '22px 28px 24px', backgroundImage: 'linear-gradient(120deg, #0B1F4D 0%, #4E342E 60%, #1E3A8A 100%)', color: '#FFFFFF' }}>
@@ -106,14 +106,15 @@ function Stepper({ current, title, onJump }: { current: number; title: string; o
         {STEPS.map((label, i) => {
           const done = i < current
           const active = i === current
+          const clickable = allowAll ? !active : done
           return (
             <button
               key={label}
               type="button"
-              disabled={!done}
-              onClick={() => done && onJump(i)}
-              className={`st-step${done ? ' st-click' : ''}`}
-              title={done ? `Go back to ${label}` : undefined}
+              disabled={!clickable}
+              onClick={() => clickable && onJump(i)}
+              className={`st-step${clickable ? ' st-click' : ''}`}
+              title={clickable ? `Go to ${label}` : undefined}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -121,11 +122,11 @@ function Stepper({ current, title, onJump }: { current: number; title: string; o
                 padding: '10px 12px',
                 borderRadius: 10,
                 textAlign: 'left',
-                cursor: done ? 'pointer' : 'default',
+                cursor: clickable ? 'pointer' : 'default',
                 color: '#FFFFFF',
                 border: `1px solid ${active ? 'rgba(255,179,71,.6)' : 'rgba(255,255,255,.12)'}`,
                 backgroundColor: active ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.04)',
-                opacity: active || done ? 1 : 0.6,
+                opacity: active || done || allowAll ? 1 : 0.6,
               }}
             >
               <span
@@ -493,7 +494,15 @@ function CreateAgent() {
                 onToggle={() => toggle(connectors, setConnectors, id)}
                 icon={connectorIcon(id, 20)}
                 title={connectorLabel(id)}
-                subtitle={info.connectedEmail ? `Connected as ${info.connectedEmail}` : 'Connected'}
+                subtitle={
+                  id === 'acra'
+                    ? 'Singapore Registry & Financials'
+                    : id === 'crif_bizinsights'
+                      ? 'ACRA Data & Credit Score API'
+                      : info.connectedEmail && info.connectedEmail !== 'Demo Connected'
+                        ? `Connected as ${info.connectedEmail}`
+                        : 'Connected'
+                }
               />
             ))}
           </div>
@@ -827,7 +836,7 @@ function CreateAgent() {
         </button>
 
         <div style={{ borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', overflow: 'hidden', boxShadow: '0 10px 30px rgba(11, 31, 77, 0.08)' }}>
-          <Stepper current={step} title={editId ? 'Edit Agent' : 'Create Agent'} onJump={setStep} />
+          <Stepper current={step} title={editId ? 'Edit Agent' : 'Create Agent'} onJump={setStep} allowAll={Boolean(editId)} />
 
           <div style={{ padding: '24px 28px', minHeight: 320 }}>
             <h3 style={{ margin: '0 0 18px', fontSize: 17, fontWeight: 700, color: BROWN, display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ width: 4, height: 18, borderRadius: 2, backgroundColor: ORANGE }} />{STEPS[step]}</h3>

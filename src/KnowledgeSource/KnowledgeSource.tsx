@@ -146,6 +146,7 @@ function KnowledgeSource() {
   const [documents, setDocuments] = useState<InternalDocumentItem[]>([])
   const [loading, setLoading] = useState(true)
   const [busyProvider, setBusyProvider] = useState<KnowledgeProvider | null>(null)
+  const [connectSuccessModal, setConnectSuccessModal] = useState<{ title: string; subtitle: string } | null>(null)
 
   // Right-side Drawer to preview fetched Drive / Slides / Weather data
   const [previewProvider, setPreviewProvider] = useState<KnowledgeProvider | null>(null)
@@ -235,6 +236,28 @@ function KnowledgeSource() {
       window.location.href = url
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to start Google connection')
+      setBusyProvider(null)
+    }
+  }
+
+  const handleDemoConnect = async (provider: 'acra' | 'crif_bizinsights') => {
+    setBusyProvider(provider)
+    try {
+      await knowledgeSourceApi.connectDemo(provider)
+      await loadStatus()
+      setConnectSuccessModal({
+        title: provider === 'acra' ? 'ACRA Connected' : 'CRIF BizInsights Connected',
+        subtitle:
+          provider === 'acra'
+            ? 'Singapore company profile & XBRL financial data source is ready.'
+            : 'ACRA profile, credit score & risk analytics source is ready.',
+      })
+      window.setTimeout(() => {
+        setConnectSuccessModal(null)
+      }, 2000)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to connect')
+    } finally {
       setBusyProvider(null)
     }
   }
@@ -394,156 +417,10 @@ function KnowledgeSource() {
           status={loading ? 'Checking...' : `${connectedCount} / ${CONNECTORS.length + 2} Connected`}
         />
 
-        {/* 3-Column Grid of Connector Cards */}
+        {/* 4-Column Grid of Connector Cards */}
         <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-            gap: 20,
-          }}
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
         >
-          {CONNECTORS.map((c) => {
-            const info = status?.[c.id]
-            const connected = Boolean(info?.connected)
-            const busy = busyProvider === c.id
-
-            return (
-              <div
-                key={c.id}
-                style={{
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid rgba(11, 31, 77, 0.14)',
-                  borderRadius: 8,
-                  padding: 22,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 14,
-                  boxShadow: '0 2px 8px rgba(11, 31, 77, 0.05)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div
-                    style={{
-                      width: 56,
-                      height: 56,
-                      borderRadius: 10,
-                      backgroundColor: 'rgba(11, 31, 77, 0.04)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    {c.logo}
-                  </div>
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      padding: '3px 10px',
-                      borderRadius: 999,
-                      fontSize: 11,
-                      fontWeight: 600,
-                      color: connected ? '#2E7D32' : 'rgba(11, 31, 77, 0.6)',
-                      backgroundColor: connected ? 'rgba(46, 125, 50, 0.1)' : 'rgba(11, 31, 77, 0.07)',
-                    }}
-                  >
-                    <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
-                    {loading ? 'Checking...' : connected ? 'Connected' : 'Not Connected'}
-                  </span>
-                </div>
-
-                <div>
-                  <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>{c.title}</h2>
-                  <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(11, 31, 77, 0.7)' }}>
-                    {c.subtitle}
-                  </p>
-                  {connected && info?.connectedEmail && (
-                    <p style={{ margin: '8px 0 0', fontSize: 12, fontWeight: 600, color: BROWN }}>
-                      {info.connectedEmail}
-                    </p>
-                  )}
-                </div>
-
-                <div style={{ marginTop: 'auto', display: 'flex', gap: 8 }}>
-                  {!connected ? (
-                    canAdd && (
-                      <button
-                        type="button"
-                        disabled={busy || loading}
-                        onClick={() => handleConnect(c.id)}
-                        style={{
-                          flex: 1,
-                          height: 36,
-                          borderRadius: 4,
-                          border: 0,
-                          backgroundColor: BROWN,
-                          color: '#FFFFFF',
-                          fontSize: 13,
-                          fontWeight: 600,
-                          cursor: busy ? 'wait' : 'pointer',
-                          opacity: busy || loading ? 0.65 : 1,
-                        }}
-                      >
-                        {busy ? 'Connecting...' : 'Connect'}
-                      </button>
-                    )
-                  ) : (
-                    <>
-                      {(c.id === 'google_drive' ||
-                        c.id === 'google_slides' ||
-                        c.id === 'google_weather') && (
-                        <button
-                          type="button"
-                          onClick={() => handleOpenPreview(c.id)}
-                          style={{
-                            flex: 1,
-                            height: 36,
-                            borderRadius: 4,
-                            border: 0,
-                            backgroundColor: BROWN,
-                            color: '#FFFFFF',
-                            fontSize: 13,
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {c.id === 'google_weather' ? 'Test Weather' : 'View Files'}
-                        </button>
-                      )}
-                      {canDelete && (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => handleDisconnect(c.id)}
-                          style={{
-                            flex:
-                              c.id === 'google_drive' ||
-                              c.id === 'google_slides' ||
-                              c.id === 'google_weather'
-                                ? undefined
-                                : 1,
-                            height: 36,
-                            padding: '0 12px',
-                            borderRadius: 4,
-                            border: '1px solid rgba(198, 40, 40, 0.45)',
-                            backgroundColor: '#FFFFFF',
-                            color: '#C62828',
-                            fontSize: 12,
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          Disconnect
-                        </button>
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
-            )
-          })}
-
           {/* Custom API Card (supports multiple custom APIs) */}
           <div
             style={{
@@ -707,6 +584,600 @@ function KnowledgeSource() {
               </button>
             </div>
           </div>
+
+          {/* iHRConnectz Card */}
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1px solid rgba(11, 31, 77, 0.14)',
+              borderRadius: 8,
+              padding: 22,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+              boxShadow: '0 2px 8px rgba(11, 31, 77, 0.05)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 10,
+                  backgroundColor: 'rgba(0, 71, 255, 0.08)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  overflow: 'hidden',
+                }}
+              >
+                <img
+                  src="/ihrconnectz-icon.png"
+                  alt="iHRConnectz"
+                  style={{ width: 44, height: 44, objectFit: 'contain', borderRadius: 8 }}
+                />
+              </div>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '3px 10px',
+                  borderRadius: 999,
+                  fontSize: 11,
+                  fontWeight: 600,
+                  color: 'rgba(11, 31, 77, 0.6)',
+                  backgroundColor: 'rgba(11, 31, 77, 0.07)',
+                }}
+              >
+                <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
+                Not Connected
+              </span>
+            </div>
+
+            <div>
+              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>iHRConnectz</h2>
+              <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(11, 31, 77, 0.7)' }}>
+                Connect HR, employee directory, attendance, and payroll knowledge sources.
+              </p>
+            </div>
+
+            <div style={{ marginTop: 'auto', display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                onClick={() => toast.info('iHRConnectz connector integration coming soon')}
+                style={{
+                  flex: 1,
+                  height: 36,
+                  borderRadius: 4,
+                  border: 0,
+                  backgroundColor: BROWN,
+                  color: '#FFFFFF',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Connect
+              </button>
+            </div>
+          </div>
+
+          {/* iSafety Card */}
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1px solid rgba(11, 31, 77, 0.14)',
+              borderRadius: 8,
+              padding: 22,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+              boxShadow: '0 2px 8px rgba(11, 31, 77, 0.05)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 10,
+                  backgroundColor: 'rgba(255, 107, 0, 0.1)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  overflow: 'hidden',
+                }}
+              >
+                <img
+                  src="/isafety-icon.jpg"
+                  alt="iSafety"
+                  style={{ width: 44, height: 44, objectFit: 'contain', borderRadius: 8 }}
+                />
+              </div>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '3px 10px',
+                  borderRadius: 999,
+                  fontSize: 11,
+                  fontWeight: 600,
+                  color: 'rgba(11, 31, 77, 0.6)',
+                  backgroundColor: 'rgba(11, 31, 77, 0.07)',
+                }}
+              >
+                <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
+                Not Connected
+              </span>
+            </div>
+
+            <div>
+              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>iSafety</h2>
+              <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(11, 31, 77, 0.7)' }}>
+                Connect safety permits, incident reports, gas-test logs, and compliance SOPs.
+              </p>
+            </div>
+
+            <div style={{ marginTop: 'auto', display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                onClick={() => toast.info('iSafety connector integration coming soon')}
+                style={{
+                  flex: 1,
+                  height: 36,
+                  borderRadius: 4,
+                  border: 0,
+                  backgroundColor: BROWN,
+                  color: '#FFFFFF',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Connect
+              </button>
+            </div>
+          </div>
+
+          {/* ACRA Card */}
+          {(() => {
+            const acraConnected = Boolean(status?.acra?.connected)
+            const acraBusy = busyProvider === 'acra'
+            return (
+              <div
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid rgba(11, 31, 77, 0.14)',
+                  borderRadius: 8,
+                  padding: 22,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 14,
+                  boxShadow: '0 2px 8px rgba(11, 31, 77, 0.05)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div
+                    style={{
+                      width: 56,
+                      height: 56,
+                      borderRadius: 10,
+                      backgroundColor: 'rgba(220, 38, 38, 0.08)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <svg viewBox="0 0 48 48" style={{ width: 40, height: 40 }} aria-hidden="true">
+                      <rect x="7" y="14" width="20" height="27" rx="2" fill="#0B1F4D" />
+                      <path d="M12 9h10l3 5H9l3-5Z" fill="#DC2626" />
+                      <rect x="11" y="19" width="4" height="4" rx="0.8" fill="#FFFFFF" />
+                      <rect x="19" y="19" width="4" height="4" rx="0.8" fill="#FFFFFF" />
+                      <rect x="11" y="26" width="4" height="4" rx="0.8" fill="#FFFFFF" />
+                      <rect x="19" y="26" width="4" height="4" rx="0.8" fill="#FFFFFF" />
+                      <rect x="14.5" y="33" width="5" height="8" rx="1" fill="#F59E0B" />
+                      <rect x="29" y="22" width="12" height="19" rx="2" fill="#EEF2FF" stroke="#0B1F4D" strokeWidth="1.6" />
+                      <path d="M32 35v-4M35 35v-7M38 35v-9" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" />
+                    </svg>
+                  </div>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '3px 10px',
+                      borderRadius: 999,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      color: acraConnected ? '#2E7D32' : 'rgba(11, 31, 77, 0.6)',
+                      backgroundColor: acraConnected ? 'rgba(46, 125, 50, 0.1)' : 'rgba(11, 31, 77, 0.07)',
+                    }}
+                  >
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
+                    {loading ? 'Checking...' : acraConnected ? 'Connected' : 'Not Connected'}
+                  </span>
+                </div>
+
+                <div>
+                  <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>ACRA</h2>
+                  <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(11, 31, 77, 0.7)' }}>
+                    Access Singapore company profiles, UEN registry, directors, shareholders, and XBRL financial statements.
+                  </p>
+                </div>
+
+                <div style={{ marginTop: 'auto', display: 'flex', gap: 8 }}>
+                  {!acraConnected ? (
+                    canAdd && (
+                      <button
+                        type="button"
+                        disabled={acraBusy || loading}
+                        onClick={() => handleDemoConnect('acra')}
+                        style={{
+                          flex: 1,
+                          height: 36,
+                          borderRadius: 4,
+                          border: 0,
+                          backgroundColor: BROWN,
+                          color: '#FFFFFF',
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: acraBusy ? 'wait' : 'pointer',
+                          opacity: acraBusy || loading ? 0.65 : 1,
+                        }}
+                      >
+                        {acraBusy ? 'Connecting...' : 'Connect'}
+                      </button>
+                    )
+                  ) : (
+                    <>
+                      <div
+                        style={{
+                          flex: 1,
+                          height: 36,
+                          borderRadius: 4,
+                          backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                          border: '1px solid rgba(46, 125, 50, 0.35)',
+                          color: '#2E7D32',
+                          fontSize: 13,
+                          fontWeight: 600,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 6,
+                        }}
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        Connected
+                      </div>
+                      {canDelete && (
+                        <button
+                          type="button"
+                          disabled={acraBusy}
+                          onClick={() => handleDisconnect('acra')}
+                          style={{
+                            height: 36,
+                            padding: '0 12px',
+                            borderRadius: 4,
+                            border: '1px solid rgba(198, 40, 40, 0.45)',
+                            backgroundColor: '#FFFFFF',
+                            color: '#C62828',
+                            fontSize: 12,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Disconnect
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            )
+          })()}
+
+          {/* CRIF BizInsights Card */}
+          {(() => {
+            const crifConnected = Boolean(status?.crif_bizinsights?.connected)
+            const crifBusy = busyProvider === 'crif_bizinsights'
+            return (
+              <div
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid rgba(11, 31, 77, 0.14)',
+                  borderRadius: 8,
+                  padding: 22,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 14,
+                  boxShadow: '0 2px 8px rgba(11, 31, 77, 0.05)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div
+                    style={{
+                      width: 56,
+                      height: 56,
+                      borderRadius: 10,
+                      backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <svg viewBox="0 0 48 48" style={{ width: 40, height: 40 }} aria-hidden="true">
+                      <path
+                        d="M10 30a14 14 0 1 1 28 0"
+                        fill="none"
+                        stroke="#E2E8F0"
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M10 30a14 14 0 0 1 21-12.1"
+                        fill="none"
+                        stroke="#10B981"
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M31 17.9A14 14 0 0 1 38 30"
+                        fill="none"
+                        stroke="#0047FF"
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                      />
+                      <circle cx="24" cy="30" r="3" fill="#0B1F4D" />
+                      <path d="M24 30l8-7" stroke="#0B1F4D" strokeWidth="2.4" strokeLinecap="round" />
+                      <rect x="11" y="36" width="26" height="5" rx="2.5" fill="#0B1F4D" opacity="0.12" />
+                      <rect x="11" y="36" width="18" height="5" rx="2.5" fill="#10B981" />
+                    </svg>
+                  </div>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '3px 10px',
+                      borderRadius: 999,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      color: crifConnected ? '#2E7D32' : 'rgba(11, 31, 77, 0.6)',
+                      backgroundColor: crifConnected ? 'rgba(46, 125, 50, 0.1)' : 'rgba(11, 31, 77, 0.07)',
+                    }}
+                  >
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
+                    {loading ? 'Checking...' : crifConnected ? 'Connected' : 'Not Connected'}
+                  </span>
+                </div>
+
+                <div>
+                  <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>CRIF BizInsights</h2>
+                  <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(11, 31, 77, 0.7)' }}>
+                    Connect ACRA profiles, credit scores, risk ratings, payment performance, and XBRL financial insights.
+                  </p>
+                </div>
+
+                <div style={{ marginTop: 'auto', display: 'flex', gap: 8 }}>
+                  {!crifConnected ? (
+                    canAdd && (
+                      <button
+                        type="button"
+                        disabled={crifBusy || loading}
+                        onClick={() => handleDemoConnect('crif_bizinsights')}
+                        style={{
+                          flex: 1,
+                          height: 36,
+                          borderRadius: 4,
+                          border: 0,
+                          backgroundColor: BROWN,
+                          color: '#FFFFFF',
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: crifBusy ? 'wait' : 'pointer',
+                          opacity: crifBusy || loading ? 0.65 : 1,
+                        }}
+                      >
+                        {crifBusy ? 'Connecting...' : 'Connect'}
+                      </button>
+                    )
+                  ) : (
+                    <>
+                      <div
+                        style={{
+                          flex: 1,
+                          height: 36,
+                          borderRadius: 4,
+                          backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                          border: '1px solid rgba(46, 125, 50, 0.35)',
+                          color: '#2E7D32',
+                          fontSize: 13,
+                          fontWeight: 600,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 6,
+                        }}
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        Connected
+                      </div>
+                      {canDelete && (
+                        <button
+                          type="button"
+                          disabled={crifBusy}
+                          onClick={() => handleDisconnect('crif_bizinsights')}
+                          style={{
+                            height: 36,
+                            padding: '0 12px',
+                            borderRadius: 4,
+                            border: '1px solid rgba(198, 40, 40, 0.45)',
+                            backgroundColor: '#FFFFFF',
+                            color: '#C62828',
+                            fontSize: 12,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Disconnect
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            )
+          })()}
+
+          {CONNECTORS.map((c) => {
+            const info = status?.[c.id]
+            const connected = Boolean(info?.connected)
+            const busy = busyProvider === c.id
+
+            return (
+              <div
+                key={c.id}
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid rgba(11, 31, 77, 0.14)',
+                  borderRadius: 8,
+                  padding: 22,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 14,
+                  boxShadow: '0 2px 8px rgba(11, 31, 77, 0.05)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div
+                    style={{
+                      width: 56,
+                      height: 56,
+                      borderRadius: 10,
+                      backgroundColor: 'rgba(11, 31, 77, 0.04)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {c.logo}
+                  </div>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '3px 10px',
+                      borderRadius: 999,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      color: connected ? '#2E7D32' : 'rgba(11, 31, 77, 0.6)',
+                      backgroundColor: connected ? 'rgba(46, 125, 50, 0.1)' : 'rgba(11, 31, 77, 0.07)',
+                    }}
+                  >
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
+                    {loading ? 'Checking...' : connected ? 'Connected' : 'Not Connected'}
+                  </span>
+                </div>
+
+                <div>
+                  <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>{c.title}</h2>
+                  <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(11, 31, 77, 0.7)' }}>
+                    {c.subtitle}
+                  </p>
+                  {connected && info?.connectedEmail && (
+                    <p style={{ margin: '8px 0 0', fontSize: 12, fontWeight: 600, color: BROWN }}>
+                      {info.connectedEmail}
+                    </p>
+                  )}
+                </div>
+
+                <div style={{ marginTop: 'auto', display: 'flex', gap: 8 }}>
+                  {!connected ? (
+                    canAdd && (
+                      <button
+                        type="button"
+                        disabled={busy || loading}
+                        onClick={() => handleConnect(c.id)}
+                        style={{
+                          flex: 1,
+                          height: 36,
+                          borderRadius: 4,
+                          border: 0,
+                          backgroundColor: BROWN,
+                          color: '#FFFFFF',
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: busy ? 'wait' : 'pointer',
+                          opacity: busy || loading ? 0.65 : 1,
+                        }}
+                      >
+                        {busy ? 'Connecting...' : 'Connect'}
+                      </button>
+                    )
+                  ) : (
+                    <>
+                      {(c.id === 'google_drive' ||
+                        c.id === 'google_slides' ||
+                        c.id === 'google_weather') && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenPreview(c.id)}
+                          style={{
+                            flex: 1,
+                            height: 36,
+                            borderRadius: 4,
+                            border: 0,
+                            backgroundColor: BROWN,
+                            color: '#FFFFFF',
+                            fontSize: 13,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {c.id === 'google_weather' ? 'Test Weather' : 'View Files'}
+                        </button>
+                      )}
+                      {canDelete && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleDisconnect(c.id)}
+                          style={{
+                            flex:
+                              c.id === 'google_drive' ||
+                              c.id === 'google_slides' ||
+                              c.id === 'google_weather'
+                                ? undefined
+                                : 1,
+                            height: 36,
+                            padding: '0 12px',
+                            borderRadius: 4,
+                            border: '1px solid rgba(198, 40, 40, 0.45)',
+                            backgroundColor: '#FFFFFF',
+                            color: '#C62828',
+                            fontSize: 12,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Disconnect
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            )
+          })}
         </div>
       </div>
 
@@ -1530,6 +2001,105 @@ function KnowledgeSource() {
           </div>
         </div>
       </div>
+
+      {connectSuccessModal && (
+        <div
+          onClick={() => setConnectSuccessModal(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            backgroundColor: 'rgba(11, 31, 77, 0.38)',
+            backdropFilter: 'blur(3px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+          }}
+        >
+          <style>{`
+            @keyframes ksPopIn {
+              0% { opacity: 0; transform: scale(0.82); }
+              70% { opacity: 1; transform: scale(1.03); }
+              100% { opacity: 1; transform: scale(1); }
+            }
+            @keyframes ksCircleDraw {
+              0% { stroke-dashoffset: 166; }
+              100% { stroke-dashoffset: 0; }
+            }
+            @keyframes ksCheckDraw {
+              0% { stroke-dashoffset: 48; }
+              100% { stroke-dashoffset: 0; }
+            }
+            @keyframes ksPulseRing {
+              0% { transform: scale(0.92); opacity: 0.55; }
+              100% { transform: scale(1.45); opacity: 0; }
+            }
+          `}</style>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: 16,
+              padding: '34px 38px',
+              maxWidth: 360,
+              width: '100%',
+              textAlign: 'center',
+              boxShadow: '0 24px 60px rgba(11, 31, 77, 0.22)',
+              animation: 'ksPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 14,
+            }}
+          >
+            <div style={{ position: 'relative', width: 76, height: 76, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  borderRadius: '50%',
+                  backgroundColor: 'rgba(22, 163, 74, 0.22)',
+                  animation: 'ksPulseRing 1.1s ease-out infinite',
+                }}
+              />
+              <svg viewBox="0 0 52 52" style={{ width: 72, height: 72, position: 'relative' }} aria-hidden="true">
+                <circle cx="26" cy="26" r="24" fill="#DCFCE7" />
+                <circle
+                  cx="26"
+                  cy="26"
+                  r="23"
+                  fill="none"
+                  stroke="#16A34A"
+                  strokeWidth="2.8"
+                  strokeDasharray="166"
+                  strokeDashoffset="166"
+                  style={{ animation: 'ksCircleDraw 0.45s cubic-bezier(0.65, 0, 0.45, 1) forwards' }}
+                />
+                <path
+                  fill="none"
+                  stroke="#15803D"
+                  strokeWidth="3.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15 27l7 7 15-15"
+                  strokeDasharray="48"
+                  strokeDashoffset="48"
+                  style={{ animation: 'ksCheckDraw 0.32s cubic-bezier(0.65, 0, 0.45, 1) 0.32s forwards' }}
+                />
+              </svg>
+            </div>
+            <div>
+              <h3 style={{ margin: 0, fontSize: 19, fontWeight: 700, color: BROWN }}>
+                {connectSuccessModal.title}
+              </h3>
+              <p style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.45, color: 'rgba(11, 31, 77, 0.7)' }}>
+                {connectSuccessModal.subtitle}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </AppLayout>
   )
 }

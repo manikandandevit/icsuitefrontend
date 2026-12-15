@@ -69,12 +69,35 @@ export type PendingApprovalItem = {
   status: 'pending' | 'approved' | 'rejected'
 }
 
+export type AgentReportSection = {
+  heading: string
+  points: string[]
+}
+
+export type AgentReportHighlight = {
+  label: string
+  value: string
+}
+
+export type AgentReportItem = {
+  title: string
+  reportType: string
+  executiveSummary: string
+  highlights?: AgentReportHighlight[]
+  sections?: AgentReportSection[]
+  sourcesCited?: string[]
+  keyFindings?: string[]
+  recommendations?: string[]
+  generatedAt: string
+}
+
 export type ChatMessageItem = {
   id: string
   role: 'user' | 'agent'
   text: string
   steps?: AgentStepItem[]
   pendingApproval?: PendingApprovalItem | null
+  report?: AgentReportItem | null
   createdAt: string
 }
 export type ChatSummary = { id: string; title: string; createdAt: string; updatedAt: string }
