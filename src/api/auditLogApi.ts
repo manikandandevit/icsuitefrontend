@@ -9,6 +9,13 @@ export type AuditLogItem = {
   target: string
   status: 'SUCCESS' | 'FAILED'
   meta: LastLoginMeta
+  aiUsage?: {
+    provider: string
+    model: string
+    promptTokens: number
+    completionTokens: number
+    totalTokens: number
+  } | null
   createdAt: string
 }
 

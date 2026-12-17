@@ -1,4 +1,5 @@
 import { API_BASE, apiFetch, getAccessToken } from './authApi'
+import { downloadsApi } from './downloadsApi'
 
 export type AgentUser = { id: string; userName: string; email: string; profileImage?: string }
 
@@ -13,11 +14,28 @@ export type AgentItem = {
   automationRules?: AutomationRuleItem[]
   /** True for the creator and superadmins: they can edit, delete and change status */
   canManage: boolean
+  aiConfig?: {
+    provider: '' | 'groq' | 'openrouter' | 'openai'
+    model: string
+    hasApiKey: boolean
+    maskedApiKey: string
+  }
+  tokenUsage?: {
+    promptTokens: number
+    completionTokens: number
+    totalTokens: number
+    lastProvider: string
+    lastModel: string
+  }
   name: string
+  platform?: 'vanden' | 'isafety' | 'agriculture'
   description: string
   instructions: string
+  purpose?: string
+  control?: string
   isActive: boolean
   connectors: string[]
+  driveFileIds?: string[]
   folders?: { id: string; name: string }[]
   documents: { id: string; title: string }[]
   customApis: { id: string; name: string }[]
@@ -27,9 +45,13 @@ export type AgentItem = {
 
 export type AgentPayload = {
   name: string
+  platform?: 'vanden' | 'isafety' | 'agriculture'
   description: string
   instructions: string
+  purpose?: string
+  control?: string
   connectors: string[]
+  driveFileIds?: string[]
   folderIds?: string[]
   documentIds: string[]
   customApiIds: string[]
@@ -37,6 +59,11 @@ export type AgentPayload = {
   capabilities?: string[]
   executionMode?: 'on_demand' | 'autonomous' | 'hybrid'
   requireHumanApproval?: boolean
+  aiConfig?: {
+    provider: '' | 'groq' | 'openrouter' | 'openai'
+    apiKey?: string
+    model?: string
+  }
   isActive: boolean
 }
 
@@ -70,8 +97,11 @@ export type PendingApprovalItem = {
 }
 
 export type AgentReportSection = {
-  heading: string
-  points: string[]
+  heading?: string
+  paragraphs?: string[]
+  points?: string[]
+  numbered?: boolean
+  table?: { columns: string[]; rows: string[][] }
 }
 
 export type AgentReportHighlight = {
@@ -82,7 +112,8 @@ export type AgentReportHighlight = {
 export type AgentReportItem = {
   title: string
   reportType: string
-  executiveSummary: string
+  // Only on documents saved before sections could hold paragraphs
+  executiveSummary?: string
   highlights?: AgentReportHighlight[]
   sections?: AgentReportSection[]
   sourcesCited?: string[]
@@ -203,7 +234,7 @@ export const agentActionApi = {
       method: 'DELETE',
     })
   },
-  async openAttachment(agentId: string, actionId: string, fileName: string) {
+  async openAttachment(agentId: string, actionId: string, fileName: string, title: string) {
     const token = getAccessToken()
     const res = await fetch(`${API_BASE}/api/agents/${agentId}/actions/${actionId}/attachments/${encodeURIComponent(fileName)}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -214,6 +245,7 @@ export const agentActionApi = {
     const url = URL.createObjectURL(blob)
     window.open(url, '_blank', 'noopener,noreferrer')
     setTimeout(() => URL.revokeObjectURL(url), 60000)
+    void downloadsApi.record({ kind: 'attachment', agentId, actionId, fileName, title })
   },
 }
 

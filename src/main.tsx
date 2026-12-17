@@ -13,6 +13,8 @@ import IntelligentHub from './IntelligentHub/IntelligentHub.tsx'
 import CreateAgent from './IntelligentHub/CreateAgent.tsx'
 import AgentChat from './IntelligentHub/chat/AgentChat.tsx'
 import CommandCenter from './CommandCenter/CommandCenter.tsx'
+import Settings from './Settings/Settings.tsx'
+import Reports from './Reports/Reports.tsx'
 import { getAccessToken, getStoredUser, hasPermission } from './api/authApi.ts'
 import { ToastContainer } from './components/Toast.tsx'
 
@@ -29,6 +31,8 @@ const protectedRoutes: Record<string, ComponentType> = {
   '/intelligent-hub/create': CreateAgent,
   '/intelligent-hub/chat': AgentChat,
   '/command-center': CommandCenter,
+  '/settings': Settings,
+  '/reports': Reports,
 }
 
 const path = window.location.pathname

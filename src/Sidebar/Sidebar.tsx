@@ -28,6 +28,17 @@ const navItems: NavItem[] = [
     icon: 'M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2ZM9 4h2v5l-1-.75L9 9V4Zm9 16H6V4h1v9l3-2.25L13 13V4h5v16Z',
   },
   {
+    label: 'Upload Document',
+    href: '/knowledge-source/documents',
+    moduleKey: 'knowledge_source',
+    icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm-1 13v4h-2v-4H8l4-4 4 4h-3Zm0-6V3.5L18.5 9H13Z',
+  },
+  {
+    label: 'Reports',
+    href: '/reports',
+    icon: 'M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2ZM9 17H7v-7h2v7Zm4 0h-2V7h2v10Zm4 0h-2v-4h2v4Z',
+  },
+  {
     label: 'Teams & Permission',
     href: '/team-permission',
     moduleKey: 'teams_permission',
@@ -38,6 +49,11 @@ const navItems: NavItem[] = [
     href: '/audit-log',
     moduleKey: 'audit_log',
     icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm2 16H8v-2h8v2Zm0-4H8v-2h8v2Zm-3-5V3.5L18.5 9H13Z',
+  },
+  {
+    label: 'Settings',
+    href: '/settings',
+    icon: 'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.02 7.02 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54a7.02 7.02 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.58-.24 1.12-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z',
   },
 ]
 
@@ -120,7 +136,9 @@ function Sidebar({ collapsed }: Props) {
       {tip && <SidebarTooltip tip={tip} />}
       <nav className="flex flex-col gap-1.5">
         {visibleItems.map((item) => {
-          const active = currentPath === item.href || currentPath.startsWith(`${item.href}/`)
+          const active =
+            currentPath === item.href ||
+            (item.href !== '/knowledge-source' && currentPath.startsWith(`${item.href}/`))
           return (
             <a
               key={item.href}

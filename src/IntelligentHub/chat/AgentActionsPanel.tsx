@@ -654,7 +654,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
                           onClick={() =>
                             agentId &&
                             agentActionApi
-                              .openAttachment(agentId, selected.id, att.fileName)
+                              .openAttachment(agentId, selected.id, att.fileName, att.originalName)
                               .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to open file'))
                           }
                           style={{

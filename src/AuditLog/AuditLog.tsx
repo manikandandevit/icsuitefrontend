@@ -16,6 +16,8 @@ const MODULE_OPTIONS = [
   { value: 'TEAMS', label: 'Teams' },
   { value: 'PERMISSIONS', label: 'Permissions' },
   { value: 'KNOWLEDGE_SOURCE', label: 'Knowledge Source' },
+  { value: 'INTELLIGENT_HUB', label: 'Intelligent Hub' },
+  { value: 'SETTINGS', label: 'Settings' },
 ]
 
 type StatusFilter = 'ALL' | 'SUCCESS' | 'FAILED'
@@ -409,6 +411,7 @@ function AuditLog() {
                   <th style={{ padding: '11px 14px', fontWeight: 600 }}>User Name</th>
                   <th style={{ padding: '11px 14px', fontWeight: 600 }}>Role</th>
                   <th style={{ padding: '11px 14px', fontWeight: 600 }}>Action</th>
+                  <th style={{ padding: '11px 14px', fontWeight: 600 }}>AI / Tokens</th>
                   <th style={{ padding: '11px 14px', fontWeight: 600, width: 120 }}>Status</th>
                   <th style={{ padding: '11px 14px', fontWeight: 600, width: 140 }}>Date &amp; Time</th>
                   <th style={{ padding: '11px 14px', fontWeight: 600, width: 100, textAlign: 'right' }}>Actions</th>
@@ -432,6 +435,20 @@ function AuditLog() {
                         {log.roleName || '—'}
                       </td>
                       <td style={{ padding: '11px 14px', color: BROWN, fontWeight: 500 }}>{log.action}</td>
+                      <td style={{ padding: '10px 14px', lineHeight: 1.35 }}>
+                        {log.aiUsage && log.aiUsage.totalTokens > 0 ? (
+                          <div>
+                            <div style={{ fontSize: 12, fontWeight: 700, color: BROWN }}>
+                              {log.aiUsage.totalTokens.toLocaleString()} tokens
+                            </div>
+                            <div style={{ fontSize: 11, color: 'rgba(11, 31, 77, 0.65)' }}>
+                              {log.aiUsage.provider.toUpperCase()} · {log.aiUsage.model}
+                            </div>
+                          </div>
+                        ) : (
+                          <span style={{ color: 'rgba(11, 31, 77, 0.4)' }}>—</span>
+                        )}
+                      </td>
                       <td style={{ padding: '11px 14px' }}>
                         <span
                           style={{
@@ -653,6 +670,19 @@ function AuditLog() {
                 label="Date & Time"
                 value={`${formatDateOnly(selectedLog.createdAt)} • ${formatTimeOnly(selectedLog.createdAt)}`}
               />
+
+              {selectedLog.aiUsage && selectedLog.aiUsage.totalTokens > 0 && (
+                <div style={{ borderTop: '1px solid rgba(11, 31, 77, 0.12)', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: BROWN, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                    AI &amp; Token Usage
+                  </span>
+                  <DetailRow label="AI Provider" value={selectedLog.aiUsage.provider.toUpperCase()} />
+                  <DetailRow label="Model" value={selectedLog.aiUsage.model || '—'} />
+                  <DetailRow label="Prompt Tokens" value={selectedLog.aiUsage.promptTokens.toLocaleString()} />
+                  <DetailRow label="Completion Tokens" value={selectedLog.aiUsage.completionTokens.toLocaleString()} />
+                  <DetailRow label="Total Tokens" value={selectedLog.aiUsage.totalTokens.toLocaleString()} />
+                </div>
+              )}
 
               <div style={{ borderTop: '1px solid rgba(11, 31, 77, 0.12)', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: BROWN, textTransform: 'uppercase', letterSpacing: 0.5 }}>

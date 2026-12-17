@@ -7,6 +7,7 @@ import {
   knowledgeSourceApi,
   type CustomApiItem,
   type DocumentFolderItem,
+  type GoogleFileItem,
   type KnowledgeStatusMap,
 } from '../api/knowledgeSourceApi'
 import { apiIcon, connectorIcon, connectorLabel, docIcon } from './sourceMeta'
@@ -22,10 +23,10 @@ const CAPABILITY_OPTIONS = [
   { id: 'retrieve_information', title: 'Retrieve information', desc: 'Search connected knowledge sources' },
   { id: 'analyse_data', title: 'Analyse data', desc: 'Identify patterns and insights' },
   { id: 'identify_risks', title: 'Identify risks', desc: 'Detect exceptions and abnormalities' },
-  { id: 'forecast_outcomes', title: 'Forecast outcomes', desc: 'Predict future conditions' },
+  { id: 'execute_tasks', title: 'Execute tasks', desc: 'Perform authorised system actions' },
   { id: 'recommend_actions', title: 'Recommend actions', desc: 'Provide actionable suggestions' },
   { id: 'generate_reports', title: 'Generate reports', desc: 'Prepare structured reports' },
-  { id: 'execute_tasks', title: 'Execute tasks', desc: 'Perform authorised system actions' },
+  { id: 'forecast_outcomes', title: 'Forecast outcomes', desc: 'Predict future conditions' },
   { id: 'automate_workflows', title: 'Automate workflows', desc: 'Execute configured business processes' },
   { id: 'monitor_alert', title: 'Monitor & alert', desc: 'Monitor conditions and trigger notifications' },
   { id: 'follow_up_escalate', title: 'Follow-up & escalate', desc: 'Track pending tasks and deadlines' },
@@ -35,6 +36,13 @@ const EXECUTION_MODES = [
   { id: 'on_demand', label: 'On demand — user initiates' },
   { id: 'autonomous', label: 'Autonomous — scheduled or event-driven' },
   { id: 'hybrid', label: 'Hybrid — manual and automated' },
+] as const
+
+const AI_PROVIDERS = [
+  { id: '', label: 'Global Settings (Default)' },
+  { id: 'groq', label: 'Groq' },
+  { id: 'openrouter', label: 'OpenRouter' },
+  { id: 'openai', label: 'OpenAI' },
 ] as const
 
 const css = `
@@ -305,6 +313,7 @@ function CreateAgent() {
 
   // Step 1
   const [name, setName] = useState('')
+  const [platform, setPlatform] = useState<'vanden' | 'isafety' | 'agriculture'>('vanden')
   const [description, setDescription] = useState('')
   const [instructions, setInstructions] = useState('')
 
@@ -315,6 +324,9 @@ function CreateAgent() {
 
   // Step 2: what is picked
   const [connectors, setConnectors] = useState<string[]>([])
+  const [driveFiles, setDriveFiles] = useState<GoogleFileItem[]>([])
+  const [driveLoading, setDriveLoading] = useState(false)
+  const [driveFileIds, setDriveFileIds] = useState<string[]>([])
   const [useFolders, setUseFolders] = useState(false)
   const [folderIds, setFolderIds] = useState<string[]>([])
   const [useApis, setUseApis] = useState(false)
@@ -322,10 +334,13 @@ function CreateAgent() {
 
   // Step 3: Capabilities
   const [capabilities, setCapabilities] = useState<string[]>(['retrieve_information', 'analyse_data'])
+  const [purpose, setPurpose] = useState('')
+  const [control, setControl] = useState('')
   const [executionMode, setExecutionMode] = useState<'on_demand' | 'autonomous' | 'hybrid'>('hybrid')
   const [requireHumanApproval, setRequireHumanApproval] = useState(true)
 
   // Step 4: Configuration
+  const [aiProvider, setAiProvider] = useState<'' | 'groq' | 'openrouter' | 'openai'>('')
   const [isActive, setIsActive] = useState(true)
   const [allUsers, setAllUsers] = useState<AgentUser[]>([])
   const [allowedUserIds, setAllowedUserIds] = useState<string[]>([])
@@ -347,9 +362,13 @@ function CreateAgent() {
     const agent = editId
       ? agentApi.get(editId).then((a) => {
           setName(a.name)
+          if (a.platform) setPlatform(a.platform)
           setDescription(a.description)
           setInstructions(a.instructions)
+          setPurpose(a.purpose || '')
+          setControl(a.control || '')
           setConnectors(a.connectors)
+          setDriveFileIds(a.driveFileIds || [])
           const existingFolders = (a.folders || []).map((f) => f.id)
           setFolderIds(existingFolders)
           setUseFolders(existingFolders.length > 0)
@@ -360,6 +379,9 @@ function CreateAgent() {
           if (a.capabilities) setCapabilities(a.capabilities)
           if (a.executionMode) setExecutionMode(a.executionMode)
           if (typeof a.requireHumanApproval === 'boolean') setRequireHumanApproval(a.requireHumanApproval)
+          if (a.aiConfig) {
+            setAiProvider(a.aiConfig.provider || '')
+          }
         })
       : Promise.resolve()
 
@@ -367,6 +389,19 @@ function CreateAgent() {
       .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to load data'))
       .finally(() => setLoading(false))
   }, [editId])
+
+  useEffect(() => {
+    if (!connectors.includes('google_drive') || !status?.google_drive?.connected) {
+      return
+    }
+    if (driveFiles.length > 0) return
+    setDriveLoading(true)
+    knowledgeSourceApi
+      .listDriveFiles()
+      .then(setDriveFiles)
+      .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to load Google Drive files'))
+      .finally(() => setDriveLoading(false))
+  }, [connectors, status, driveFiles.length])
 
   const connectedConnectors = useMemo(
     () => (status ? Object.entries(status).filter(([, v]) => v?.connected) : []),
@@ -411,15 +446,22 @@ function CreateAgent() {
     setSaving(true)
     const payload = {
       name: name.trim(),
+      platform,
       description: description.trim(),
       instructions: instructions.trim(),
+      purpose: purpose.trim(),
+      control: control.trim(),
       connectors,
+      driveFileIds: connectors.includes('google_drive') ? driveFileIds : [],
       folderIds: pickedFolders.map((f) => f.id),
       documentIds: [],
       customApiIds: pickedApis.map((a) => a.id),
       capabilities,
       executionMode,
       requireHumanApproval,
+      aiConfig: {
+        provider: aiProvider,
+      },
       isActive,
       allowedUserIds,
     }
@@ -440,6 +482,36 @@ function CreateAgent() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 760 }}>
       <Field label="Agent Name" required>
         <input className="ca-input" style={inputStyle} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="e.g. Farm Advisor" />
+      </Field>
+      <Field label="Platform">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
+          {[
+            { id: 'vanden' as const, label: 'Vanden AI Platform' },
+            { id: 'isafety' as const, label: 'iSafety' },
+            { id: 'agriculture' as const, label: 'Agriculture Agent' },
+          ].map((p) => {
+            const active = platform === p.id
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setPlatform(p.id)}
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 6,
+                  border: active ? '2px solid #0047FF' : `1px solid ${BORDER}`,
+                  backgroundColor: active ? 'rgba(0, 71, 255, 0.06)' : '#FFFFFF',
+                  color: BROWN,
+                  fontSize: 13,
+                  fontWeight: active ? 700 : 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {p.label}
+              </button>
+            )
+          })}
+        </div>
       </Field>
       <Field label="Agent Description" hint={`${description.length}/300`}>
         <textarea
@@ -507,6 +579,58 @@ function CreateAgent() {
             ))}
           </div>
         )}
+        {connectors.includes('google_drive') &&
+          nestedList(
+            <>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: BROWN }}>
+                  Google Drive Files &amp; Folders {driveFileIds.length > 0 ? `(${driveFileIds.length} selected)` : '(All if none selected)'}
+                </span>
+                {driveFiles.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDriveFileIds(
+                        driveFileIds.length === driveFiles.length ? [] : driveFiles.map((f) => f.id)
+                      )
+                    }
+                    style={{
+                      border: 'none',
+                      background: 'transparent',
+                      color: '#0047FF',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {driveFileIds.length === driveFiles.length ? 'Clear All' : 'Select All'}
+                  </button>
+                )}
+              </div>
+              {driveLoading ? (
+                <span style={{ fontSize: 13, color: MUTED }}>Loading Google Drive files...</span>
+              ) : driveFiles.length === 0 ? (
+                <span style={{ fontSize: 13, color: MUTED }}>No files found in connected Google Drive.</span>
+              ) : (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {driveFiles.map((f) => (
+                    <SourceRow
+                      key={f.id}
+                      checked={driveFileIds.includes(f.id)}
+                      onToggle={() => toggle(driveFileIds, setDriveFileIds, f.id)}
+                      icon={connectorIcon('google_drive', 18)}
+                      title={f.name}
+                      subtitle={
+                        f.mimeType === 'application/vnd.google-apps.folder'
+                          ? 'Folder'
+                          : f.mimeType.split('.').pop() || 'File'
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -717,6 +841,29 @@ function CreateAgent() {
         </div>
       </div>
 
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
+        <Field label="Purpose" hint="Define what this agent is designed to do and support.">
+          <textarea
+            className="ca-input"
+            style={{ ...inputStyle, minHeight: 130, resize: 'vertical', lineHeight: 1.5 }}
+            value={purpose}
+            maxLength={4000}
+            onChange={(e) => setPurpose(e.target.value)}
+            placeholder="Enter agent purpose"
+          />
+        </Field>
+        <Field label="Control" hint="Define strict boundaries, rules, and restrictions the agent must enforce.">
+          <textarea
+            className="ca-input"
+            style={{ ...inputStyle, minHeight: 130, resize: 'vertical', lineHeight: 1.5 }}
+            value={control}
+            maxLength={4000}
+            onChange={(e) => setControl(e.target.value)}
+            placeholder="Enter agent controls"
+          />
+        </Field>
+      </div>
+
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <SectionTitle>Agent execution mode</SectionTitle>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -774,6 +921,38 @@ function CreateAgent() {
         {selectedGroups(true)}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <SectionTitle>AI Provider</SectionTitle>
+        <span style={{ fontSize: 12, color: MUTED, marginTop: -6 }}>
+          Select which AI provider from Settings this agent should use.
+        </span>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
+          {AI_PROVIDERS.map((p) => {
+            const active = aiProvider === p.id
+            return (
+              <button
+                key={p.id || 'default'}
+                type="button"
+                onClick={() => setAiProvider(p.id)}
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 8,
+                  border: active ? '2px solid #0047FF' : `1px solid ${BORDER}`,
+                  backgroundColor: active ? 'rgba(0, 71, 255, 0.06)' : '#FFFFFF',
+                  color: BROWN,
+                  fontSize: 13,
+                  fontWeight: active ? 700 : 600,
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                }}
+              >
+                {p.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <SectionTitle>Who can view this agent</SectionTitle>
         <span style={{ fontSize: 12, color: MUTED, marginTop: -6 }}>
           Superadmin always has access, and so do you. Only the users you pick here will see this agent in Intelligent Hub.
@@ -794,6 +973,10 @@ function CreateAgent() {
   const stepReview = (
     <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 860 }}>
       {reviewRow('Agent Name', name || '-')}
+      {reviewRow(
+        'Platform',
+        platform === 'vanden' ? 'Vanden AI Platform' : platform === 'isafety' ? 'iSafety' : 'Agriculture Agent',
+      )}
       {reviewRow('Description', description || '-')}
       {reviewRow('Instructions', instructions || '-')}
       {reviewRow('Knowledge Sources', selectedGroups(false))}
@@ -805,9 +988,15 @@ function CreateAgent() {
               .join(', ')
           : '-',
       )}
+      {reviewRow('Purpose', purpose || '-')}
+      {reviewRow('Control', control || '-')}
       {reviewRow(
         'Execution Mode',
         `${EXECUTION_MODES.find((m) => m.id === executionMode)?.label || executionMode}${requireHumanApproval ? ' · Human approval required' : ''}`,
+      )}
+      {reviewRow(
+        'AI Provider',
+        aiProvider ? aiProvider.toUpperCase() : 'Global Settings (Default)',
       )}
       {reviewRow('Access', <UserAccessPicker users={allUsers} selected={allowedUserIds} onChange={setAllowedUserIds} readOnly />)}
       {reviewRow(

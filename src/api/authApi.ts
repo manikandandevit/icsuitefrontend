@@ -132,7 +132,11 @@ async function getBrowserGeoLocation(): Promise<string> {
 
 let refreshInFlight: Promise<string | null> | null = null
 
-async function tryRefreshToken(): Promise<string | null> {
+async function tryRefreshToken(failedToken: string | null): Promise<string | null> {
+  const latest = getAccessToken()
+  if (latest && failedToken && latest !== failedToken) {
+    return latest
+  }
   if (refreshInFlight) return refreshInFlight
   refreshInFlight = (async () => {
     try {
@@ -180,8 +184,12 @@ export async function apiFetch<T>(
   })
 
   if (res.status === 401 && retry && !path.includes('/auth/login') && !path.includes('/auth/refresh')) {
-    const newToken = await tryRefreshToken()
+    const newToken = await tryRefreshToken(token)
     if (newToken) {
+      return apiFetch<T>(path, options, false)
+    }
+    const latestToken = getAccessToken()
+    if (latestToken && token && latestToken !== token) {
       return apiFetch<T>(path, options, false)
     }
     clearAuthSession()

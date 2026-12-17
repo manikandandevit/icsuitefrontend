@@ -1,3 +1,4 @@
+import { downloadsApi } from './downloadsApi'
 import { API_BASE, apiFetch, getAccessToken } from './authApi'
 
 export type KnowledgeProvider =
@@ -177,6 +178,7 @@ export const knowledgeSourceApi = {
     a.download = fileName
     a.click()
     URL.revokeObjectURL(url)
+    void downloadsApi.record({ kind: 'file', documentId: id, title: fileName })
   },
 
   deleteDocument(id: string) {

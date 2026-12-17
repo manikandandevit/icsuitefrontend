@@ -258,7 +258,33 @@ function AgentCard({ agent, index, onEdit, onDelete, onView, onOpen, onToggleSta
 
       {/* Connected sources, running strip */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', color: MUTED }}>Connected Sources</span>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', color: MUTED }}>Connected Sources</span>
+          <span
+            title={
+              agent.tokenUsage?.lastProvider
+                ? `${agent.tokenUsage.lastProvider.toUpperCase()} · ${agent.tokenUsage.lastModel}`
+                : 'Total AI tokens used'
+            }
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              padding: '3px 9px',
+              borderRadius: 999,
+              fontSize: 11,
+              fontWeight: 700,
+              color: '#0047FF',
+              backgroundColor: 'rgba(0, 71, 255, 0.08)',
+              border: '1px solid rgba(0, 71, 255, 0.2)',
+            }}
+          >
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            {(agent.tokenUsage?.totalTokens || 0).toLocaleString()} tokens
+          </span>
+        </div>
         <SourceMarquee chips={chips} />
       </div>
 

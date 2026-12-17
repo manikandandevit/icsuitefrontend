@@ -78,8 +78,21 @@ export function ViewAgentModal({ agent, onClose, onEdit }: { agent: AgentItem; o
       }
     >
       {row('Status', <span style={{ fontWeight: 600, color: agent.isActive ? '#2E7D32' : MUTED }}>{agent.isActive ? 'Active' : 'Inactive'}</span>)}
+      {row(
+        'Platform',
+        agent.platform === 'vanden' ? 'Vanden AI Platform' : agent.platform === 'isafety' ? 'iSafety' : 'Agriculture Agent',
+      )}
       {row('Description', agent.description || '-')}
       {row('Instructions', agent.instructions || '-')}
+      {agent.purpose && row('Purpose', agent.purpose)}
+      {agent.control && row('Control', agent.control)}
+      {row(
+        'AI Provider & Model',
+        agent.aiConfig?.provider
+          ? `${agent.aiConfig.provider.toUpperCase()} · ${agent.aiConfig.model || 'Default model'}`
+          : 'Global Settings (Default)',
+      )}
+      {row('Token Usage', `${(agent.tokenUsage?.totalTokens || 0).toLocaleString()} tokens`)}
       {row(
         `Knowledge Sources (${chips.length})`,
         chips.length ? (
@@ -95,7 +108,7 @@ export function ViewAgentModal({ agent, onClose, onEdit }: { agent: AgentItem; o
       {row(
         'Who can view',
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          {['Superadmin (always)', ...(agent.ownerName ? [`${agent.ownerName} (creator)`] : []), ...agent.allowedUsers.map((u) => u.userName)].map((n) => (
+          {['Superadmin (always)', ...(agent.ownerName ? [`${agent.ownerName} (creator)`] : []), ...(agent.allowedUsers || []).map((u) => u.userName)].map((n) => (
             <span key={n} style={{ padding: '4px 10px', borderRadius: 999, fontSize: 12, fontWeight: 500, color: BROWN, backgroundColor: 'rgba(0, 71, 255,.12)', border: '1px solid rgba(0, 71, 255,.3)', textTransform: 'capitalize' }}>{n}</span>
           ))}
         </div>,
