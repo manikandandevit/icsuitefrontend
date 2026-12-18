@@ -15,8 +15,12 @@ import AgentChat from './IntelligentHub/chat/AgentChat.tsx'
 import CommandCenter from './CommandCenter/CommandCenter.tsx'
 import Settings from './Settings/Settings.tsx'
 import Reports from './Reports/Reports.tsx'
-import { getAccessToken, getStoredUser, hasPermission } from './api/authApi.ts'
+import ApprovalGovernance from './ApprovalGovernance/ApprovalGovernance.tsx'
+import { SETTINGS_MODULES, canViewAny, getAccessToken, getStoredUser, hasPermission } from './api/authApi.ts'
 import { ToastContainer } from './components/Toast.tsx'
+import { startBranding } from './theme/branding.ts'
+
+startBranding()
 
 // Simple path-based routing with auth + profile-completion guard
 const protectedRoutes: Record<string, ComponentType> = {
@@ -33,6 +37,20 @@ const protectedRoutes: Record<string, ComponentType> = {
   '/command-center': CommandCenter,
   '/settings': Settings,
   '/reports': Reports,
+  '/approval-governance': ApprovalGovernance,
+}
+
+// Permission modules that open a page. One with view access is enough.
+const routeModules: Record<string, string[]> = {
+  '/team-permission': ['teams_permission'],
+  '/audit-log': ['audit_log'],
+  '/knowledge-source': ['knowledge_source'],
+  '/knowledge-source/documents': ['upload_document'],
+  '/intelligent-hub': ['intelligent_hub'],
+  '/command-center': ['command_center'],
+  '/reports': ['reports'],
+  '/approval-governance': ['approval_governance'],
+  '/settings': SETTINGS_MODULES,
 }
 
 const path = window.location.pathname
@@ -48,22 +66,7 @@ if (path in protectedRoutes) {
   } else if (needsProfileCompletion && path !== '/profile') {
     window.history.replaceState(null, '', '/profile')
     Page = Profile
-  } else if (path === '/team-permission' && !hasPermission(storedUser, 'teams_permission', 'view')) {
-    window.history.replaceState(null, '', '/homepage')
-    Page = Home
-  } else if (path === '/audit-log' && !hasPermission(storedUser, 'audit_log', 'view')) {
-    window.history.replaceState(null, '', '/homepage')
-    Page = Home
-  } else if (path === '/knowledge-source' && !hasPermission(storedUser, 'knowledge_source', 'view')) {
-    window.history.replaceState(null, '', '/homepage')
-    Page = Home
-  } else if (path === '/knowledge-source/documents' && !hasPermission(storedUser, 'knowledge_source', 'view')) {
-    window.history.replaceState(null, '', '/homepage')
-    Page = Home
-  } else if (path === '/intelligent-hub' && !hasPermission(storedUser, 'intelligent_hub', 'view')) {
-    window.history.replaceState(null, '', '/homepage')
-    Page = Home
-  } else if (path === '/command-center' && !hasPermission(storedUser, 'command_center', 'view')) {
+  } else if (routeModules[path] && !canViewAny(storedUser, routeModules[path])) {
     window.history.replaceState(null, '', '/homepage')
     Page = Home
   } else {

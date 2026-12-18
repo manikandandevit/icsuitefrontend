@@ -11,7 +11,7 @@ function CommandCenter() {
   return (
     <AppLayout title="Command Center">
       <style>{chartCss}</style>
-      <div style={{ padding: 24, backgroundColor: '#FDFBF9', minHeight: '100%', boxSizing: 'border-box' }}>
+      <div style={{ padding: 24, backgroundColor: 'var(--c-page)', minHeight: '100%', boxSizing: 'border-box' }}>
         {d.loading ? (
           <div style={{ padding: 60, textAlign: 'center', color: T.muted, fontSize: 14 }}>Loading your Command Center...</div>
         ) : (

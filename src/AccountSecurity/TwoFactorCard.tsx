@@ -52,7 +52,7 @@ function TwoFactorCard() {
     const dataUrl = await QRCode.toDataURL(url, {
       width: 240,
       margin: 1,
-      color: { dark: BROWN, light: '#FFFFFF' },
+      color: { dark: '#0b1f4d', light: '#FFFFFF' },
     })
     setQrUrl(dataUrl)
   }
@@ -92,7 +92,7 @@ function TwoFactorCard() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: 'rgba(245, 124, 0, 0.12)',
+              backgroundColor: 'rgba(var(--c-accent-soft-rgb), 0.12)',
             }}
           >
             <svg viewBox="0 0 24 24" fill={ORANGE} aria-hidden="true" style={{ width: 20, height: 20 }}>
@@ -123,7 +123,7 @@ function TwoFactorCard() {
             border: 0,
             borderRadius: 999,
             cursor: 'pointer',
-            backgroundColor: enabled ? ORANGE : 'rgba(11, 31, 77, 0.25)',
+            backgroundColor: enabled ? ORANGE : 'rgba(var(--c-dark-rgb), 0.25)',
             transition: 'background-color 0.2s',
           }}
         >
@@ -165,7 +165,7 @@ function TwoFactorCard() {
             gap: 20,
             padding: 16,
             borderRadius: 4,
-            backgroundColor: 'rgba(11, 31, 77, 0.04)',
+            backgroundColor: 'rgba(var(--c-dark-rgb), 0.04)',
             flexWrap: 'wrap',
           }}
         >
@@ -177,7 +177,7 @@ function TwoFactorCard() {
                 height: 140,
                 flexShrink: 0,
                 borderRadius: 4,
-                border: '1px solid rgba(11, 31, 77, 0.15)',
+                border: '1px solid rgba(var(--c-dark-rgb), 0.15)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -221,7 +221,7 @@ function TwoFactorCard() {
                 maxWidth: 200,
                 padding: '0 12px',
                 boxSizing: 'border-box',
-                border: '1px solid rgba(11, 31, 77, 0.25)',
+                border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
                 borderRadius: 4,
                 fontSize: 18,
                 letterSpacing: 6,

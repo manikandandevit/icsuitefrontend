@@ -19,7 +19,7 @@ function BannerOption3() {
         borderRadius: 6,
         overflow: 'hidden',
         padding: '32px 32px',
-        backgroundImage: 'linear-gradient(110deg, #FF6B00 0%, #C0581A 45%, #0B1F4D 100%)',
+        backgroundImage: 'linear-gradient(110deg, var(--c-accent) 0%, #C0581A 45%, var(--c-dark) 100%)',
         color: '#FFFFFF',
         display: 'flex',
         alignItems: 'center',

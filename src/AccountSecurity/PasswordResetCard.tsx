@@ -55,7 +55,7 @@ function PasswordResetCard() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: 'rgba(245, 124, 0, 0.12)',
+            backgroundColor: 'rgba(var(--c-accent-soft-rgb), 0.12)',
           }}
         >
           <svg viewBox="0 0 24 24" fill={ORANGE} aria-hidden="true" style={{ width: 20, height: 20 }}>

@@ -15,12 +15,12 @@ import ChatOption1 from './ChatOption1'
 
 type WorkspaceTab = 'overview' | 'ask' | 'actions' | 'automation' | 'history' | 'settings'
 
-const NAVY = '#0B1F4D'
-const BLUE = '#0047FF'
-const ORANGE = '#FF6B00'
-const ICE = '#F4F7FC'
-const BORDER = 'rgba(11, 31, 77, 0.12)'
-const MUTED = 'rgba(11, 31, 77, 0.62)'
+const NAVY = 'var(--c-dark)'
+const BLUE = 'var(--c-main)'
+const ORANGE = 'var(--c-accent)'
+const ICE = 'var(--c-tint-2)'
+const BORDER = 'rgba(var(--c-dark-rgb), 0.12)'
+const MUTED = 'rgba(var(--c-dark-rgb), 0.62)'
 
 const MODE_LABEL: Record<string, string> = {
   on_demand: 'On demand mode',
@@ -209,7 +209,7 @@ function AgentChat() {
                       borderRadius: 999,
                       fontSize: 11,
                       fontWeight: 700,
-                      backgroundColor: agent.isActive ? 'rgba(22,163,74,0.12)' : 'rgba(11,31,77,0.08)',
+                      backgroundColor: agent.isActive ? 'rgba(22,163,74,0.12)' : 'rgba(var(--c-dark-rgb),0.08)',
                       color: agent.isActive ? '#15803D' : MUTED,
                     }}
                   >
@@ -282,9 +282,9 @@ function AgentChat() {
               {/* 4 Real KPI Cards (Overview tab only) */}
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 {[
-                  { label: 'Sources Connected', value: stats?.sourcesCount ?? 0, sub: 'Folders, APIs & Connectors', accent: BLUE, bg: 'rgba(0,71,255,0.08)', icon: '🔗' },
-                  { label: 'Agent Chats', value: stats?.totalChats ?? 0, sub: 'Conversations started', accent: NAVY, bg: 'rgba(11,31,77,0.08)', icon: '💬' },
-                  { label: 'Pending Actions', value: stats?.pendingActions ?? 0, sub: 'Awaiting review', accent: ORANGE, bg: 'rgba(255,107,0,0.1)', icon: '⏳' },
+                  { label: 'Sources Connected', value: stats?.sourcesCount ?? 0, sub: 'Folders, APIs & Connectors', accent: BLUE, bg: 'rgba(var(--c-main-rgb),0.08)', icon: '🔗' },
+                  { label: 'Agent Chats', value: stats?.totalChats ?? 0, sub: 'Conversations started', accent: NAVY, bg: 'rgba(var(--c-dark-rgb),0.08)', icon: '💬' },
+                  { label: 'Pending Actions', value: stats?.pendingActions ?? 0, sub: 'Awaiting review', accent: ORANGE, bg: 'rgba(var(--c-accent-rgb),0.1)', icon: '⏳' },
                   { label: 'Actions Completed', value: stats?.completedActions ?? 0, sub: 'Reviewed & closed', accent: '#15803D', bg: 'rgba(22,163,74,0.1)', icon: '✅' },
                 ].map((kpi) => (
                   <div
@@ -295,7 +295,7 @@ function AgentChat() {
                       border: `1px solid ${BORDER}`,
                       borderTop: `3px solid ${kpi.accent}`,
                       backgroundColor: '#FFFFFF',
-                      boxShadow: '0 4px 14px rgba(11, 31, 77, 0.04)',
+                      boxShadow: '0 4px 14px rgba(var(--c-dark-rgb), 0.04)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 6,
@@ -318,14 +318,14 @@ function AgentChat() {
                 {/* Left 2 Columns: Objective + Latest Assessment */}
                 <div className="flex flex-col gap-5 lg:col-span-2">
                   {/* Objective */}
-                  <div style={{ padding: 20, borderRadius: 12, border: `1px solid ${BORDER}`, borderLeft: `4px solid ${BLUE}`, backgroundColor: '#FFFFFF', boxShadow: '0 4px 14px rgba(11, 31, 77, 0.04)' }}>
+                  <div style={{ padding: 20, borderRadius: 12, border: `1px solid ${BORDER}`, borderLeft: `4px solid ${BLUE}`, backgroundColor: '#FFFFFF', boxShadow: '0 4px 14px rgba(var(--c-dark-rgb), 0.04)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                       <span style={{ fontSize: 12, fontWeight: 700, color: NAVY, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                         Agent Objective & Instructions
                       </span>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                         {agent?.executionMode && (
-                          <span style={{ padding: '2px 9px', borderRadius: 999, backgroundColor: '#EEF4FF', color: BLUE, fontSize: 11, fontWeight: 600 }}>
+                          <span style={{ padding: '2px 9px', borderRadius: 999, backgroundColor: 'var(--c-tint)', color: BLUE, fontSize: 11, fontWeight: 600 }}>
                             {MODE_LABEL[agent.executionMode] || agent.executionMode}
                           </span>
                         )}
@@ -340,7 +340,7 @@ function AgentChat() {
                   </div>
 
                   {/* Latest Run Findings */}
-                  <div style={{ padding: 20, borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', boxShadow: '0 4px 14px rgba(11, 31, 77, 0.04)' }}>
+                  <div style={{ padding: 20, borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', boxShadow: '0 4px 14px rgba(var(--c-dark-rgb), 0.04)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ fontSize: 14, fontWeight: 700, color: NAVY }}>Latest Run Assessment</span>
@@ -403,7 +403,7 @@ function AgentChat() {
                 {/* Right Column: Sources, Capabilities & Recent Actions */}
                 <div className="flex flex-col gap-5">
                   {/* Knowledge Sources Snapshot */}
-                  <div style={{ padding: 18, borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', boxShadow: '0 4px 14px rgba(11, 31, 77, 0.04)' }}>
+                  <div style={{ padding: 18, borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', boxShadow: '0 4px 14px rgba(var(--c-dark-rgb), 0.04)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                       <span style={{ fontSize: 14, fontWeight: 700, color: NAVY }}>Knowledge Sources</span>
                       <button
@@ -416,12 +416,12 @@ function AgentChat() {
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                       {(agent?.folders || []).map((f) => (
-                        <span key={f.id} style={{ padding: '4px 10px', borderRadius: 8, backgroundColor: '#EEF4FF', color: BLUE, fontSize: 12, fontWeight: 600 }}>
+                        <span key={f.id} style={{ padding: '4px 10px', borderRadius: 8, backgroundColor: 'var(--c-tint)', color: BLUE, fontSize: 12, fontWeight: 600 }}>
                           📁 {f.name}
                         </span>
                       ))}
                       {(agent?.customApis || []).map((a) => (
-                        <span key={a.id} style={{ padding: '4px 10px', borderRadius: 8, backgroundColor: 'rgba(255,107,0,0.1)', color: ORANGE, fontSize: 12, fontWeight: 600 }}>
+                        <span key={a.id} style={{ padding: '4px 10px', borderRadius: 8, backgroundColor: 'rgba(var(--c-accent-rgb),0.1)', color: ORANGE, fontSize: 12, fontWeight: 600 }}>
                           🔌 {a.name}
                         </span>
                       ))}
@@ -437,7 +437,7 @@ function AgentChat() {
                   </div>
 
                   {/* Capabilities */}
-                  <div style={{ padding: 18, borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', boxShadow: '0 4px 14px rgba(11, 31, 77, 0.04)' }}>
+                  <div style={{ padding: 18, borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', boxShadow: '0 4px 14px rgba(var(--c-dark-rgb), 0.04)' }}>
                     <div style={{ fontSize: 14, fontWeight: 700, color: NAVY, marginBottom: 10 }}>Enabled Capabilities</div>
                     {agent?.capabilities?.length ? (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -453,7 +453,7 @@ function AgentChat() {
                   </div>
 
                   {/* Recent Actions */}
-                  <div style={{ padding: 18, borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', boxShadow: '0 4px 14px rgba(11, 31, 77, 0.04)' }}>
+                  <div style={{ padding: 18, borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', boxShadow: '0 4px 14px rgba(var(--c-dark-rgb), 0.04)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                       <span style={{ fontSize: 14, fontWeight: 700, color: NAVY }}>Recent Actions</span>
                       <button
@@ -494,7 +494,7 @@ function AgentChat() {
                                 borderRadius: 999,
                                 fontSize: 10,
                                 fontWeight: 700,
-                                backgroundColor: a.status === 'completed' ? 'rgba(22,163,74,0.12)' : 'rgba(255,107,0,0.14)',
+                                backgroundColor: a.status === 'completed' ? 'rgba(22,163,74,0.12)' : 'rgba(var(--c-accent-rgb),0.14)',
                                 color: a.status === 'completed' ? '#15803D' : ORANGE,
                                 flexShrink: 0,
                               }}
@@ -615,7 +615,7 @@ function AgentChat() {
                             borderRadius: 8,
                             border: `1px solid ${BORDER}`,
                             backgroundColor: '#FFFFFF',
-                            boxShadow: '0 12px 28px rgba(11, 31, 77, 0.14)',
+                            boxShadow: '0 12px 28px rgba(var(--c-dark-rgb), 0.14)',
                             padding: 4,
                           }}
                         >
@@ -630,7 +630,7 @@ function AgentChat() {
                               padding: '7px 10px',
                               border: 'none',
                               borderRadius: 6,
-                              backgroundColor: !ruleAssignedTo ? '#EEF4FF' : 'transparent',
+                              backgroundColor: !ruleAssignedTo ? 'var(--c-tint)' : 'transparent',
                               color: !ruleAssignedTo ? BLUE : MUTED,
                               fontSize: 12,
                               fontWeight: !ruleAssignedTo ? 600 : 500,
@@ -655,7 +655,7 @@ function AgentChat() {
                                   padding: '7px 10px',
                                   border: 'none',
                                   borderRadius: 6,
-                                  backgroundColor: selected ? '#EEF4FF' : 'transparent',
+                                  backgroundColor: selected ? 'var(--c-tint)' : 'transparent',
                                   color: selected ? BLUE : NAVY,
                                   fontSize: 12,
                                   fontWeight: selected ? 600 : 500,
@@ -719,7 +719,7 @@ function AgentChat() {
                               padding: '3px 10px',
                               borderRadius: 999,
                               border: 'none',
-                              backgroundColor: rule.enabled ? 'rgba(22,163,74,0.12)' : 'rgba(11,31,77,0.08)',
+                              backgroundColor: rule.enabled ? 'rgba(22,163,74,0.12)' : 'rgba(var(--c-dark-rgb),0.08)',
                               color: rule.enabled ? '#15803D' : MUTED,
                               fontSize: 11,
                               fontWeight: 700,

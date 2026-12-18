@@ -43,7 +43,7 @@ export function Card({ title, subtitle, right, children, style, delay = 0, dark 
         borderRadius: 14,
         backgroundColor: dark ? 'rgba(255,255,255,.05)' : '#FFFFFF',
         border: `1px solid ${dark ? 'rgba(255,255,255,.1)' : T.border}`,
-        boxShadow: dark ? 'none' : '0 2px 10px rgba(11, 31, 77,.05)',
+        boxShadow: dark ? 'none' : '0 2px 10px rgba(var(--c-dark-rgb),.05)',
         minWidth: 0,
         display: 'flex',
         flexDirection: 'column',
@@ -97,7 +97,7 @@ export function ActivityList({ items, dark = false }: { items: Activity[]; dark?
       {items.map((a, i) => (
         <div key={a.id} className="cc-rise" style={{ animationDelay: `${0.2 + i * 0.06}s`, display: 'flex', gap: 12, position: 'relative', paddingBottom: i === items.length - 1 ? 0 : 14 }}>
           {i < items.length - 1 && <span style={{ position: 'absolute', left: 15, top: 32, bottom: 0, width: 2, backgroundColor: dark ? 'rgba(255,255,255,.1)' : T.border }} />}
-          <span style={{ width: 32, height: 32, flexShrink: 0, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', color: activityColor(a), backgroundColor: `${activityColor(a)}1f` }}>{activityIcon(a)}</span>
+          <span style={{ width: 32, height: 32, flexShrink: 0, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', color: activityColor(a), backgroundColor: `color-mix(in srgb, ${activityColor(a)} 12%, transparent)` }}>{activityIcon(a)}</span>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: dark ? '#FFFFFF' : T.brown, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.title}</span>
             <span style={{ fontSize: 12, color: dark ? 'rgba(255,255,255,.55)' : T.muted }}>
@@ -148,7 +148,7 @@ export function QuickActions({ dark = false }: { dark?: boolean }) {
 
 export function AiBadge({ size = 44 }: { size?: number }) {
   return (
-    <span style={{ width: size, height: size, flexShrink: 0, borderRadius: size / 3.5, backgroundImage: `linear-gradient(135deg, ${T.brown}, ${T.brown2})`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 14px rgba(11, 31, 77,.25)' }}>
+    <span style={{ width: size, height: size, flexShrink: 0, borderRadius: size / 3.5, backgroundImage: `linear-gradient(135deg, ${T.brown}, ${T.brown2})`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 14px rgba(var(--c-dark-rgb),.25)' }}>
       <AiIcon size={Math.round(size * 0.6)} />
     </span>
   )

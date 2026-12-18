@@ -12,7 +12,7 @@ function AppLayout({ title, children }: Props) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   return (
-    <main className="flex h-screen w-full flex-col bg-[#0B1F4D]">
+    <main className="flex h-screen w-full flex-col bg-[color:var(--c-dark)]">
       <Navbar
         title={title}
         sidebarCollapsed={sidebarCollapsed}

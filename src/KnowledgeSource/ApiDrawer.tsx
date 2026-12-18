@@ -33,15 +33,15 @@ const input: CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
   padding: '0 12px',
-  border: '1px solid rgba(11, 31, 77, 0.25)',
+  border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
   borderRadius: 4,
   fontSize: 13,
-  color: '#0B1F4D',
+  color: 'var(--c-dark)',
   backgroundColor: '#FFFFFF',
   outline: 'none',
 }
 
-const label: CSSProperties = { fontSize: 12, fontWeight: 600, color: '#0B1F4D' }
+const label: CSSProperties = { fontSize: 12, fontWeight: 600, color: 'var(--c-dark)' }
 
 // Drawer to add many custom APIs (name, URL, method, auth)
 function ApiDrawer({ open, onClose, onSaved }: Props) {
@@ -93,17 +93,17 @@ function ApiDrawer({ open, onClose, onSaved }: Props) {
             <div
               key={row.id}
               style={{
-                border: '1px solid rgba(11, 31, 77, 0.12)',
+                border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
                 borderRadius: 6,
                 padding: 16,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 12,
-                backgroundColor: 'rgba(11, 31, 77, 0.02)',
+                backgroundColor: 'rgba(var(--c-dark-rgb), 0.02)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: '#0B1F4D' }}>API {i + 1}</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--c-dark)' }}>API {i + 1}</span>
                 {rows.length > 1 && (
                   <button
                     type="button"
@@ -190,9 +190,9 @@ function ApiDrawer({ open, onClose, onSaved }: Props) {
           onClick={() => setRows((r) => [...r, emptyApi()])}
           style={{
             height: 42,
-            border: '2px dashed rgba(245, 124, 0, 0.6)',
+            border: '2px dashed rgba(var(--c-accent-soft-rgb), 0.6)',
             borderRadius: 6,
-            backgroundColor: 'rgba(245, 124, 0, 0.05)',
+            backgroundColor: 'rgba(var(--c-accent-soft-rgb), 0.05)',
             color: '#C0581A',
             fontSize: 13,
             fontWeight: 700,

@@ -34,9 +34,9 @@ export const bannerCss = `
 }
 `
 
-const AMBER = '#FF8A33'
+const AMBER = 'var(--c-accent-2)'
 const DIM = 'rgba(255,255,255,.72)'
-const heroBg = 'linear-gradient(120deg, #0B1F4D 0%, #1E3A8A 35%, #6D4C41 55%, #4E342E 80%, #0B1F4D 100%)'
+const heroBg = 'linear-gradient(120deg, var(--c-dark) 0%, var(--c-dark-2) 35%, var(--c-banner-1) 55%, var(--c-banner-2) 80%, var(--c-dark) 100%)'
 
 // Greeting text that appears word by word
 function WordReveal({ text, delay = 0, step = 0.08 }: { text: string; delay?: number; step?: number }) {
@@ -55,9 +55,9 @@ function WordReveal({ text, delay = 0, step = 0.08 }: { text: string; delay?: nu
 function Orbs() {
   return (
     <>
-      <span className="bn-orb" aria-hidden="true" style={{ position: 'absolute', right: -70, top: -100, width: 280, height: 280, borderRadius: '50%', background: 'radial-gradient(circle, rgba(245,124,0,.35), rgba(245,124,0,0) 70%)' }} />
-      <span className="bn-orb" aria-hidden="true" style={{ animationDelay: '-4s', position: 'absolute', left: '40%', bottom: -140, width: 260, height: 260, borderRadius: '50%', background: 'radial-gradient(circle, rgba(0, 71, 255,.35), rgba(0, 71, 255,0) 70%)' }} />
-      <span className="bn-orb" aria-hidden="true" style={{ animationDelay: '-8s', position: 'absolute', left: -80, top: -60, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,179,71,.18), rgba(255,179,71,0) 70%)' }} />
+      <span className="bn-orb" aria-hidden="true" style={{ position: 'absolute', right: -70, top: -100, width: 280, height: 280, borderRadius: '50%', background: 'radial-gradient(circle, rgba(var(--c-accent-soft-rgb),.35), rgba(var(--c-accent-soft-rgb),0) 70%)' }} />
+      <span className="bn-orb" aria-hidden="true" style={{ animationDelay: '-4s', position: 'absolute', left: '40%', bottom: -140, width: 260, height: 260, borderRadius: '50%', background: 'radial-gradient(circle, rgba(var(--c-main-rgb),.35), rgba(var(--c-main-rgb),0) 70%)' }} />
+      <span className="bn-orb" aria-hidden="true" style={{ animationDelay: '-8s', position: 'absolute', left: -80, top: -60, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, rgba(var(--c-accent-glow-rgb),.18), rgba(var(--c-accent-glow-rgb),0) 70%)' }} />
     </>
   )
 }
@@ -158,7 +158,7 @@ export function BannerCarousel({ d, now, greeting }: DesignProps) {
       side: (
         <div style={{ position: 'relative', width: 150, height: 150, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <span className="bn-ping" style={{ position: 'absolute', width: 90, height: 90, borderRadius: '50%', border: `2px solid ${AMBER}` }} />
-          <span style={{ width: 96, height: 96, borderRadius: 28, background: 'linear-gradient(135deg, #FF6B00, #0047FF)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 16px 40px rgba(0,0,0,.35)' }}>
+          <span style={{ width: 96, height: 96, borderRadius: 28, background: 'linear-gradient(135deg, var(--c-accent), var(--c-main))', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 16px 40px rgba(0,0,0,.35)' }}>
             <AiIcon size={56} />
           </span>
         </div>
@@ -187,7 +187,7 @@ export function BannerCarousel({ d, now, greeting }: DesignProps) {
       side: (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 56px)', gap: 10 }}>
           {[Ico.plug(24), Ico.doc(24), Ico.api(24)].map((ic, k) => (
-            <span key={k} className="cc-float" style={{ animationDelay: `${-k * 1.5}s`, width: 56, height: 56, borderRadius: 14, backgroundColor: '#FFFFFF', color: '#1E3A8A', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 24px rgba(0,0,0,.3)' }}>
+            <span key={k} className="cc-float" style={{ animationDelay: `${-k * 1.5}s`, width: 56, height: 56, borderRadius: 14, backgroundColor: '#FFFFFF', color: 'var(--c-dark-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 24px rgba(0,0,0,.3)' }}>
               {ic}
             </span>
           ))}
@@ -218,11 +218,11 @@ export function BannerCarousel({ d, now, greeting }: DesignProps) {
       <Orbs />
       <div key={i} className="bn-slide-in" style={{ position: 'relative', minHeight: 220, padding: '30px 36px 44px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 30, flexWrap: 'wrap' }}>
         <div style={{ flex: '1 1 380px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <span style={{ alignSelf: 'flex-start', padding: '4px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, color: '#0B1F4D', backgroundColor: AMBER }}>{s.tag}</span>
+          <span style={{ alignSelf: 'flex-start', padding: '4px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, color: 'var(--c-dark)', backgroundColor: AMBER }}>{s.tag}</span>
           <h1 style={{ margin: 0, fontSize: 32, fontWeight: 800, lineHeight: 1.2, textTransform: i === 0 ? 'capitalize' : 'none' }}>{s.title}</h1>
           <p style={{ margin: 0, fontSize: 15, color: DIM, maxWidth: 560, lineHeight: 1.6 }}>{s.text}</p>
           {s.cta && (
-            <a href={s.cta.href} className="cc-card" style={{ alignSelf: 'flex-start', marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 8, height: 40, padding: '0 18px', borderRadius: 10, backgroundColor: '#FF6B00', color: '#FFFFFF', fontSize: 14, fontWeight: 700, textDecoration: 'none', boxShadow: '0 8px 20px rgba(245,124,0,.35)' }}>
+            <a href={s.cta.href} className="cc-card" style={{ alignSelf: 'flex-start', marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 8, height: 40, padding: '0 18px', borderRadius: 10, backgroundColor: 'var(--c-accent)', color: '#FFFFFF', fontSize: 14, fontWeight: 700, textDecoration: 'none', boxShadow: '0 8px 20px rgba(var(--c-accent-soft-rgb),.35)' }}>
               {s.cta.label} {Ico.arrow(15)}
             </a>
           )}
@@ -286,10 +286,10 @@ export function BannerOrbit({ d, now, greeting }: DesignProps) {
           </div>
         </div>
         <div style={{ position: 'relative', width: R * 2 + 80, height: R * 2 + 40, flexShrink: 0 }}>
-          <span aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', width: R * 2, height: R * 2, transform: 'translate(-50%, -50%)', borderRadius: '50%', border: '1px dashed rgba(255,179,71,.35)' }} />
+          <span aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', width: R * 2, height: R * 2, transform: 'translate(-50%, -50%)', borderRadius: '50%', border: '1px dashed rgba(var(--c-accent-glow-rgb),.35)' }} />
           <span aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', width: R * 1.2, height: R * 1.2, transform: 'translate(-50%, -50%)', borderRadius: '50%', border: '1px solid rgba(255,255,255,.08)' }} />
           {/* core */}
-          <span style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 84, height: 84, borderRadius: 26, background: 'linear-gradient(135deg, #FF6B00, #0047FF)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 40px rgba(245,124,0,.55)' }}>
+          <span style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 84, height: 84, borderRadius: 26, background: 'linear-gradient(135deg, var(--c-accent), var(--c-main))', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 40px rgba(var(--c-accent-soft-rgb),.55)' }}>
             <span className="bn-ping" style={{ position: 'absolute', inset: 0, borderRadius: 26, border: `2px solid ${AMBER}` }} />
             <AiIcon size={48} />
           </span>
@@ -299,8 +299,8 @@ export function BannerOrbit({ d, now, greeting }: DesignProps) {
               const a = (k / ring.length) * Math.PI * 2
               return (
                 <div key={k} style={{ position: 'absolute', left: Math.cos(a) * R, top: Math.sin(a) * R, transform: 'translate(-50%, -50%)' }}>
-                  <div className="bn-counter" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 999, whiteSpace: 'nowrap', backgroundColor: '#FFFFFF', color: '#0B1F4D', fontSize: 12, fontWeight: 700, boxShadow: '0 8px 20px rgba(0,0,0,.3)' }}>
-                    <span style={{ color: '#FF6B00', display: 'flex' }}>{r.icon}</span>
+                  <div className="bn-counter" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 999, whiteSpace: 'nowrap', backgroundColor: '#FFFFFF', color: 'var(--c-dark)', fontSize: 12, fontWeight: 700, boxShadow: '0 8px 20px rgba(0,0,0,.3)' }}>
+                    <span style={{ color: 'var(--c-accent)', display: 'flex' }}>{r.icon}</span>
                     {r.label}
                   </div>
                 </div>
@@ -334,9 +334,9 @@ export function BannerWaves({ d, now, greeting }: DesignProps) {
   )
   return frame(
     <>
-      {wave('#FF6B00', 36, 14, 0.18)}
-      {wave('#0047FF', 18, 10, 0.22)}
-      {wave('#FF8A33', 0, 18, 0.14)}
+      {wave('var(--c-accent)', 36, 14, 0.18)}
+      {wave('var(--c-main)', 18, 10, 0.22)}
+      {wave('var(--c-accent-2)', 0, 18, 0.14)}
       <div style={{ position: 'relative', padding: '34px 36px 20px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
         <span className="cc-float" style={{ color: AMBER, display: 'flex' }}>{greetIcon(now, 30)}</span>
         <h1 style={{ margin: 0, fontSize: 36, fontWeight: 800, textTransform: 'capitalize' }}>

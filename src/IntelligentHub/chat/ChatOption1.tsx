@@ -6,12 +6,12 @@ import { AgentActionsPanel, AssignWorkModal } from './AgentActionsPanel'
 import { C, Icons, AgentAvatar, TypingDots, Waveform, enterToSend, roundBtn, useAutoScroll, type DesignProps } from './chatShared'
 
 const SECTION_COLORS = [
-  { color: '#0047FF', bg: '#EEF4FF' },
+  { color: 'var(--c-main-ink)', bg: 'var(--c-tint)' },
   { color: '#15803D', bg: 'rgba(22,163,74,0.1)' },
-  { color: '#FF6B00', bg: 'rgba(255,107,0,0.1)' },
+  { color: 'var(--c-accent)', bg: 'rgba(var(--c-accent-rgb),0.1)' },
   { color: '#7C3AED', bg: 'rgba(124,58,237,0.1)' },
   { color: '#DC2626', bg: 'rgba(220,38,38,0.1)' },
-  { color: '#0B1F4D', bg: 'rgba(11,31,77,0.08)' },
+  { color: 'var(--c-dark)', bg: 'rgba(var(--c-dark-rgb),0.08)' },
 ]
 
 type HistoryItemProps = {
@@ -238,7 +238,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
                                   gap: 5,
                                   padding: '3px 9px',
                                   borderRadius: 999,
-                                  backgroundColor: '#F4F7FC',
+                                  backgroundColor: 'var(--c-tint-2)',
                                   border: `1px solid ${C.border}`,
                                   fontSize: 11,
                                   fontWeight: 600,
@@ -261,9 +261,9 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
                           padding: '14px 16px',
                           borderRadius: 12,
                           border: `1px solid ${C.border}`,
-                          borderLeft: '4px solid #0047FF',
+                          borderLeft: '4px solid var(--c-main)',
                           backgroundColor: '#FFFFFF',
-                          boxShadow: '0 4px 14px rgba(11, 31, 77, 0.06)',
+                          boxShadow: '0 4px 14px rgba(var(--c-dark-rgb), 0.06)',
                           display: 'flex',
                           flexDirection: 'column',
                           gap: 10,
@@ -273,7 +273,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
                       >
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                           <div>
-                            <span style={{ padding: '2px 8px', borderRadius: 999, backgroundColor: '#EEF4FF', color: '#0047FF', fontSize: 10, fontWeight: 700 }}>
+                            <span style={{ padding: '2px 8px', borderRadius: 999, backgroundColor: 'var(--c-tint)', color: 'var(--c-main-ink)', fontSize: 10, fontWeight: 700 }}>
                               {m.report.reportType || 'Document'}
                             </span>
                             <div style={{ fontSize: 14, fontWeight: 700, color: C.brown, marginTop: 4 }}>{m.report.title}</div>
@@ -312,7 +312,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
                                 padding: '0 12px',
                                 borderRadius: 8,
                                 border: 'none',
-                                backgroundColor: '#0047FF',
+                                backgroundColor: 'var(--c-main)',
                                 color: '#FFFFFF',
                                 fontSize: 12,
                                 fontWeight: 600,
@@ -414,7 +414,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
                               padding: '10px 12px',
                               borderRadius: 10,
                               border: `1px solid ${C.border}`,
-                              backgroundColor: '#F4F7FC',
+                              backgroundColor: 'var(--c-tint-2)',
                               display: 'flex',
                               flexDirection: 'column',
                               gap: 8,
@@ -520,7 +520,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
                   className={`ch-btn${chat.listening ? ' ch-ring' : ''}`}
                   aria-label={chat.listening ? 'Stop voice typing' : 'Voice typing'}
                   title={chat.listening ? 'Stop voice typing' : 'Voice typing'}
-                  style={roundBtn(chat.listening ? C.orange : 'rgba(0, 71, 255,.15)', chat.listening ? '#FFFFFF' : C.brown, 38)}
+                  style={roundBtn(chat.listening ? C.orange : 'rgba(var(--c-main-rgb),.15)', chat.listening ? '#FFFFFF' : C.brown, 38)}
                 >
                   {chat.listening ? <span style={{ width: 11, height: 11, borderRadius: 2, backgroundColor: '#FFFFFF' }} /> : Icons.mic()}
                 </button>

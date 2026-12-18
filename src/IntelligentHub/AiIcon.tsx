@@ -5,7 +5,7 @@ export const aiIconCss = `
 @media (prefers-reduced-motion: reduce) { .ai-core { animation: none; } }
 `
 
-function AiIcon({ size = 24, color = '#FFFFFF', accent = '#FF8A33' }: { size?: number; color?: string; accent?: string }) {
+function AiIcon({ size = 24, color = '#FFFFFF', accent = 'var(--c-accent-2)' }: { size?: number; color?: string; accent?: string }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="none" aria-hidden="true">
       <style>{aiIconCss}</style>

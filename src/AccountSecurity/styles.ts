@@ -1,12 +1,12 @@
 import type { CSSProperties } from 'react'
 
-export const BROWN = '#0B1F4D'
-export const ORANGE = '#FF6B00'
-export const MUTED = 'rgba(11, 31, 77, 0.6)'
+export const BROWN = 'var(--c-dark)'
+export const ORANGE = 'var(--c-accent)'
+export const MUTED = 'rgba(var(--c-dark-rgb), 0.6)'
 
 export const card: CSSProperties = {
   backgroundColor: '#FFFFFF',
-  border: '1px solid rgba(11, 31, 77, 0.12)',
+  border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
   borderRadius: 6,
   padding: 24,
   display: 'flex',

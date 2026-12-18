@@ -1,7 +1,21 @@
-import { API_BASE, apiFetch, getAccessToken } from './authApi'
+import { apiFetch, apiFile } from './authApi'
 import { downloadsApi } from './downloadsApi'
 
 export type AgentUser = { id: string; userName: string; email: string; profileImage?: string }
+
+export type AgentApproval = {
+  status: 'pending' | 'approved' | 'rejected'
+  /** The stage that is waiting or was rejected, 1 for the first approver. 0 when approved. */
+  stage: number
+  steps: { name: string; approvedAt: string | null }[]
+  rejectedBy: string
+  /** A rejected agent is deleted by itself at this time */
+  deleteAt: string | null
+  /** Questions and answers. "asked" = the creator has to answer. Missing when the backend is older. */
+  review?: { state: 'none' | 'asked' | 'answered'; count: number; canSend: 'question' | 'answer' | null }
+  /** True when the signed-in user can decide the waiting stage: its approver, and every superadmin */
+  isMyTurn: boolean
+}
 
 export type AgentItem = {
   id: string
@@ -14,6 +28,7 @@ export type AgentItem = {
   automationRules?: AutomationRuleItem[]
   /** True for the creator and superadmins: they can edit, delete and change status */
   canManage: boolean
+  approval: AgentApproval
   aiConfig?: {
     provider: '' | 'groq' | 'openrouter' | 'openai'
     model: string
@@ -26,6 +41,8 @@ export type AgentItem = {
     totalTokens: number
     lastProvider: string
     lastModel: string
+    /** Only in the agent list */
+    lastUsedAt?: string | null
   }
   name: string
   platform?: 'vanden' | 'isafety' | 'agriculture'
@@ -67,6 +84,20 @@ export type AgentPayload = {
   isActive: boolean
 }
 
+export type AgentUserTokens = {
+  id: string
+  userName: string
+  email: string
+  promptTokens: number
+  completionTokens: number
+  totalTokens: number
+  lastUsedAt: string | null
+}
+
+/** The create screen, read-only. "approval" makes its back link return to Approval & Governance. */
+export const viewAgentUrl = (id: string, from: 'hub' | 'approval' = 'hub') =>
+  `/intelligent-hub/create?id=${id}&view=1${from === 'approval' ? '&from=approval' : ''}`
+
 export const agentApi = {
   /** Users who can be given access (superadmins always have access, so they are not listed) */
   users() {
@@ -77,6 +108,9 @@ export const agentApi = {
   },
   get(id: string) {
     return apiFetch<AgentItem>(`/api/agents/${id}`)
+  },
+  tokenUsage(id: string) {
+    return apiFetch<{ users: AgentUserTokens[]; earlierUsedAt: string | null }>(`/api/agents/${id}/token-usage`)
   },
   create(payload: AgentPayload) {
     return apiFetch<AgentItem>('/api/agents', { method: 'POST', body: JSON.stringify(payload) })
@@ -235,13 +269,7 @@ export const agentActionApi = {
     })
   },
   async openAttachment(agentId: string, actionId: string, fileName: string, title: string) {
-    const token = getAccessToken()
-    const res = await fetch(`${API_BASE}/api/agents/${agentId}/actions/${actionId}/attachments/${encodeURIComponent(fileName)}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      credentials: 'include',
-    })
-    if (!res.ok) throw new Error('Failed to load attachment')
-    const blob = await res.blob()
+    const blob = await apiFile(`/api/agents/${agentId}/actions/${actionId}/attachments/${encodeURIComponent(fileName)}`)
     const url = URL.createObjectURL(blob)
     window.open(url, '_blank', 'noopener,noreferrer')
     setTimeout(() => URL.revokeObjectURL(url), 60000)

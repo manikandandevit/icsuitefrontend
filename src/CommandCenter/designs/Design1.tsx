@@ -16,10 +16,10 @@ function Design1({ d, now, greeting }: DesignProps) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
           {kpisOf(d).map((k, i) => (
             <Card key={k.label} delay={0.15 + i * 0.08} style={{ padding: 16, gap: 8, position: 'relative', overflow: 'hidden' }}>
-              <span aria-hidden="true" style={{ position: 'absolute', right: -24, top: -24, width: 80, height: 80, borderRadius: '50%', backgroundColor: 'rgba(245,124,0,.08)' }} />
+              <span aria-hidden="true" style={{ position: 'absolute', right: -24, top: -24, width: 80, height: 80, borderRadius: '50%', backgroundColor: 'rgba(var(--c-accent-soft-rgb),.08)' }} />
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: 12, color: T.muted, fontWeight: 600 }}>{k.label}</span>
-                <span style={{ width: 34, height: 34, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.orange, backgroundColor: 'rgba(245,124,0,.1)' }}>{k.icon}</span>
+                <span style={{ width: 34, height: 34, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.orange, backgroundColor: 'rgba(var(--c-accent-soft-rgb),.1)' }}>{k.icon}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 }}>
                 <span style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, color: T.brown }}>

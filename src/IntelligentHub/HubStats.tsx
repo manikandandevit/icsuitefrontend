@@ -1,16 +1,16 @@
 import type { ReactNode } from 'react'
 
-type Stat = { label: string; value: number | string; hint: string; accent: string; icon: ReactNode }
+export type Stat = { label: string; value: number | string; hint: string; accent: string; icon: ReactNode }
 
 const css = `
 @keyframes ih-card { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .ih-card { opacity: 0; animation: ih-card .45s cubic-bezier(.2,.7,.2,1) forwards; transition: transform .2s, box-shadow .2s; }
-.ih-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(11, 31, 77, .12) !important; }
+.ih-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(var(--c-dark-rgb), .12) !important; }
 @media (prefers-reduced-motion: reduce) { .ih-card { animation: none; opacity: 1; } }
 `
 
-const Icon = ({ d, color }: { d: string; color: string }) => (
-  <svg viewBox="0 0 24 24" width={22} height={22} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+export const StatIcon = ({ d, color, size = 22 }: { d: string; color: string; size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={d} />
   </svg>
 )
@@ -25,19 +25,26 @@ type Props = {
   activeAgents: number
   inactiveAgents: number
   knowledgeSources: number | string
+  /** Set when the cards show one platform only */
+  platformTitle?: string
 }
 
 // Four summary cards under the toolbar
-function HubStats({ totalAgents, activeAgents, inactiveAgents, knowledgeSources }: Props) {
+function HubStats({ totalAgents, activeAgents, inactiveAgents, knowledgeSources, platformTitle }: Props) {
   const stats: Stat[] = [
-    { label: 'Total Agents', value: totalAgents, hint: 'All agents you have created', accent: '#1E3A8A', icon: <Icon d={ROBOT} color="#1E3A8A" /> },
-    { label: 'Active Agents', value: activeAgents, hint: 'Currently running', accent: '#2E7D32', icon: <Icon d={CHECK} color="#2E7D32" /> },
-    { label: 'Inactive Agents', value: inactiveAgents, hint: 'Paused or in draft', accent: '#9E9E9E', icon: <Icon d={PAUSE} color="#757575" /> },
-    { label: 'Total Knowledge Sources', value: knowledgeSources, hint: 'Connected in Knowledge Source', accent: '#FF6B00', icon: <Icon d={BOOK} color="#FF6B00" /> },
+    { label: 'Total Agents', value: totalAgents, hint: platformTitle ? `In ${platformTitle}` : 'All agents you have created', accent: 'var(--c-dark-2)', icon: <StatIcon d={ROBOT} color="var(--c-dark-2)" /> },
+    { label: 'Active Agents', value: activeAgents, hint: 'Currently running', accent: '#2E7D32', icon: <StatIcon d={CHECK} color="#2E7D32" /> },
+    { label: 'Inactive Agents', value: inactiveAgents, hint: 'Paused or in draft', accent: '#9E9E9E', icon: <StatIcon d={PAUSE} color="#757575" /> },
+    { label: 'Total Knowledge Sources', value: knowledgeSources, hint: platformTitle ? 'Used by these agents' : 'Connected in Knowledge Source', accent: 'var(--c-accent)', icon: <StatIcon d={BOOK} color="var(--c-accent)" /> },
   ]
 
+  return <StatCards stats={stats} />
+}
+
+// small: two cards per row as one short line (icon, label, number)
+export function StatCards({ stats, small }: { stats: Stat[]; small?: boolean }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 20 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: small ? 'repeat(2, minmax(0, 1fr))' : 'repeat(auto-fit, minmax(220px, 1fr))', gap: small ? 12 : 20 }}>
       <style>{css}</style>
       {stats.map((s, i) => (
         <div
@@ -47,30 +54,31 @@ function HubStats({ totalAgents, activeAgents, inactiveAgents, knowledgeSources 
             animationDelay: `${0.1 + i * 0.08}s`,
             position: 'relative',
             overflow: 'hidden',
-            padding: '18px 20px',
+            padding: small ? '9px 14px' : '18px 20px',
             borderRadius: 6,
             backgroundColor: '#FFFFFF',
-            border: '1px solid rgba(11, 31, 77, 0.12)',
-            borderTop: `3px solid ${s.accent}`,
-            boxShadow: '0 2px 8px rgba(11, 31, 77, 0.06)',
+            border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+            borderTop: `${small ? 2 : 3}px solid ${s.accent}`,
+            boxShadow: '0 2px 8px rgba(var(--c-dark-rgb), 0.06)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 12,
           }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(11, 31, 77, 0.7)' }}>{s.label}</span>
-            <span style={{ fontSize: 28, fontWeight: 700, color: '#0B1F4D', lineHeight: 1.1 }}>{s.value}</span>
-            <span style={{ fontSize: 12, color: 'rgba(11, 31, 77, 0.55)' }}>{s.hint}</span>
+          <div style={small ? { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: 1 } : { display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ fontSize: small ? 14 : 13, fontWeight: 600, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>{s.label}</span>
+            <span style={{ fontSize: small ? 21 : 28, fontWeight: 700, color: 'var(--c-dark)', lineHeight: 1.1 }}>{s.value}</span>
+            {!small && <span style={{ fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.55)' }}>{s.hint}</span>}
           </div>
           <span
             style={{
-              width: 44,
-              height: 44,
+              order: small ? -1 : 0,
+              width: small ? 34 : 44,
+              height: small ? 34 : 44,
               flexShrink: 0,
-              borderRadius: 10,
-              backgroundColor: `${s.accent}1A`,
+              borderRadius: small ? 6 : 10,
+              backgroundColor: `color-mix(in srgb, ${s.accent} 10%, transparent)`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

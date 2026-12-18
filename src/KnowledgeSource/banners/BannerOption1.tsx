@@ -10,10 +10,10 @@ const css = `
 @keyframes ks-tile { from { opacity: 0; transform: translateY(18px) scale(0.95); } to { opacity: 1; transform: none; } }
 
 .ks-rise { opacity: 0; animation: ks-rise 0.6s cubic-bezier(.2,.7,.2,1) forwards; }
-.ks-caret { margin-left: 2px; color: #FF8A33; animation: ks-blink 1s step-end infinite; }
+.ks-caret { margin-left: 2px; color: var(--c-accent-2); animation: ks-blink 1s step-end infinite; }
 .ks-pop { animation: ks-pop 0.35s ease-out; }
 .ks-underline {
-  display: block; height: 3px; width: 64px; border-radius: 2px; background: #FF6B00;
+  display: block; height: 3px; width: 64px; border-radius: 2px; background: var(--c-accent);
   transform-origin: left; transform: scaleX(0); animation: ks-underline 0.6s ease-out 0.7s forwards;
 }
 .ks-tile { opacity: 0; animation: ks-tile 0.5s cubic-bezier(.2,.7,.2,1) forwards; transition: transform .2s, box-shadow .2s; }
@@ -43,7 +43,7 @@ function BannerOption1({ status }: Props) {
         overflow: 'hidden',
         borderRadius: 6,
         padding: '28px 32px',
-        backgroundImage: 'linear-gradient(120deg, #0B1F4D 0%, #1E3A8A 60%, #6D4C41 100%)',
+        backgroundImage: 'linear-gradient(120deg, var(--c-dark) 0%, var(--c-dark-2) 60%, var(--c-banner-1) 100%)',
         color: '#FFFFFF',
         display: 'flex',
         alignItems: 'center',
@@ -64,7 +64,7 @@ function BannerOption1({ status }: Props) {
           width: 240,
           height: 240,
           borderRadius: '50%',
-          backgroundColor: 'rgba(245, 124, 0, 0.18)',
+          backgroundColor: 'rgba(var(--c-accent-soft-rgb), 0.18)',
         }}
       />
       <span
@@ -76,7 +76,7 @@ function BannerOption1({ status }: Props) {
           width: 160,
           height: 160,
           borderRadius: '50%',
-          backgroundColor: 'rgba(0, 71, 255, 0.18)',
+          backgroundColor: 'rgba(var(--c-main-rgb), 0.18)',
         }}
       />
 
@@ -157,7 +157,7 @@ function BannerOption1({ status }: Props) {
             }}
           >
             <div style={{ height: 36, display: 'flex', alignItems: 'center' }}>{s.icon(32)}</div>
-            <span style={{ fontSize: 11, fontWeight: 600, color: '#0B1F4D', lineHeight: 1.25 }}>{s.label}</span>
+            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--c-dark)', lineHeight: 1.25 }}>{s.label}</span>
           </div>
         ))}
       </div>

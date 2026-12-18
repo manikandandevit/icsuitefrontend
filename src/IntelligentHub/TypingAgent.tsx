@@ -56,7 +56,7 @@ function TypingAgent() {
       >
         {agentSources[index].icon(20)}
       </span>
-      <span style={{ color: '#FF8A33', fontWeight: 700 }}>
+      <span style={{ color: 'var(--c-accent-2)', fontWeight: 700 }}>
         {text}
         <span className="ih-caret" aria-hidden="true">
           |

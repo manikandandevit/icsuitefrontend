@@ -5,11 +5,11 @@ type Props = {
   onToggle: () => void
 }
 
-// Neumorphism shadows, tuned for the brown (#0B1F4D) background
+// Neumorphism shadows, tuned for the brown (var(--c-dark)) background
 const raised =
   '4px 4px 8px rgba(0, 0, 0, 0.45), -3px -3px 7px rgba(255, 255, 255, 0.10)'
 const pressed =
-  'inset 3px 3px 6px rgba(11, 31, 77, 0.30), inset -3px -3px 6px rgba(255, 255, 255, 0.90)'
+  'inset 3px 3px 6px rgba(var(--c-dark-rgb), 0.30), inset -3px -3px 6px rgba(255, 255, 255, 0.90)'
 
 // Round white neumorphic button that collapses / expands the sidebar
 function SidebarToggle({ collapsed, onToggle }: Props) {
@@ -35,7 +35,7 @@ function SidebarToggle({ collapsed, onToggle }: Props) {
       <svg
         viewBox="0 0 24 24"
         fill="none"
-        stroke="#0B1F4D"
+        stroke="var(--c-dark)"
         strokeWidth={2.5}
         strokeLinecap="round"
         strokeLinejoin="round"

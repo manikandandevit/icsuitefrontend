@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AgentUser } from '../api/agentApi'
 
-const BROWN = '#0B1F4D'
-const ORANGE = '#FF6B00'
-const MUTED = 'rgba(11, 31, 77, 0.6)'
-const BORDER = 'rgba(11, 31, 77, 0.15)'
+const BROWN = 'var(--c-dark)'
+const ORANGE = 'var(--c-accent)'
+const MUTED = 'rgba(var(--c-dark-rgb), 0.6)'
+const BORDER = 'rgba(var(--c-dark-rgb), 0.15)'
 
 const LockIcon = () => (
   <svg viewBox="0 0 24 24" width={13} height={13} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true">
@@ -17,7 +17,7 @@ const Avatar = ({ user, size = 26 }: { user: AgentUser; size?: number }) =>
   user.profileImage ? (
     <img src={user.profileImage} alt="" style={{ width: size, height: size, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
   ) : (
-    <span style={{ width: size, height: size, flexShrink: 0, borderRadius: '50%', backgroundColor: '#0047FF', color: '#FFFFFF', fontSize: size * 0.42, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textTransform: 'uppercase' }}>
+    <span style={{ width: size, height: size, flexShrink: 0, borderRadius: '50%', backgroundColor: 'var(--c-main)', color: '#FFFFFF', fontSize: size * 0.42, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textTransform: 'uppercase' }}>
       {user.userName.slice(0, 1)}
     </span>
   )
@@ -62,8 +62,8 @@ function UserAccessPicker({ users, selected, onChange, readOnly }: Props) {
         fontSize: 13,
         fontWeight: 500,
         color: locked ? '#FFFFFF' : BROWN,
-        backgroundColor: locked ? BROWN : 'rgba(0, 71, 255, 0.12)',
-        border: locked ? 'none' : '1px solid rgba(0, 71, 255, 0.35)',
+        backgroundColor: locked ? BROWN : 'rgba(var(--c-main-rgb), 0.12)',
+        border: locked ? 'none' : '1px solid rgba(var(--c-main-rgb), 0.35)',
       }}
     >
       {content}
@@ -118,7 +118,7 @@ function UserAccessPicker({ users, selected, onChange, readOnly }: Props) {
             color: picked.length ? BROWN : MUTED,
             fontSize: 14,
             cursor: 'pointer',
-            boxShadow: open ? '0 0 0 3px rgba(245,124,0,.15)' : 'none',
+            boxShadow: open ? '0 0 0 3px rgba(var(--c-accent-soft-rgb),.15)' : 'none',
           }}
         >
           {picked.length ? `${picked.length} user${picked.length === 1 ? '' : 's'} selected` : 'Select users who can view this agent'}
@@ -131,7 +131,7 @@ function UserAccessPicker({ users, selected, onChange, readOnly }: Props) {
       {open && !readOnly && (
         <div
           className="ca-in"
-          style={{ borderRadius: 8, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', boxShadow: '0 14px 34px rgba(11, 31, 77,.18)', overflow: 'hidden' }}
+          style={{ borderRadius: 8, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', boxShadow: '0 14px 34px rgba(var(--c-dark-rgb),.18)', overflow: 'hidden' }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 10, borderBottom: `1px solid ${BORDER}` }}>
             <input
@@ -157,7 +157,7 @@ function UserAccessPicker({ users, selected, onChange, readOnly }: Props) {
                 <label
                   key={u.id}
                   className="ca-row"
-                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 6, cursor: 'pointer', backgroundColor: on ? 'rgba(245,124,0,.06)' : 'transparent' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 6, cursor: 'pointer', backgroundColor: on ? 'rgba(var(--c-accent-soft-rgb),.06)' : 'transparent' }}
                 >
                   <input type="checkbox" checked={on} onChange={() => toggle(u.id)} style={{ width: 16, height: 16, accentColor: BROWN, margin: 0, cursor: 'pointer' }} />
                   <Avatar user={u} size={28} />

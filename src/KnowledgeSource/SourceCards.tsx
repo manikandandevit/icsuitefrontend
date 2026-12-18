@@ -23,13 +23,13 @@ function SourceCard({ icon, title, description, status, active, buttonLabel, onC
       onMouseLeave={() => setHover(false)}
       style={{
         backgroundColor: '#FFFFFF',
-        border: '1px solid rgba(11, 31, 77, 0.12)',
+        border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
         borderRadius: 6,
         padding: 20,
         display: 'flex',
         flexDirection: 'column',
         gap: 14,
-        boxShadow: hover ? '0 10px 24px rgba(11, 31, 77, 0.14)' : '0 1px 3px rgba(11, 31, 77, 0.06)',
+        boxShadow: hover ? '0 10px 24px rgba(var(--c-dark-rgb), 0.14)' : '0 1px 3px rgba(var(--c-dark-rgb), 0.06)',
         transform: hover ? 'translateY(-2px)' : 'none',
         transition: 'box-shadow 0.2s, transform 0.2s',
       }}
@@ -40,7 +40,7 @@ function SourceCard({ icon, title, description, status, active, buttonLabel, onC
             width: 52,
             height: 52,
             borderRadius: 8,
-            backgroundColor: '#FBF6F1',
+            backgroundColor: 'var(--c-page)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -57,8 +57,8 @@ function SourceCard({ icon, title, description, status, active, buttonLabel, onC
             borderRadius: 999,
             fontSize: 11,
             fontWeight: 600,
-            color: active ? '#2E7D32' : 'rgba(11, 31, 77, 0.6)',
-            backgroundColor: active ? 'rgba(46, 125, 50, 0.10)' : 'rgba(11, 31, 77, 0.06)',
+            color: active ? '#2E7D32' : 'rgba(var(--c-dark-rgb), 0.6)',
+            backgroundColor: active ? 'rgba(46, 125, 50, 0.10)' : 'rgba(var(--c-dark-rgb), 0.06)',
           }}
         >
           <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
@@ -67,8 +67,8 @@ function SourceCard({ icon, title, description, status, active, buttonLabel, onC
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
-        <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#0B1F4D' }}>{title}</h3>
-        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'rgba(11, 31, 77, 0.65)' }}>{description}</p>
+        <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--c-dark)' }}>{title}</h3>
+        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'rgba(var(--c-dark-rgb), 0.65)' }}>{description}</p>
       </div>
 
       <button
@@ -76,10 +76,10 @@ function SourceCard({ icon, title, description, status, active, buttonLabel, onC
         onClick={onClick}
         style={{
           height: 40,
-          border: active ? '1px solid #0B1F4D' : 0,
+          border: active ? '1px solid var(--c-dark)' : 0,
           borderRadius: 4,
-          backgroundColor: active ? '#FFFFFF' : '#0B1F4D',
-          color: active ? '#0B1F4D' : '#FFFFFF',
+          backgroundColor: active ? '#FFFFFF' : 'var(--c-dark)',
+          color: active ? 'var(--c-dark)' : '#FFFFFF',
           fontSize: 13,
           fontWeight: 600,
           cursor: 'pointer',

@@ -4,35 +4,31 @@ import { permissionsApi, type PermissionModule } from '../api/permissionsApi'
 import { roleApi, type RoleItem } from '../api/roleApi'
 import { toast } from '../components/Toast'
 
-const BROWN = '#0B1F4D'
+const BROWN = 'var(--c-dark)'
 
-const MODULE_ACTION_LABELS: Record<string, { key: PermissionAction; label: string }[]> = {
-  command_center: [
-    { key: 'view', label: 'View' },
-    { key: 'add', label: 'Add' },
-    { key: 'edit', label: 'Edit' },
-    { key: 'delete', label: 'Delete' },
-  ],
-  intelligent_hub: [
-    { key: 'view', label: 'View' },
-    { key: 'add', label: 'Add' },
-    { key: 'edit', label: 'Edit' },
-    { key: 'delete', label: 'Delete' },
-  ],
-  teams_permission: [
-    { key: 'view', label: 'View' },
-    { key: 'add', label: 'Add' },
-    { key: 'edit', label: 'Edit' },
-    { key: 'delete', label: 'Delete' },
-  ],
-  audit_log: [
-    { key: 'view', label: 'View' },
-    { key: 'delete', label: 'Delete' },
-  ],
-  knowledge_source: [
-    { key: 'view', label: 'View' },
-    { key: 'add', label: 'Connect' },
-  ],
+const ACTION_LABELS: Record<PermissionAction, string> = {
+  view: 'View',
+  add: 'Add',
+  edit: 'Edit',
+  download: 'Download',
+  delete: 'Delete',
+  move: 'Move to Next',
+  approve: 'Approve',
+  reject: 'Reject',
+}
+
+// Modules where "add" means something more specific
+const ADD_LABELS: Record<string, string> = { knowledge_source: 'Connect', upload_document: 'Upload' }
+
+const NO_ACCESS: ModulePermission = {
+  view: false,
+  add: false,
+  edit: false,
+  download: false,
+  delete: false,
+  move: false,
+  approve: false,
+  reject: false,
 }
 
 function PermissionPanel() {
@@ -98,12 +94,12 @@ function PermissionPanel() {
   const handleToggle = (moduleKey: string, action: PermissionAction) => {
     if (!canEdit) return
     setPermissions((prev) => {
-      const curr = prev[moduleKey] || { view: false, add: false, edit: false, delete: false }
+      const curr = prev[moduleKey] || NO_ACCESS
       const nextVal = !curr[action]
       if (action === 'view' && !nextVal) {
         return {
           ...prev,
-          [moduleKey]: { view: false, add: false, edit: false, delete: false },
+          [moduleKey]: NO_ACCESS,
         }
       }
       if (action !== 'view' && nextVal) {
@@ -159,11 +155,11 @@ function PermissionPanel() {
               minWidth: 200,
               padding: '0 10px',
               borderRadius: 4,
-              border: '1px solid rgba(11, 31, 77, 0.25)',
+              border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
               backgroundColor: '#FFFFFF',
               fontSize: 13,
               fontWeight: 500,
-              color: selectedRoleName ? BROWN : 'rgba(11, 31, 77, 0.5)',
+              color: selectedRoleName ? BROWN : 'rgba(var(--c-dark-rgb), 0.5)',
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
@@ -191,7 +187,7 @@ function PermissionPanel() {
                 padding: 6,
                 backgroundColor: '#FFFFFF',
                 borderRadius: 6,
-                border: '1px solid rgba(11, 31, 77, 0.14)',
+                border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
                 boxShadow: '0 10px 25px rgba(0, 0, 0, 0.16)',
                 display: 'flex',
                 flexDirection: 'column',
@@ -199,7 +195,7 @@ function PermissionPanel() {
               }}
             >
               {roles.length === 0 ? (
-                <div style={{ padding: '8px 10px', fontSize: 12, color: 'rgba(11, 31, 77, 0.6)' }}>
+                <div style={{ padding: '8px 10px', fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>
                   No active roles found
                 </div>
               ) : (
@@ -216,7 +212,7 @@ function PermissionPanel() {
                         setRoleDropOpen(false)
                         loadRolePermissions(role.id)
                       }}
-                      className="transition-colors hover:bg-[#0B1F4D]/[0.06]"
+                      className="transition-colors hover:bg-[color:var(--c-dark)]/[0.06]"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -229,7 +225,7 @@ function PermissionPanel() {
                         fontSize: 13,
                         fontWeight: selected ? 600 : 500,
                         color: BROWN,
-                        backgroundColor: selected ? 'rgba(0, 71, 255, 0.25)' : 'transparent',
+                        backgroundColor: selected ? 'rgba(var(--c-main-rgb), 0.25)' : 'transparent',
                         textAlign: 'left',
                       }}
                     >
@@ -273,7 +269,8 @@ function PermissionPanel() {
       {/* Separate per-module permission rows */}
       <div
         style={{
-          flex: loading || modules.length === 0 || !selectedRoleId ? 1 : '0 0 auto',
+          flex: 1,
+          minHeight: 0,
           overflowY: 'auto',
           display: 'flex',
           flexDirection: 'column',
@@ -288,8 +285,8 @@ function PermissionPanel() {
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: 13,
-              color: 'rgba(11, 31, 77, 0.6)',
-              border: '1px solid rgba(11, 31, 77, 0.12)',
+              color: 'rgba(var(--c-dark-rgb), 0.6)',
+              border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
               borderRadius: 6,
             }}
           >
@@ -297,19 +294,17 @@ function PermissionPanel() {
           </div>
         ) : (
           modules.map((mod, idx) => {
-            const perm = permissions[mod.key] || { view: false, add: false, edit: false, delete: false }
-            const modActions = MODULE_ACTION_LABELS[mod.key] || [
-              { key: 'view', label: 'View' },
-              { key: 'add', label: 'Add' },
-              { key: 'edit', label: 'Edit' },
-              { key: 'delete', label: 'Delete' },
-            ]
+            const perm = permissions[mod.key] || NO_ACCESS
+            const modActions = mod.actions.map((key) => ({
+              key,
+              label: (key === 'add' && ADD_LABELS[mod.key]) || ACTION_LABELS[key],
+            }))
 
             return (
               <div
                 key={mod.key}
                 style={{
-                  border: '1px solid rgba(11, 31, 77, 0.12)',
+                  border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
                   borderRadius: 6,
                   padding: '14px 16px',
                   display: 'flex',
@@ -326,7 +321,7 @@ function PermissionPanel() {
                       width: 24,
                       height: 24,
                       borderRadius: 4,
-                      backgroundColor: 'rgba(11, 31, 77, 0.06)',
+                      backgroundColor: 'rgba(var(--c-dark-rgb), 0.06)',
                       color: BROWN,
                       fontSize: 12,
                       fontWeight: 700,

@@ -64,7 +64,7 @@ function ProfileMenu({ user }: { user: AuthUser | null }) {
         onClick={() => setOpen((o) => !o)}
         className={`flex h-8 w-8 cursor-pointer items-center justify-center overflow-hidden rounded-full p-0 ${user?.profileImage ? '' : 'items-end'}`}
         style={{
-          backgroundImage: user?.profileImage ? undefined : 'linear-gradient(145deg, #FF8A33, #FF6B00)',
+          backgroundImage: user?.profileImage ? undefined : 'linear-gradient(145deg, var(--c-accent-2), var(--c-accent))',
           border: '2px solid #FFFFFF',
           boxShadow: '0 2px 4px rgba(0, 0, 0, 0.35)',
         }}
@@ -106,7 +106,7 @@ function ProfileMenu({ user }: { user: AuthUser | null }) {
             />
           ))}
 
-          <div style={{ height: 1, margin: '6px 8px', backgroundColor: 'rgba(11, 31, 77, 0.12)' }} />
+          <div style={{ height: 1, margin: '6px 8px', backgroundColor: 'rgba(var(--c-dark-rgb), 0.12)' }} />
 
           <MenuRow label="Logout" icon={logoutIcon} onClick={handleLogoutClick} danger />
         </div>
@@ -162,10 +162,10 @@ function ProfileMenu({ user }: { user: AuthUser | null }) {
             </span>
 
             <div>
-              <h2 id="logout-confirm-title" style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#0B1F4D' }}>
+              <h2 id="logout-confirm-title" style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--c-dark)' }}>
                 Are you sure?
               </h2>
-              <p style={{ margin: '4px 0 0', fontSize: 12, color: 'rgba(11, 31, 77, 0.7)' }}>
+              <p style={{ margin: '4px 0 0', fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
                 Do you want to log out?
               </p>
             </div>
@@ -179,9 +179,9 @@ function ProfileMenu({ user }: { user: AuthUser | null }) {
                   flex: 1,
                   height: 34,
                   borderRadius: 4,
-                  border: '1px solid #0B1F4D',
+                  border: '1px solid var(--c-dark)',
                   backgroundColor: '#FFFFFF',
-                  color: '#0B1F4D',
+                  color: 'var(--c-dark)',
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -205,7 +205,7 @@ function ProfileMenu({ user }: { user: AuthUser | null }) {
                   height: 34,
                   borderRadius: 4,
                   border: 0,
-                  backgroundColor: '#0B1F4D',
+                  backgroundColor: 'var(--c-dark)',
                   color: '#FFFFFF',
                   fontSize: 12,
                   fontWeight: 600,
@@ -242,8 +242,8 @@ type MenuRowProps = {
 // One row in the profile card. Inline styles so spacing always applies.
 function MenuRow({ label, icon, onClick, danger = false }: MenuRowProps) {
   const [hover, setHover] = useState(false)
-  const color = danger ? '#C62828' : '#0B1F4D'
-  const tint = danger ? 'rgba(198, 40, 40, 0.10)' : 'rgba(11, 31, 77, 0.08)'
+  const color = danger ? '#C62828' : 'var(--c-dark)'
+  const tint = danger ? 'rgba(198, 40, 40, 0.10)' : 'rgba(var(--c-dark-rgb), 0.08)'
 
   return (
     <button

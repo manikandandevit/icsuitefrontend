@@ -9,7 +9,7 @@ function BannerOption4() {
         boxSizing: 'border-box',
         borderRadius: 6,
         overflow: 'hidden',
-        border: '1px solid rgba(11, 31, 77, 0.12)',
+        border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
         display: 'flex',
         flexWrap: 'wrap',
       }}
@@ -25,18 +25,18 @@ function BannerOption4() {
           gap: 10,
         }}
       >
-        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#0B1F4D' }}>{BANNER_TITLE}</h2>
-        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: 'rgba(11, 31, 77, 0.7)', maxWidth: 520 }}>
+        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--c-dark)' }}>{BANNER_TITLE}</h2>
+        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: 'rgba(var(--c-dark-rgb), 0.7)', maxWidth: 520 }}>
           {BANNER_TEXT}
         </p>
-        <div style={{ width: 48, height: 3, borderRadius: 2, backgroundColor: '#FF6B00', marginTop: 4 }} />
+        <div style={{ width: 48, height: 3, borderRadius: 2, backgroundColor: 'var(--c-accent)', marginTop: 4 }} />
       </div>
 
       <div
         style={{
           flex: '1 1 360px',
           padding: '24px 28px',
-          backgroundColor: '#0B1F4D',
+          backgroundColor: 'var(--c-dark)',
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
           gap: 10,

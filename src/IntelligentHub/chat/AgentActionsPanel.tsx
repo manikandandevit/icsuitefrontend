@@ -102,7 +102,7 @@ export function AssignWorkModal({
         position: 'fixed',
         inset: 0,
         zIndex: 60,
-        backgroundColor: 'rgba(11, 31, 77,0.35)',
+        backgroundColor: 'rgba(var(--c-dark-rgb),0.35)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -118,7 +118,7 @@ export function AssignWorkModal({
           backgroundColor: '#FFFFFF',
           borderRadius: 14,
           border: `1px solid ${C.border}`,
-          boxShadow: '0 20px 50px rgba(11, 31, 77,0.2)',
+          boxShadow: '0 20px 50px rgba(var(--c-dark-rgb),0.2)',
           padding: 20,
           display: 'flex',
           flexDirection: 'column',
@@ -417,7 +417,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
               padding: '1px 6px',
               borderRadius: 999,
               fontSize: 11,
-              backgroundColor: active ? C.orange : 'rgba(245,124,0,0.15)',
+              backgroundColor: active ? C.orange : 'rgba(var(--c-accent-soft-rgb),0.15)',
               color: active ? '#FFFFFF' : C.orange,
             }}
           >
@@ -526,7 +526,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
                         borderRadius: 999,
                         fontSize: 11,
                         fontWeight: 700,
-                        backgroundColor: isCompleted ? 'rgba(46,125,50,0.12)' : 'rgba(245,124,0,0.14)',
+                        backgroundColor: isCompleted ? 'rgba(46,125,50,0.12)' : 'rgba(var(--c-accent-soft-rgb),0.14)',
                         color: isCompleted ? '#2E7D32' : '#E65100',
                       }}
                     >
@@ -580,7 +580,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
             position: 'fixed',
             inset: 0,
             zIndex: 60,
-            backgroundColor: 'rgba(11, 31, 77,0.35)',
+            backgroundColor: 'rgba(var(--c-dark-rgb),0.35)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -597,7 +597,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
               backgroundColor: '#FFFFFF',
               borderRadius: 14,
               border: `1px solid ${C.border}`,
-              boxShadow: '0 20px 50px rgba(11, 31, 77,0.2)',
+              boxShadow: '0 20px 50px rgba(var(--c-dark-rgb),0.2)',
               padding: 22,
               display: 'flex',
               flexDirection: 'column',
@@ -619,7 +619,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
                   borderRadius: 999,
                   fontSize: 11,
                   fontWeight: 700,
-                  backgroundColor: selected.status === 'completed' ? 'rgba(46,125,50,0.12)' : 'rgba(245,124,0,0.14)',
+                  backgroundColor: selected.status === 'completed' ? 'rgba(46,125,50,0.12)' : 'rgba(var(--c-accent-soft-rgb),0.14)',
                   color: selected.status === 'completed' ? '#2E7D32' : '#E65100',
                   flexShrink: 0,
                 }}
@@ -755,7 +755,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
                 </div>
               </form>
             ) : (
-              <div style={{ padding: 10, borderRadius: 8, backgroundColor: 'rgba(245,124,0,0.08)', fontSize: 12, color: C.brown }}>
+              <div style={{ padding: 10, borderRadius: 8, backgroundColor: 'rgba(var(--c-accent-soft-rgb),0.08)', fontSize: 12, color: C.brown }}>
                 Waiting for <strong>{selected.assignedTo?.userName || selected.assignedTo?.email}</strong> to review and mark as complete.
               </div>
             )}

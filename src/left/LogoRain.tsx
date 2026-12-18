@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { useLogos } from '../theme/branding'
 
 // Falling Tabbar logos behind the cards (fixed values so the layout never jumps)
 const drops = Array.from({ length: 7 }, (_, i) => {
@@ -17,12 +18,13 @@ const drops = Array.from({ length: 7 }, (_, i) => {
 })
 
 export default function LogoRain() {
+  const { icon } = useLogos()
   return (
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         {drops.map((d, i) => (
           <img
             key={i}
-            src="/Tabbar%20logo.png"
+            src={icon}
             alt=""
             className="logo-drop"
             style={

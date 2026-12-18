@@ -1,4 +1,8 @@
 import { apiFetch } from './authApi'
+import type { PaletteId } from '../theme/palettes'
+
+// logo and icon are links on the API server, or null for the default images
+export type BrandingDto = { palette: PaletteId; logo: string | null; icon: string | null }
 
 export type AiProvider = 'groq' | 'openrouter' | 'openai'
 
@@ -16,6 +20,15 @@ export type AiSettingsDto = AiProviderSummary & {
 }
 
 export const settingsApi = {
+  getBranding() {
+    return apiFetch<BrandingDto>('/api/settings/branding')
+  },
+
+  // logo and icon: image as a data URL, null for the default, left out for no change
+  updateBranding(payload: { palette?: PaletteId; logo?: string | null; icon?: string | null }) {
+    return apiFetch<BrandingDto>('/api/settings/branding', { method: 'PUT', body: JSON.stringify(payload) })
+  },
+
   getAi() {
     return apiFetch<AiSettingsDto>('/api/settings/ai')
   },

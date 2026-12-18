@@ -58,7 +58,7 @@ function Drawer({ open, title, subtitle, onClose, onSave, saveLabel = 'Save', sa
         <div
           style={{
             padding: '18px 22px',
-            backgroundColor: '#0B1F4D',
+            backgroundColor: 'var(--c-dark)',
             color: '#FFFFFF',
             display: 'flex',
             alignItems: 'flex-start',
@@ -97,7 +97,7 @@ function Drawer({ open, title, subtitle, onClose, onSave, saveLabel = 'Save', sa
         <div
           style={{
             padding: '14px 22px',
-            borderTop: '1px solid rgba(11, 31, 77, 0.12)',
+            borderTop: '1px solid rgba(var(--c-dark-rgb), 0.12)',
             display: 'flex',
             justifyContent: 'flex-end',
             gap: 10,
@@ -110,9 +110,9 @@ function Drawer({ open, title, subtitle, onClose, onSave, saveLabel = 'Save', sa
               height: 40,
               padding: '0 18px',
               borderRadius: 4,
-              border: '1px solid rgba(11, 31, 77, 0.3)',
+              border: '1px solid rgba(var(--c-dark-rgb), 0.3)',
               backgroundColor: '#FFFFFF',
-              color: '#0B1F4D',
+              color: 'var(--c-dark)',
               fontSize: 14,
               fontWeight: 600,
               cursor: 'pointer',
@@ -129,7 +129,7 @@ function Drawer({ open, title, subtitle, onClose, onSave, saveLabel = 'Save', sa
               padding: '0 22px',
               borderRadius: 4,
               border: 0,
-              backgroundColor: '#0B1F4D',
+              backgroundColor: 'var(--c-dark)',
               color: '#FFFFFF',
               fontSize: 14,
               fontWeight: 600,

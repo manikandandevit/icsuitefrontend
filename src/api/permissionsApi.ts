@@ -3,7 +3,7 @@ import { apiFetch, type ModulePermission, type PermissionAction } from './authAp
 export type PermissionModule = {
   key: string
   label: string
-  actions?: PermissionAction[]
+  actions: PermissionAction[]
 }
 
 export type RolePermissionsResponse = {

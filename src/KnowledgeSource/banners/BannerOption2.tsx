@@ -8,10 +8,10 @@ function BannerOption2() {
         width: '100%',
         boxSizing: 'border-box',
         borderRadius: 6,
-        backgroundColor: '#FBF6F1',
-        border: '1px solid rgba(11, 31, 77, 0.10)',
+        backgroundColor: 'var(--c-page)',
+        border: '1px solid rgba(var(--c-dark-rgb), 0.10)',
         borderLeftWidth: 6,
-        borderLeftColor: '#FF6B00',
+        borderLeftColor: 'var(--c-accent)',
         padding: '24px 28px',
         display: 'flex',
         alignItems: 'center',
@@ -21,9 +21,9 @@ function BannerOption2() {
       }}
     >
       <div style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#FF6B00', letterSpacing: 0.5 }}>KNOWLEDGE SOURCES</span>
-        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#0B1F4D' }}>{BANNER_TITLE}</h2>
-        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: 'rgba(11, 31, 77, 0.7)', maxWidth: 560 }}>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--c-accent)', letterSpacing: 0.5 }}>KNOWLEDGE SOURCES</span>
+        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--c-dark)' }}>{BANNER_TITLE}</h2>
+        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: 'rgba(var(--c-dark-rgb), 0.7)', maxWidth: 560 }}>
           {BANNER_TEXT}
         </p>
       </div>
@@ -37,7 +37,7 @@ function BannerOption2() {
                 height: 56,
                 borderRadius: '50%',
                 backgroundColor: '#FFFFFF',
-                boxShadow: '0 3px 10px rgba(11, 31, 77, 0.15)',
+                boxShadow: '0 3px 10px rgba(var(--c-dark-rgb), 0.15)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -45,7 +45,7 @@ function BannerOption2() {
             >
               {s.icon(28)}
             </div>
-            <span style={{ fontSize: 11, fontWeight: 600, color: '#0B1F4D', textAlign: 'center' }}>{s.short}</span>
+            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--c-dark)', textAlign: 'center' }}>{s.short}</span>
           </div>
         ))}
       </div>

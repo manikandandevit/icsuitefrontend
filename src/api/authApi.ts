@@ -9,7 +9,11 @@ export type ModulePermission = {
   view: boolean
   add: boolean
   edit: boolean
+  download: boolean
   delete: boolean
+  move: boolean
+  approve: boolean
+  reject: boolean
 }
 
 export type PermissionAction = keyof ModulePermission
@@ -41,6 +45,12 @@ export function hasPermission(
   if (user.typeofUser === 'superadmin') return true
   return Boolean(user.permissions?.[moduleKey]?.[action])
 }
+
+// Settings has one permission row per inner tab. Any of them opens the page.
+export const SETTINGS_MODULES = ['settings_ai', 'settings_tokens', 'settings_global']
+
+export const canViewAny = (user: AuthUser | null, moduleKeys: string[]) =>
+  moduleKeys.some((key) => hasPermission(user, key, 'view'))
 
 const TOKEN_KEY = 'csuite_access_token'
 const USER_KEY = 'csuite_user'
@@ -147,7 +157,9 @@ async function tryRefreshToken(failedToken: string | null): Promise<string | nul
           'x-device-location': getClientLocation(),
         },
       })
-      if (!res.ok) return null
+      if (res.status === 401) return null
+      // Server busy or restarting: the session is still valid, so do not log out
+      if (!res.ok) throw new Error('Server is busy. Please try again.')
       const json = await res.json()
       const newToken = json?.data?.accessToken as string | undefined
       if (newToken) {
@@ -162,11 +174,8 @@ async function tryRefreshToken(failedToken: string | null): Promise<string | nul
   return refreshInFlight
 }
 
-export async function apiFetch<T>(
-  path: string,
-  options: RequestInit = {},
-  retry = true
-): Promise<T> {
+// Sends a signed-in request. The backend ties the session to the device, so every request needs these headers.
+async function apiRequest(path: string, options: RequestInit = {}, retry = true): Promise<Response> {
   const token = getAccessToken()
   const headers = new Headers(options.headers)
   if (!headers.has('Content-Type') && options.body) {
@@ -186,17 +195,31 @@ export async function apiFetch<T>(
   if (res.status === 401 && retry && !path.includes('/auth/login') && !path.includes('/auth/refresh')) {
     const newToken = await tryRefreshToken(token)
     if (newToken) {
-      return apiFetch<T>(path, options, false)
+      return apiRequest(path, options, false)
     }
     const latestToken = getAccessToken()
     if (latestToken && token && latestToken !== token) {
-      return apiFetch<T>(path, options, false)
+      return apiRequest(path, options, false)
     }
     clearAuthSession()
     window.location.replace('/')
     throw new Error('Session expired. Please login again.')
   }
+  return res
+}
 
+/** Loads a file the signed-in user may see */
+export async function apiFile(path: string): Promise<Blob> {
+  const res = await apiRequest(path)
+  if (!res.ok) {
+    const json = await res.json().catch(() => ({}))
+    throw new Error(json?.message || 'Failed to open the file')
+  }
+  return res.blob()
+}
+
+export async function apiFetch<T>(path: string, options: RequestInit = {}, retry = true): Promise<T> {
+  const res = await apiRequest(path, options, retry)
   const json = await res.json().catch(() => ({}))
   if (!res.ok) {
     const detailMsg = Array.isArray(json?.details) && json.details[0]?.message

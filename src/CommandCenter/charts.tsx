@@ -3,19 +3,19 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 // Lightweight animated SVG charts (no chart library needed)
 
 export const T = {
-  brown: '#0B1F4D',
-  brown2: '#1E3A8A',
-  brown3: '#6D4C41',
-  tan: '#0047FF',
-  orange: '#FF6B00',
-  amber: '#FF8A33',
-  cream: '#F4F7FC',
+  brown: 'var(--c-dark)',
+  brown2: 'var(--c-dark-2)',
+  brown3: 'var(--c-banner-1)',
+  tan: 'var(--c-main)',
+  orange: 'var(--c-accent)',
+  amber: 'var(--c-accent-2)',
+  cream: 'var(--c-tint-2)',
   green: '#2E7D32',
-  muted: 'rgba(11, 31, 77, 0.6)',
-  border: 'rgba(11, 31, 77, 0.12)',
+  muted: 'rgba(var(--c-dark-rgb), 0.6)',
+  border: 'rgba(var(--c-dark-rgb), 0.12)',
 }
 
-export const PALETTE = ['#FF6B00', '#1E3A8A', '#0047FF', '#FF8A33', '#8D6E63', '#2E7D32']
+export const PALETTE = ['var(--c-accent)', 'var(--c-dark-2)', 'var(--c-main)', 'var(--c-accent-2)', '#8D6E63', '#2E7D32']
 
 export const chartCss = `
 @keyframes cc-draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
@@ -37,7 +37,7 @@ export const chartCss = `
 .cc-spin { animation: cc-spin 18s linear infinite; }
 .cc-card { transition: transform .2s, box-shadow .2s; }
 .cc-card { position: relative; }
-.cc-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(11, 31, 77,.14) !important; border-color: rgba(245,124,0,.35) !important; }
+.cc-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(var(--c-dark-rgb),.14) !important; border-color: rgba(var(--c-accent-soft-rgb),.35) !important; }
 .cc-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); background-size: 250% 100%; background-position: 150% 0; transition: background-position .8s ease; }
 .cc-card:hover::before { background-position: -50% 0; }
 .cc-dot { transition: r .15s; }
@@ -192,7 +192,7 @@ export function AreaChart({
 }
 
 // Vertical bars
-export function BarChart({ data, height = 180, colors = PALETTE, text = T.muted, track = 'rgba(11, 31, 77,.06)' }: { data: Point[]; height?: number; colors?: string[]; text?: string; track?: string }) {
+export function BarChart({ data, height = 180, colors = PALETTE, text = T.muted, track = 'rgba(var(--c-dark-rgb),.06)' }: { data: Point[]; height?: number; colors?: string[]; text?: string; track?: string }) {
   const max = Math.max(1, ...data.map((d) => d.value))
   return (
     <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, height, paddingTop: 18 }}>
@@ -201,7 +201,7 @@ export function BarChart({ data, height = 180, colors = PALETTE, text = T.muted,
           <div style={{ position: 'relative', flex: 1, width: '100%', maxWidth: 46, borderRadius: 8, backgroundColor: track, display: 'flex', alignItems: 'flex-end' }}>
             <div
               className="cc-bar-y"
-              style={{ animationDelay: `${i * 0.08}s`, width: '100%', height: `${Math.max(3, (d.value / max) * 100)}%`, borderRadius: 8, backgroundImage: `linear-gradient(180deg, ${colors[i % colors.length]}, ${colors[i % colors.length]}cc)`, transformOrigin: 'bottom' }}
+              style={{ animationDelay: `${i * 0.08}s`, width: '100%', height: `${Math.max(3, (d.value / max) * 100)}%`, borderRadius: 8, backgroundImage: `linear-gradient(180deg, ${colors[i % colors.length]}, color-mix(in srgb, ${colors[i % colors.length]} 80%, transparent))`, transformOrigin: 'bottom' }}
             />
             <span style={{ position: 'absolute', top: -18, left: 0, right: 0, textAlign: 'center', fontSize: 11, fontWeight: 700, color: text }}>{d.value}</span>
           </div>
@@ -213,7 +213,7 @@ export function BarChart({ data, height = 180, colors = PALETTE, text = T.muted,
 }
 
 // Horizontal bars (leaderboards)
-export function HBarList({ data, color = T.orange, text = T.brown, sub = T.muted, track = 'rgba(11, 31, 77,.07)', unit = '' }: { data: Point[]; color?: string; text?: string; sub?: string; track?: string; unit?: string }) {
+export function HBarList({ data, color = T.orange, text = T.brown, sub = T.muted, track = 'rgba(var(--c-dark-rgb),.07)', unit = '' }: { data: Point[]; color?: string; text?: string; sub?: string; track?: string; unit?: string }) {
   const max = Math.max(1, ...data.map((d) => d.value))
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -227,7 +227,7 @@ export function HBarList({ data, color = T.orange, text = T.brown, sub = T.muted
             </span>
           </div>
           <div style={{ height: 8, borderRadius: 4, backgroundColor: track, overflow: 'hidden' }}>
-            <div className="cc-bar-x" style={{ animationDelay: `${i * 0.08}s`, height: '100%', width: `${Math.max(2, (d.value / max) * 100)}%`, borderRadius: 4, backgroundImage: `linear-gradient(90deg, ${color}, ${color}99)` }} />
+            <div className="cc-bar-x" style={{ animationDelay: `${i * 0.08}s`, height: '100%', width: `${Math.max(2, (d.value / max) * 100)}%`, borderRadius: 4, backgroundImage: `linear-gradient(90deg, ${color}, color-mix(in srgb, ${color} 60%, transparent))` }} />
           </div>
         </div>
       ))}
@@ -245,7 +245,7 @@ export function Donut({
   centerLabel,
   text = T.brown,
   sub = T.muted,
-  track = 'rgba(11, 31, 77,.08)',
+  track = 'rgba(var(--c-dark-rgb),.08)',
   legend = true,
 }: {
   data: Point[]
@@ -316,7 +316,7 @@ export function Donut({
 }
 
 // Semi-circle / full radial gauge for percentages
-export function Gauge({ value, size = 140, thickness = 12, color = T.orange, track = 'rgba(11, 31, 77,.08)', label, text = T.brown, sub = T.muted }: { value: number; size?: number; thickness?: number; color?: string; track?: string; label?: string; text?: string; sub?: string }) {
+export function Gauge({ value, size = 140, thickness = 12, color = T.orange, track = 'rgba(var(--c-dark-rgb),.08)', label, text = T.brown, sub = T.muted }: { value: number; size?: number; thickness?: number; color?: string; track?: string; label?: string; text?: string; sub?: string }) {
   const id = useId().replace(/:/g, '')
   const r = (size - thickness) / 2
   const c = 2 * Math.PI * r

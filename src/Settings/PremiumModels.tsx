@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
-const NAVY = '#0B1F4D'
-const MUTED = 'rgba(11, 31, 77, 0.68)'
+const NAVY = 'var(--c-dark)'
+const MUTED = 'rgba(var(--c-dark-rgb), 0.68)'
 
 // Display only: nothing here is selectable and no payment is connected yet
 const PREMIUM_PROVIDERS: { name: string; subtitle: string; accent: string; logo: string; icon: string; models: string[] }[] = [
@@ -46,13 +46,13 @@ function ProviderIcon({ logo, icon, accent }: { logo: string; icon: string; acce
         width: 44,
         height: 44,
         flexShrink: 0,
-        borderRadius: 12,
+        borderRadius: 6,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         color: '#FFFFFF',
         backgroundColor: hasLogo ? '#FFFFFF' : accent,
-        border: hasLogo ? '1px solid rgba(11, 31, 77, 0.14)' : 'none',
+        border: hasLogo ? '1px solid rgba(var(--c-dark-rgb), 0.14)' : 'none',
       }}
     >
       {hasLogo ? (
@@ -78,7 +78,7 @@ function LockIcon({ size = 14 }: { size?: number }) {
 // Sits inside the AI Provider card, under the save button
 function PremiumModels() {
   return (
-    <section aria-labelledby="premium-models-title" style={{ padding: 20, borderRadius: 12, backgroundColor: NAVY, display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <section aria-labelledby="premium-models-title" style={{ padding: 20, borderRadius: 6, backgroundColor: NAVY, display: 'flex', flexDirection: 'column', gap: 18 }}>
       <style>{css}</style>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <div>
@@ -107,7 +107,7 @@ function PremiumModels() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 14 }}>
         {PREMIUM_PROVIDERS.map((p) => (
-          <article key={p.name} className="pm-card" style={{ display: 'flex', flexDirection: 'column', borderRadius: 10, overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
+          <article key={p.name} className="pm-card" style={{ display: 'flex', flexDirection: 'column', borderRadius: 6, overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 16, backgroundColor: `${p.accent}14` }}>
               <ProviderIcon logo={p.logo} icon={p.icon} accent={p.accent} />
               <div style={{ minWidth: 0 }}>
@@ -126,14 +126,14 @@ function PremiumModels() {
                     justifyContent: 'space-between',
                     gap: 10,
                     padding: '11px 0',
-                    borderTop: i === 0 ? 'none' : '1px solid rgba(11, 31, 77, 0.09)',
+                    borderTop: i === 0 ? 'none' : '1px solid rgba(var(--c-dark-rgb), 0.09)',
                     fontSize: 13.5,
                     fontWeight: 600,
                     color: NAVY,
                   }}
                 >
                   {m}
-                  <span style={{ display: 'flex', color: 'rgba(11, 31, 77, 0.45)' }}>
+                  <span style={{ display: 'flex', color: 'rgba(var(--c-dark-rgb), 0.45)' }}>
                     <LockIcon />
                   </span>
                 </li>
@@ -152,7 +152,7 @@ function PremiumModels() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 8,
-                  borderRadius: 8,
+                  borderRadius: 6,
                   border: `1px solid ${p.accent}40`,
                   backgroundColor: `${p.accent}14`,
                   color: p.accent,

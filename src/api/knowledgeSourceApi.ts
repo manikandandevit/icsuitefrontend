@@ -1,5 +1,5 @@
 import { downloadsApi } from './downloadsApi'
-import { API_BASE, apiFetch, getAccessToken } from './authApi'
+import { apiFetch, apiFile } from './authApi'
 
 export type KnowledgeProvider =
   | 'google_drive'
@@ -162,16 +162,7 @@ export const knowledgeSourceApi = {
   },
 
   async downloadDocument(id: string, fileName: string) {
-    const token = getAccessToken()
-    const res = await fetch(`${API_BASE}/api/knowledge-source/documents/${id}/download`, {
-      credentials: 'include',
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        'x-device-location': Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown',
-      },
-    })
-    if (!res.ok) throw new Error('Failed to download document')
-    const blob = await res.blob()
+    const blob = await apiFile(`/api/knowledge-source/documents/${id}/download`)
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url

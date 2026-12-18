@@ -10,17 +10,17 @@ const css = `
 @keyframes ih-tile { from { opacity: 0; transform: translateY(18px) scale(0.95); } to { opacity: 1; transform: none; } }
 @keyframes ih-eye { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
 @keyframes ih-flow { to { stroke-dashoffset: -24; } }
-@keyframes ih-glow { 0%, 100% { box-shadow: 0 6px 16px rgba(0,0,0,.25), 0 0 0 0 rgba(245,124,0,0); }
-  50% { box-shadow: 0 6px 16px rgba(0,0,0,.25), 0 0 0 4px rgba(245,124,0,.55); } }
+@keyframes ih-glow { 0%, 100% { box-shadow: 0 6px 16px rgba(0,0,0,.25), 0 0 0 0 rgba(var(--c-accent-soft-rgb),0); }
+  50% { box-shadow: 0 6px 16px rgba(0,0,0,.25), 0 0 0 4px rgba(var(--c-accent-soft-rgb),.55); } }
 @keyframes ih-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes ih-spark { 0% { opacity: 0; transform: translateY(0) scale(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-60px) scale(1); } }
 
 .ih-rise { opacity: 0; animation: ih-rise 0.6s cubic-bezier(.2,.7,.2,1) forwards; }
-.ih-caret { margin-left: 2px; color: #FF8A33; animation: ih-blink 1s step-end infinite; }
+.ih-caret { margin-left: 2px; color: var(--c-accent-2); animation: ih-blink 1s step-end infinite; }
 .ih-pop { animation: ih-pop 0.35s ease-out; }
 .ih-eye { transform-box: fill-box; transform-origin: center; animation: ih-eye 3.5s infinite; }
 .ih-underline {
-  display: block; height: 3px; width: 64px; border-radius: 2px; background: #FF6B00;
+  display: block; height: 3px; width: 64px; border-radius: 2px; background: var(--c-accent);
   transform-origin: left; transform: scaleX(0); animation: ih-underline 0.6s ease-out 0.7s forwards;
 }
 .ih-tile-wrap { opacity: 0; animation: ih-tile 0.5s cubic-bezier(.2,.7,.2,1) forwards; }
@@ -28,7 +28,7 @@ const css = `
 .ih-tile:hover { transform: translateY(-4px); }
 .ih-flow { stroke-dasharray: 6 6; animation: ih-flow 0.8s linear infinite; }
 .ih-float { animation: ih-float 6s ease-in-out infinite; }
-.ih-spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #FF8A33; opacity: 0;
+.ih-spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--c-accent-2); opacity: 0;
   animation: ih-spark 3.2s ease-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -61,7 +61,7 @@ function AgentBanner({ status }: Props) {
         overflow: 'hidden',
         borderRadius: 6,
         padding: '28px 32px',
-        backgroundImage: 'linear-gradient(120deg, #0B1F4D 0%, #1E3A8A 60%, #6D4C41 100%)',
+        backgroundImage: 'linear-gradient(120deg, var(--c-dark) 0%, var(--c-dark-2) 60%, var(--c-banner-1) 100%)',
         color: '#FFFFFF',
         display: 'flex',
         alignItems: 'center',
@@ -76,12 +76,12 @@ function AgentBanner({ status }: Props) {
       <span
         aria-hidden="true"
         className="ih-float"
-        style={{ position: 'absolute', right: -60, top: -80, width: 240, height: 240, borderRadius: '50%', backgroundColor: 'rgba(245, 124, 0, 0.18)' }}
+        style={{ position: 'absolute', right: -60, top: -80, width: 240, height: 240, borderRadius: '50%', backgroundColor: 'rgba(var(--c-accent-soft-rgb), 0.18)' }}
       />
       <span
         aria-hidden="true"
         className="ih-float"
-        style={{ ...delay(-3), position: 'absolute', right: 180, bottom: -90, width: 160, height: 160, borderRadius: '50%', backgroundColor: 'rgba(0, 71, 255, 0.18)' }}
+        style={{ ...delay(-3), position: 'absolute', right: 180, bottom: -90, width: 160, height: 160, borderRadius: '50%', backgroundColor: 'rgba(var(--c-main-rgb), 0.18)' }}
       />
 
       {/* Rising sparks */}
@@ -144,7 +144,7 @@ function AgentBanner({ status }: Props) {
           height={4}
           style={{ position: 'absolute', left: 0, top: 46, maxWidth: '100%' }}
         >
-          <line x1={TILE_W / 2} y1={2} x2={rowWidth - TILE_W / 2} y2={2} stroke="#FF8A33" strokeWidth={2} className="ih-flow" />
+          <line x1={TILE_W / 2} y1={2} x2={rowWidth - TILE_W / 2} y2={2} stroke="var(--c-accent-2)" strokeWidth={2} className="ih-flow" />
         </svg>
         <div style={{ position: 'relative', display: 'flex', gap: GAP, flexWrap: 'wrap' }}>
           {agentSteps.map((s, i) => (
@@ -177,7 +177,7 @@ function AgentBanner({ status }: Props) {
                     width: 16,
                     height: 16,
                     borderRadius: '50%',
-                    backgroundColor: '#FF6B00',
+                    backgroundColor: 'var(--c-accent)',
                     color: '#FFFFFF',
                     fontSize: 10,
                     fontWeight: 700,
@@ -189,7 +189,7 @@ function AgentBanner({ status }: Props) {
                   {i + 1}
                 </span>
                 <div style={{ height: 36, display: 'flex', alignItems: 'center' }}>{s.icon(32)}</div>
-                <span style={{ fontSize: 11, fontWeight: 600, color: '#0B1F4D', lineHeight: 1.25 }}>{s.label}</span>
+                <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--c-dark)', lineHeight: 1.25 }}>{s.label}</span>
               </div>
             </div>
           ))}

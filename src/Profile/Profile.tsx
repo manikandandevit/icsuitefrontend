@@ -28,8 +28,8 @@ function resizeImageToDataUrl(file: File, maxSize = 512): Promise<string> {
   })
 }
 
-const BROWN = '#0B1F4D'
-const ORANGE = '#FF6B00'
+const BROWN = 'var(--c-dark)'
+const ORANGE = 'var(--c-accent)'
 
 const COUNTRY_CODES = [
   { label: 'India (+91)', code: '+91' },
@@ -90,7 +90,7 @@ function Badge({ children, good = true }: { children: ReactNode; good?: boolean 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <span style={{ fontSize: 12, fontWeight: 500, color: 'rgba(11, 31, 77, 0.55)' }}>{label}</span>
+      <span style={{ fontSize: 12, fontWeight: 500, color: 'rgba(var(--c-dark-rgb), 0.55)' }}>{label}</span>
       <span style={{ fontSize: 14, fontWeight: 600, color: BROWN, wordBreak: 'break-word' }}>{children}</span>
     </div>
   )
@@ -98,7 +98,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 const card: CSSProperties = {
   backgroundColor: '#FFFFFF',
-  border: '1px solid rgba(11, 31, 77, 0.12)',
+  border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
   borderRadius: 6,
   padding: 24,
 }
@@ -246,8 +246,8 @@ function Profile() {
             style={{
               padding: '12px 16px',
               borderRadius: 6,
-              backgroundColor: 'rgba(0, 71, 255, 0.22)',
-              border: '1px solid rgba(11, 31, 77, 0.25)',
+              backgroundColor: 'rgba(var(--c-main-rgb), 0.22)',
+              border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
               color: BROWN,
               fontSize: 13,
               fontWeight: 600,
@@ -272,7 +272,7 @@ function Profile() {
                 objectFit: 'cover',
                 objectPosition: 'top center',
                 border: `3px solid ${ORANGE}`,
-                boxShadow: '0 4px 12px rgba(11, 31, 77, 0.18)',
+                boxShadow: '0 4px 12px rgba(var(--c-dark-rgb), 0.18)',
                 cursor: 'pointer',
                 flexShrink: 0,
               }}
@@ -289,8 +289,8 @@ function Profile() {
                 fontSize: 34,
                 fontWeight: 700,
                 color: '#FFFFFF',
-                backgroundImage: 'linear-gradient(145deg, #FF8A33, #FF6B00)',
-                boxShadow: '0 4px 12px rgba(11, 31, 77, 0.18)',
+                backgroundImage: 'linear-gradient(145deg, var(--c-accent-2), var(--c-accent))',
+                boxShadow: '0 4px 12px rgba(var(--c-dark-rgb), 0.18)',
                 flexShrink: 0,
               }}
             >
@@ -301,7 +301,7 @@ function Profile() {
             <span style={{ fontSize: 18, fontWeight: 700, color: BROWN, textTransform: 'capitalize' }}>
               {user.userName}
             </span>
-            <span style={{ fontSize: 14, color: 'rgba(11, 31, 77, 0.7)' }}>{user.email}</span>
+            <span style={{ fontSize: 14, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>{user.email}</span>
             <span
               style={{
                 alignSelf: 'flex-start',
@@ -349,7 +349,7 @@ function Profile() {
                     style={{
                       padding: '6px 14px',
                       borderRadius: 4,
-                      border: '1px solid rgba(11, 31, 77, 0.25)',
+                      border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
                       backgroundColor: 'transparent',
                       color: BROWN,
                       fontSize: 13,
@@ -393,7 +393,7 @@ function Profile() {
                     height: 36,
                     padding: '0 10px',
                     borderRadius: 4,
-                    border: '1px solid rgba(11, 31, 77, 0.3)',
+                    border: '1px solid rgba(var(--c-dark-rgb), 0.3)',
                     fontSize: 14,
                     fontWeight: 600,
                     color: BROWN,
@@ -418,7 +418,7 @@ function Profile() {
                         minWidth: 112,
                         padding: '0 8px',
                         borderRadius: 4,
-                        border: '1px solid rgba(11, 31, 77, 0.3)',
+                        border: '1px solid rgba(var(--c-dark-rgb), 0.3)',
                         backgroundColor: '#FFFFFF',
                         fontSize: 13,
                         fontWeight: 600,
@@ -450,7 +450,7 @@ function Profile() {
                           padding: 6,
                           backgroundColor: '#FFFFFF',
                           borderRadius: 6,
-                          border: '1px solid rgba(11, 31, 77, 0.14)',
+                          border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
                           boxShadow: '0 10px 25px rgba(0, 0, 0, 0.16)',
                           display: 'flex',
                           flexDirection: 'column',
@@ -469,7 +469,7 @@ function Profile() {
                                 setCountryCode(c.code)
                                 setCountryOpen(false)
                               }}
-                              className="transition-colors hover:bg-[#0B1F4D]/[0.06]"
+                              className="transition-colors hover:bg-[color:var(--c-dark)]/[0.06]"
                               style={{
                                 display: 'flex',
                                 alignItems: 'center',
@@ -482,7 +482,7 @@ function Profile() {
                                 fontSize: 12,
                                 fontWeight: selected ? 600 : 500,
                                 color: BROWN,
-                                backgroundColor: selected ? 'rgba(0, 71, 255, 0.25)' : 'transparent',
+                                backgroundColor: selected ? 'rgba(var(--c-main-rgb), 0.25)' : 'transparent',
                                 textAlign: 'left',
                               }}
                             >
@@ -510,7 +510,7 @@ function Profile() {
                       minWidth: 110,
                       padding: '0 10px',
                       borderRadius: 4,
-                      border: '1px solid rgba(11, 31, 77, 0.3)',
+                      border: '1px solid rgba(var(--c-dark-rgb), 0.3)',
                       fontSize: 14,
                       fontWeight: 600,
                       color: BROWN,

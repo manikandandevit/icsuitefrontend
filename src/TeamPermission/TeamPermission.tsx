@@ -3,11 +3,12 @@ import AppLayout from '../Layout/AppLayout'
 import RolesPanel from './RolesPanel'
 import TeamsPanel from './TeamsPanel'
 import PermissionPanel from './PermissionPanel'
+import ApproversPanel from './ApproversPanel'
 
-type Tab = 'roles' | 'teams' | 'permission'
+type Tab = 'roles' | 'teams' | 'permission' | 'approvers'
 
-const BROWN = '#0B1F4D'
-const TAN = '#0047FF'
+const BROWN = 'var(--c-dark)'
+const TAN = 'var(--c-main)'
 
 const tabs: { id: Tab; label: string; icon: string }[] = [
   {
@@ -25,12 +26,17 @@ const tabs: { id: Tab; label: string; icon: string }[] = [
     label: 'Permission',
     icon: 'M12 1.5 3.75 4.88v6.07c0 5.1 3.52 9.86 8.25 11.05 4.73-1.19 8.25-5.95 8.25-11.05V4.88L12 1.5Zm-1.2 14.7-3.6-3.6 1.4-1.4 2.2 2.2 5-5 1.4 1.4-6.4 6.4Z',
   },
+  {
+    id: 'approvers',
+    label: 'Approvers Flow',
+    icon: 'M5 3a3 3 0 0 1 1 5.83v2.17h10a2 2 0 0 1 2 2v2.17a3 3 0 1 1-2 0V13H6v2.17a3 3 0 1 1-2 0V8.83A3 3 0 0 1 5 3Z',
+  },
 ]
 
 const cardStyle: CSSProperties = {
   height: '100%',
   backgroundColor: '#FFFFFF',
-  border: '1px solid rgba(11, 31, 77, 0.12)',
+  border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
   borderRadius: 6,
   padding: 18,
   boxSizing: 'border-box',
@@ -63,7 +69,7 @@ function TeamPermission() {
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex w-full cursor-pointer items-center gap-3 rounded-md border-0 px-3 py-2.5 text-left text-sm transition-colors ${
-                    active ? 'font-semibold' : 'font-medium hover:bg-[#0B1F4D]/10'
+                    active ? 'font-semibold' : 'font-medium hover:bg-[color:var(--c-dark)]/10'
                   }`}
                   style={{
                     backgroundColor: active ? TAN : 'transparent',
@@ -84,6 +90,7 @@ function TeamPermission() {
           {activeTab === 'roles' && <RolesPanel />}
           {activeTab === 'teams' && <TeamsPanel />}
           {activeTab === 'permission' && <PermissionPanel />}
+          {activeTab === 'approvers' && <ApproversPanel />}
         </div>
       </div>
     </AppLayout>

@@ -4,7 +4,7 @@ import { auditLogApi, type AuditLogItem } from '../api/auditLogApi'
 import { getStoredUser, hasPermission } from '../api/authApi'
 import { toast } from '../components/Toast'
 
-const BROWN = '#0B1F4D'
+const BROWN = 'var(--c-dark)'
 const PAGE_SIZE = 7
 
 const MODULE_OPTIONS = [
@@ -132,7 +132,7 @@ function AuditLog() {
           style={{
             height: '100%',
             backgroundColor: '#FFFFFF',
-            border: '1px solid rgba(11, 31, 77, 0.12)',
+            border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
             borderRadius: 6,
             padding: 18,
             boxSizing: 'border-box',
@@ -165,7 +165,7 @@ function AuditLog() {
                 width: 220,
                 padding: '0 10px',
                 borderRadius: 4,
-                border: '1px solid rgba(11, 31, 77, 0.25)',
+                border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
                 fontSize: 13,
                 color: BROWN,
                 outline: 'none',
@@ -187,7 +187,7 @@ function AuditLog() {
                   minWidth: 155,
                   padding: '0 10px',
                   borderRadius: 4,
-                  border: '1px solid rgba(11, 31, 77, 0.25)',
+                  border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
                   backgroundColor: '#FFFFFF',
                   fontSize: 13,
                   fontWeight: 500,
@@ -217,7 +217,7 @@ function AuditLog() {
                     padding: 6,
                     backgroundColor: '#FFFFFF',
                     borderRadius: 6,
-                    border: '1px solid rgba(11, 31, 77, 0.14)',
+                    border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
                     boxShadow: '0 10px 25px rgba(0, 0, 0, 0.16)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -237,7 +237,7 @@ function AuditLog() {
                           setPage(1)
                           setModuleOpen(false)
                         }}
-                        className="transition-colors hover:bg-[#0B1F4D]/[0.06]"
+                        className="transition-colors hover:bg-[color:var(--c-dark)]/[0.06]"
                         style={{
                           display: 'flex',
                           alignItems: 'center',
@@ -250,7 +250,7 @@ function AuditLog() {
                           fontSize: 13,
                           fontWeight: selected ? 600 : 500,
                           color: BROWN,
-                          backgroundColor: selected ? 'rgba(0, 71, 255, 0.25)' : 'transparent',
+                          backgroundColor: selected ? 'rgba(var(--c-main-rgb), 0.25)' : 'transparent',
                           textAlign: 'left',
                         }}
                       >
@@ -282,7 +282,7 @@ function AuditLog() {
                   minWidth: 130,
                   padding: '0 10px',
                   borderRadius: 4,
-                  border: '1px solid rgba(11, 31, 77, 0.25)',
+                  border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
                   backgroundColor: '#FFFFFF',
                   fontSize: 13,
                   fontWeight: 500,
@@ -324,7 +324,7 @@ function AuditLog() {
                     padding: 6,
                     backgroundColor: '#FFFFFF',
                     borderRadius: 6,
-                    border: '1px solid rgba(11, 31, 77, 0.14)',
+                    border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
                     boxShadow: '0 10px 25px rgba(0, 0, 0, 0.16)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -344,7 +344,7 @@ function AuditLog() {
                           setPage(1)
                           setStatusOpen(false)
                         }}
-                        className="transition-colors hover:bg-[#0B1F4D]/[0.06]"
+                        className="transition-colors hover:bg-[color:var(--c-dark)]/[0.06]"
                         style={{
                           display: 'flex',
                           alignItems: 'center',
@@ -357,7 +357,7 @@ function AuditLog() {
                           fontSize: 13,
                           fontWeight: selected ? 600 : 500,
                           color: BROWN,
-                          backgroundColor: selected ? 'rgba(0, 71, 255, 0.25)' : 'transparent',
+                          backgroundColor: selected ? 'rgba(var(--c-main-rgb), 0.25)' : 'transparent',
                           textAlign: 'left',
                         }}
                       >
@@ -393,7 +393,7 @@ function AuditLog() {
               overflow: 'hidden',
               display: 'flex',
               flexDirection: 'column',
-              border: '1px solid rgba(11, 31, 77, 0.12)',
+              border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
               borderRadius: 6,
             }}
           >
@@ -401,10 +401,10 @@ function AuditLog() {
               <thead>
                 <tr
                   style={{
-                    backgroundColor: 'rgba(11, 31, 77, 0.04)',
-                    borderBottom: '1px solid rgba(11, 31, 77, 0.12)',
+                    backgroundColor: 'rgba(var(--c-dark-rgb), 0.04)',
+                    borderBottom: '1px solid rgba(var(--c-dark-rgb), 0.12)',
                     textAlign: 'left',
-                    color: 'rgba(11, 31, 77, 0.7)',
+                    color: 'rgba(var(--c-dark-rgb), 0.7)',
                   }}
                 >
                   <th style={{ padding: '11px 14px', fontWeight: 600, width: 64 }}>S.No</th>
@@ -422,16 +422,16 @@ function AuditLog() {
                   {items.map((log, idx) => (
                     <tr
                       key={log.id}
-                      className="transition-colors hover:bg-[#0B1F4D]/[0.03]"
-                      style={{ borderBottom: idx === items.length - 1 ? 0 : '1px solid rgba(11, 31, 77, 0.08)' }}
+                      className="transition-colors hover:bg-[color:var(--c-dark)]/[0.03]"
+                      style={{ borderBottom: idx === items.length - 1 ? 0 : '1px solid rgba(var(--c-dark-rgb), 0.08)' }}
                     >
-                      <td style={{ padding: '11px 14px', color: 'rgba(11, 31, 77, 0.65)', fontWeight: 500 }}>
+                      <td style={{ padding: '11px 14px', color: 'rgba(var(--c-dark-rgb), 0.65)', fontWeight: 500 }}>
                         {(page - 1) * PAGE_SIZE + idx + 1}
                       </td>
                       <td style={{ padding: '11px 14px', fontWeight: 600, color: BROWN, textTransform: 'capitalize' }}>
                         {log.userName}
                       </td>
-                      <td style={{ padding: '11px 14px', color: 'rgba(11, 31, 77, 0.85)', fontWeight: 500 }}>
+                      <td style={{ padding: '11px 14px', color: 'rgba(var(--c-dark-rgb), 0.85)', fontWeight: 500 }}>
                         {log.roleName || '—'}
                       </td>
                       <td style={{ padding: '11px 14px', color: BROWN, fontWeight: 500 }}>{log.action}</td>
@@ -441,12 +441,12 @@ function AuditLog() {
                             <div style={{ fontSize: 12, fontWeight: 700, color: BROWN }}>
                               {log.aiUsage.totalTokens.toLocaleString()} tokens
                             </div>
-                            <div style={{ fontSize: 11, color: 'rgba(11, 31, 77, 0.65)' }}>
+                            <div style={{ fontSize: 11, color: 'rgba(var(--c-dark-rgb), 0.65)' }}>
                               {log.aiUsage.provider.toUpperCase()} · {log.aiUsage.model}
                             </div>
                           </div>
                         ) : (
-                          <span style={{ color: 'rgba(11, 31, 77, 0.4)' }}>—</span>
+                          <span style={{ color: 'rgba(var(--c-dark-rgb), 0.4)' }}>—</span>
                         )}
                       </td>
                       <td style={{ padding: '11px 14px' }}>
@@ -472,7 +472,7 @@ function AuditLog() {
                         <div style={{ fontSize: 12, fontWeight: 600, color: BROWN }}>
                           {formatDateOnly(log.createdAt)}
                         </div>
-                        <div style={{ fontSize: 11, color: 'rgba(11, 31, 77, 0.65)' }}>
+                        <div style={{ fontSize: 11, color: 'rgba(var(--c-dark-rgb), 0.65)' }}>
                           {formatTimeOnly(log.createdAt)}
                         </div>
                       </td>
@@ -533,7 +533,7 @@ function AuditLog() {
             </table>
 
             {(loading || items.length === 0) && (
-              <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: 'rgba(11, 31, 77, 0.6)' }}>
+              <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>
                 {loading ? 'Loading audit logs...' : 'No audit logs found.'}
               </div>
             )}
@@ -547,9 +547,9 @@ function AuditLog() {
               justifyContent: 'space-between',
               paddingTop: 12,
               marginTop: 'auto',
-              borderTop: '1px solid rgba(11, 31, 77, 0.12)',
+              borderTop: '1px solid rgba(var(--c-dark-rgb), 0.12)',
               fontSize: 13,
-              color: 'rgba(11, 31, 77, 0.75)',
+              color: 'rgba(var(--c-dark-rgb), 0.75)',
             }}
           >
             <span>
@@ -564,7 +564,7 @@ function AuditLog() {
                   height: 34,
                   padding: '0 12px',
                   borderRadius: 4,
-                  border: '1px solid rgba(11, 31, 77, 0.25)',
+                  border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
                   backgroundColor: '#FFFFFF',
                   color: BROWN,
                   fontSize: 12,
@@ -622,8 +622,8 @@ function AuditLog() {
             maxWidth: '90vw',
             height: '100%',
             backgroundColor: '#FFFFFF',
-            borderLeft: '1px solid rgba(11, 31, 77, 0.16)',
-            boxShadow: '-8px 0 28px rgba(11, 31, 77, 0.14)',
+            borderLeft: '1px solid rgba(var(--c-dark-rgb), 0.16)',
+            boxShadow: '-8px 0 28px rgba(var(--c-dark-rgb), 0.14)',
             display: 'flex',
             flexDirection: 'column',
             transform: selectedLog ? 'translateX(0)' : 'translateX(100%)',
@@ -633,7 +633,7 @@ function AuditLog() {
           <div
             style={{
               padding: '18px 20px',
-              borderBottom: '1px solid rgba(11, 31, 77, 0.12)',
+              borderBottom: '1px solid rgba(var(--c-dark-rgb), 0.12)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -672,7 +672,7 @@ function AuditLog() {
               />
 
               {selectedLog.aiUsage && selectedLog.aiUsage.totalTokens > 0 && (
-                <div style={{ borderTop: '1px solid rgba(11, 31, 77, 0.12)', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ borderTop: '1px solid rgba(var(--c-dark-rgb), 0.12)', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: BROWN, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                     AI &amp; Token Usage
                   </span>
@@ -684,7 +684,7 @@ function AuditLog() {
                 </div>
               )}
 
-              <div style={{ borderTop: '1px solid rgba(11, 31, 77, 0.12)', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ borderTop: '1px solid rgba(var(--c-dark-rgb), 0.12)', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: BROWN, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                   Meta Details
                 </span>
@@ -747,7 +747,7 @@ function AuditLog() {
 
             <div>
               <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: BROWN }}>Are you sure?</h3>
-              <p style={{ margin: '4px 0 0', fontSize: 12, color: 'rgba(11, 31, 77, 0.7)' }}>
+              <p style={{ margin: '4px 0 0', fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
                 Delete this audit log entry?
               </p>
             </div>
@@ -801,7 +801,7 @@ function AuditLog() {
 function DetailRow({ label, value, capitalize = false }: { label: string; value: string; capitalize?: boolean }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      <span style={{ fontSize: 11, fontWeight: 500, color: 'rgba(11, 31, 77, 0.55)' }}>{label}</span>
+      <span style={{ fontSize: 11, fontWeight: 500, color: 'rgba(var(--c-dark-rgb), 0.55)' }}>{label}</span>
       <span
         style={{
           fontSize: 13,

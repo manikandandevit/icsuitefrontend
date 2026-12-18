@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import LeftDesign from './left/LeftDesign'
+import SecurityBadge from './components/SecurityBadge'
+import { useLogos } from './theme/branding'
 import { authApi } from './api/authApi'
 import { toast } from './components/Toast'
 
 type CardMode = 'login' | '2fa' | 'forgot-email' | 'forgot-reset'
 
 function App() {
+  const { logo } = useLogos()
   const [mode, setMode] = useState<CardMode>('login')
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
@@ -107,21 +110,21 @@ function App() {
 
   return (
     <main className="flex h-screen w-full">
-      <div className="w-1/2 bg-[#EEF4FF]">
+      <div className="w-1/2 bg-[color:var(--c-tint)]">
         <LeftDesign />
       </div>
-      <div className="flex w-1/2 items-center justify-center bg-[#0B1F4D]">
-        <div className="relative h-[430px] w-[480px] rounded-xl bg-white px-8 pt-[88px] pb-6 text-[#0B1F4D] shadow-2xl">
+      <div className="flex w-1/2 items-center justify-center bg-[color:var(--c-dark)]">
+        <div className="relative h-[430px] w-[480px] rounded-xl bg-white px-8 pt-[88px] pb-6 text-[color:var(--c-dark)] shadow-2xl">
           <img
-            src="/Product%20Logo.png"
+            src={logo}
             alt="CSuite"
-            className="pointer-events-none absolute left-[60px] top-5 w-[190px] select-none"
+            className="pointer-events-none absolute left-[60px] top-5 max-h-[58.5px] w-[190px] select-none object-contain object-left"
           />
 
           {mode === '2fa' && twoFactorToken ? (
             <form className="mx-auto flex w-[360px] flex-col" autoComplete="off" onSubmit={handleVerify2FA}>
-              <h2 className="mb-1 text-base font-semibold text-[#0B1F4D]">Two-Factor Authentication</h2>
-              <p className="mb-5 text-xs text-[#0B1F4D]/80">
+              <h2 className="mb-1 text-base font-semibold text-[color:var(--c-dark)]">Two-Factor Authentication</h2>
+              <p className="mb-5 text-xs text-[color:var(--c-dark)]/80">
                 Enter the 6-digit code from your authenticator app to finish logging in.
               </p>
 
@@ -129,7 +132,7 @@ function App() {
                 Authenticator Code
               </label>
               <div className="relative">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#0B1F4D]/60">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[color:var(--c-dark)]/60">
                   <path d="M12 1.5 3.75 4.88v6.07c0 5.1 3.52 9.86 8.25 11.05 4.73-1.19 8.25-5.95 8.25-11.05V4.88L12 1.5Zm-1.2 14.7-3.6-3.6 1.4-1.4 2.2 2.2 5-5 1.4 1.4-6.4 6.4Z" />
                 </svg>
                 <input
@@ -143,7 +146,7 @@ function App() {
                     setOtpCode(e.target.value.replace(/\D/g, ''))
                   }}
                   autoFocus
-                  className="h-12 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] pl-10 pr-3 text-lg tracking-[0.35em] text-[#0B1F4D] shadow-xs outline-none transition-all placeholder:text-slate-400 hover:border-[#0047FF]/40 focus:border-[#0047FF] focus:bg-white focus:ring-4 focus:ring-[#0047FF]/12"
+                  className="h-12 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] pl-10 pr-3 text-lg tracking-[0.35em] text-[color:var(--c-dark)] shadow-xs outline-none transition-all placeholder:text-slate-400 hover:border-[color:var(--c-main)]/40 focus:border-[color:var(--c-main)] focus:bg-white focus:ring-4 focus:ring-[color:var(--c-main)]/12"
                 />
               </div>
 
@@ -151,7 +154,7 @@ function App() {
                 <button
                   type="button"
                   onClick={() => backToLogin()}
-                  className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-sm text-[#0B1F4D] underline"
+                  className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-sm text-[color:var(--c-dark)] underline"
                 >
                   Back to login
                 </button>
@@ -160,22 +163,20 @@ function App() {
               <button
                 type="submit"
                 disabled={loading || otpCode.length !== 6}
-                className="mt-5 h-12 cursor-pointer rounded-lg bg-[#0047FF] font-semibold text-white shadow-md shadow-[#0047FF]/25 transition-all hover:bg-[#0039CC] disabled:opacity-60"
+                className="mt-5 h-12 cursor-pointer rounded-lg bg-[color:var(--c-main)] font-semibold text-white shadow-md shadow-[color:var(--c-main)]/25 transition-all hover:bg-[color:var(--c-main-strong)] disabled:opacity-60"
               >
                 {loading ? 'Verifying...' : 'Verify & Login'}
               </button>
 
-              <p className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5 text-xs text-[#0B1F4D]/70">
-                <span className="flex h-[28px] w-[28px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0B1F4D]">
-                  <img src="/Tabbar%20logo.png" alt="" aria-hidden="true" className="h-[38px] w-[38px] max-w-none object-cover" />
-                </span>
+              <p className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5 text-xs text-[color:var(--c-dark)]/70">
+                <SecurityBadge />
                 Your data is protected with end-to-end security
               </p>
             </form>
           ) : mode === 'forgot-email' ? (
             <form className="mx-auto flex w-[360px] flex-col" autoComplete="off" onSubmit={handleSendResetOtp}>
-              <h2 className="mb-1 text-base font-semibold text-[#0B1F4D]">Forgot Password</h2>
-              <p className="mb-5 text-xs text-[#0B1F4D]/80">
+              <h2 className="mb-1 text-base font-semibold text-[color:var(--c-dark)]">Forgot Password</h2>
+              <p className="mb-5 text-xs text-[color:var(--c-dark)]/80">
                 Enter your registered email to receive a 6-digit OTP.
               </p>
 
@@ -183,7 +184,7 @@ function App() {
                 Email
               </label>
               <div className="relative">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#0B1F4D]/60">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[color:var(--c-dark)]/60">
                   <path d="M1.5 8.67v8.58a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3V8.67l-8.928 5.493a3 3 0 0 1-3.144 0L1.5 8.67Z" />
                   <path d="M22.5 6.908V6.75a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3v.158l9.714 5.978a1.5 1.5 0 0 0 1.572 0L22.5 6.908Z" />
                 </svg>
@@ -195,7 +196,7 @@ function App() {
                     setForgotEmail(e.target.value)
                   }}
                   autoFocus
-                  className="h-12 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] pl-10 pr-3 text-[#0B1F4D] shadow-xs outline-none transition-all placeholder:text-slate-400 hover:border-[#0047FF]/40 focus:border-[#0047FF] focus:bg-white focus:ring-4 focus:ring-[#0047FF]/12"
+                  className="h-12 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] pl-10 pr-3 text-[color:var(--c-dark)] shadow-xs outline-none transition-all placeholder:text-slate-400 hover:border-[color:var(--c-main)]/40 focus:border-[color:var(--c-main)] focus:bg-white focus:ring-4 focus:ring-[color:var(--c-main)]/12"
                 />
               </div>
 
@@ -203,7 +204,7 @@ function App() {
                 <button
                   type="button"
                   onClick={() => backToLogin()}
-                  className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-sm text-[#0B1F4D] underline"
+                  className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-sm text-[color:var(--c-dark)] underline"
                 >
                   Back to login
                 </button>
@@ -212,15 +213,13 @@ function App() {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-5 h-12 cursor-pointer rounded-lg bg-[#0047FF] font-semibold text-white shadow-md shadow-[#0047FF]/25 transition-all hover:bg-[#0039CC] disabled:opacity-60"
+                className="mt-5 h-12 cursor-pointer rounded-lg bg-[color:var(--c-main)] font-semibold text-white shadow-md shadow-[color:var(--c-main)]/25 transition-all hover:bg-[color:var(--c-main-strong)] disabled:opacity-60"
               >
                 {loading ? 'Sending OTP...' : 'Send OTP'}
               </button>
 
-              <p className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5 text-xs text-[#0B1F4D]/70">
-                <span className="flex h-[28px] w-[28px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0B1F4D]">
-                  <img src="/Tabbar%20logo.png" alt="" aria-hidden="true" className="h-[38px] w-[38px] max-w-none object-cover" />
-                </span>
+              <p className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5 text-xs text-[color:var(--c-dark)]/70">
+                <SecurityBadge />
                 Your data is protected with end-to-end security
               </p>
             </form>
@@ -240,7 +239,7 @@ function App() {
                   setResetOtp(e.target.value.replace(/\D/g, ''))
                 }}
                 autoFocus
-                className="h-12 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 text-lg tracking-[0.35em] text-[#0B1F4D] shadow-xs outline-none transition-all placeholder:text-slate-400 hover:border-[#0047FF]/40 focus:border-[#0047FF] focus:bg-white focus:ring-4 focus:ring-[#0047FF]/12"
+                className="h-12 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 text-lg tracking-[0.35em] text-[color:var(--c-dark)] shadow-xs outline-none transition-all placeholder:text-slate-400 hover:border-[color:var(--c-main)]/40 focus:border-[color:var(--c-main)] focus:bg-white focus:ring-4 focus:ring-[color:var(--c-main)]/12"
               />
 
               <label htmlFor="reset-new-pw" className="mt-4 mb-1.5 text-sm">
@@ -254,12 +253,12 @@ function App() {
                   onChange={(e) => {
                     setNewPassword(e.target.value)
                   }}
-                  className="h-12 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] pl-3 pr-16 text-[#0B1F4D] shadow-xs outline-none transition-all placeholder:text-slate-400 hover:border-[#0047FF]/40 focus:border-[#0047FF] focus:bg-white focus:ring-4 focus:ring-[#0047FF]/12"
+                  className="h-12 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] pl-3 pr-16 text-[color:var(--c-dark)] shadow-xs outline-none transition-all placeholder:text-slate-400 hover:border-[color:var(--c-main)]/40 focus:border-[color:var(--c-main)] focus:bg-white focus:ring-4 focus:ring-[color:var(--c-main)]/12"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[10px] font-normal text-[#0B1F4D]/70"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[10px] font-normal text-[color:var(--c-dark)]/70"
                 >
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
@@ -269,7 +268,7 @@ function App() {
                 <button
                   type="button"
                   onClick={() => backToLogin()}
-                  className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-sm text-[#0B1F4D] underline"
+                  className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-sm text-[color:var(--c-dark)] underline"
                 >
                   Back to login
                 </button>
@@ -278,15 +277,13 @@ function App() {
               <button
                 type="submit"
                 disabled={loading || resetOtp.length !== 6 || newPassword.length < 8}
-                className="mt-4 h-12 cursor-pointer rounded-lg bg-[#0047FF] font-semibold text-white shadow-md shadow-[#0047FF]/25 transition-all hover:bg-[#0039CC] disabled:opacity-60"
+                className="mt-4 h-12 cursor-pointer rounded-lg bg-[color:var(--c-main)] font-semibold text-white shadow-md shadow-[color:var(--c-main)]/25 transition-all hover:bg-[color:var(--c-main-strong)] disabled:opacity-60"
               >
                 {loading ? 'Resetting...' : 'Reset Password'}
               </button>
 
-              <p className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5 text-xs text-[#0B1F4D]/70">
-                <span className="flex h-[28px] w-[28px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0B1F4D]">
-                  <img src="/Tabbar%20logo.png" alt="" aria-hidden="true" className="h-[38px] w-[38px] max-w-none object-cover" />
-                </span>
+              <p className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5 text-xs text-[color:var(--c-dark)]/70">
+                <SecurityBadge />
                 Your data is protected with end-to-end security
               </p>
             </form>
@@ -296,7 +293,7 @@ function App() {
               Email or Username
             </label>
             <div className="relative">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#0B1F4D]/60">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[color:var(--c-dark)]/60">
                 <path d="M1.5 8.67v8.58a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3V8.67l-8.928 5.493a3 3 0 0 1-3.144 0L1.5 8.67Z" />
                 <path d="M22.5 6.908V6.75a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3v.158l9.714 5.978a1.5 1.5 0 0 0 1.572 0L22.5 6.908Z" />
               </svg>
@@ -311,7 +308,7 @@ function App() {
                 autoComplete="off"
                 readOnly={!unlocked.email}
                 onFocus={() => setUnlocked((u) => ({ ...u, email: true }))}
-                className="h-12 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] pl-10 pr-3 text-[#0B1F4D] shadow-xs outline-none transition-all placeholder:text-slate-400 hover:border-[#0047FF]/40 focus:border-[#0047FF] focus:bg-white focus:ring-4 focus:ring-[#0047FF]/12"
+                className="h-12 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] pl-10 pr-3 text-[color:var(--c-dark)] shadow-xs outline-none transition-all placeholder:text-slate-400 hover:border-[color:var(--c-main)]/40 focus:border-[color:var(--c-main)] focus:bg-white focus:ring-4 focus:ring-[color:var(--c-main)]/12"
               />
             </div>
 
@@ -319,7 +316,7 @@ function App() {
               Password
             </label>
             <div className="relative">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#0B1F4D]/60">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[color:var(--c-dark)]/60">
                 <path fillRule="evenodd" clipRule="evenodd" d="M12 1.5a5.25 5.25 0 0 0-5.25 5.25v3a3 3 0 0 0-3 3v6.75a3 3 0 0 0 3 3h10.5a3 3 0 0 0 3-3v-6.75a3 3 0 0 0-3-3v-3c0-2.9-2.35-5.25-5.25-5.25Zm3.75 8.25v-3a3.75 3.75 0 1 0-7.5 0v3h7.5Z" />
               </svg>
               <input
@@ -333,12 +330,12 @@ function App() {
                 autoComplete="new-password"
                 readOnly={!unlocked.password}
                 onFocus={() => setUnlocked((u) => ({ ...u, password: true }))}
-                className="h-12 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] pl-10 pr-16 text-[#0B1F4D] shadow-xs outline-none transition-all placeholder:text-slate-400 hover:border-[#0047FF]/40 focus:border-[#0047FF] focus:bg-white focus:ring-4 focus:ring-[#0047FF]/12"
+                className="h-12 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] pl-10 pr-16 text-[color:var(--c-dark)] shadow-xs outline-none transition-all placeholder:text-slate-400 hover:border-[color:var(--c-main)]/40 focus:border-[color:var(--c-main)] focus:bg-white focus:ring-4 focus:ring-[color:var(--c-main)]/12"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[10px] font-normal text-[#0B1F4D]/70"
+                className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[10px] font-normal text-[color:var(--c-dark)]/70"
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>
@@ -351,7 +348,7 @@ function App() {
                   setForgotEmail(identifier.includes('@') ? identifier : '')
                   setMode('forgot-email')
                 }}
-                className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-sm text-[#0B1F4D] no-underline"
+                className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-sm text-[color:var(--c-dark)] no-underline"
               >
                 Forgot password?
               </button>
@@ -360,15 +357,13 @@ function App() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-4 h-12 cursor-pointer rounded-sm bg-[#0047FF] font-semibold text-white hover:bg-[#2E1C19] disabled:opacity-60"
+              className="mt-4 h-12 cursor-pointer rounded-sm bg-[color:var(--c-main)] font-semibold text-white hover:bg-[color:var(--c-main-strong)] disabled:opacity-60"
             >
               {loading ? 'Logging in...' : 'Login'}
             </button>
 
-            <p className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5 text-xs text-[#0B1F4D]/70">
-              <span className="flex h-[28px] w-[28px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0B1F4D]">
-                <img src="/Tabbar%20logo.png" alt="" aria-hidden="true" className="h-[38px] w-[38px] max-w-none object-cover" />
-              </span>
+            <p className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5 text-xs text-[color:var(--c-dark)]/70">
+              <SecurityBadge />
               Your data is protected with end-to-end security
             </p>
           </form>

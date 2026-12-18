@@ -3,9 +3,10 @@ import AppLayout from '../Layout/AppLayout'
 import AgentBanner from './AgentBanner'
 import HubStats from './HubStats'
 import AgentCard, { agentCardCss, agentSources } from './AgentCard'
-import { DeleteAgentModal, ViewAgentModal } from './AgentModals'
+import { DeleteAgentModal } from './AgentModals'
 import { knowledgeSourceApi } from '../api/knowledgeSourceApi'
-import { agentApi, type AgentItem } from '../api/agentApi'
+import { agentApi, viewAgentUrl, type AgentItem } from '../api/agentApi'
+import ReviewDrawer from '../ApprovalGovernance/ReviewDrawer'
 import { toast } from '../components/Toast'
 
 const CREATE_URL = '/intelligent-hub/create'
@@ -42,14 +43,14 @@ const PLATFORMS: {
     id: 'vanden',
     title: 'Vanden AI Platform',
     subtitle: 'Proposal drafting, valuation research, transaction due-diligence, finance transformation, IP advisory & internal knowledge.',
-    accentBg: 'rgba(0, 71, 255, 0.09)',
-    badgeColor: '#0047FF',
+    accentBg: 'rgba(var(--c-main-rgb), 0.09)',
+    badgeColor: 'var(--c-main)',
   },
   {
     id: 'isafety',
     title: 'iSafety',
     subtitle: 'Workplace safety operations, TBM creation, permits, hazard checks, and safety compliance workflows.',
-    accentBg: 'rgba(255, 107, 0, 0.1)',
+    accentBg: 'rgba(var(--c-accent-rgb), 0.1)',
     badgeColor: '#EA580C',
   },
   {
@@ -75,6 +76,15 @@ async function loadKnowledgeSourceCount() {
   )
 }
 
+// Sources these agents use, counted the same way: each connector + custom APIs + internal documents
+function countUsedSources(agents: AgentItem[]) {
+  return (
+    new Set(agents.flatMap((a) => a.connectors)).size +
+    (agents.some((a) => a.customApis.length > 0) ? 1 : 0) +
+    (agents.some((a) => a.documents.length > 0 || (a.folders?.length ?? 0) > 0) ? 1 : 0)
+  )
+}
+
 // Intelligent Hub: home for building AI agents (design only for now)
 function IntelligentHub() {
   const [search, setSearch] = useState('')
@@ -83,7 +93,7 @@ function IntelligentHub() {
   const [agents, setAgents] = useState<AgentItem[]>([])
   const [loadingAgents, setLoadingAgents] = useState(true)
   const [selectedPlatform, setSelectedPlatform] = useState<PlatformId | null>(null)
-  const [viewing, setViewing] = useState<AgentItem | null>(null)
+  const [reviewing, setReviewing] = useState<AgentItem | null>(null)
   const [deleting, setDeleting] = useState<AgentItem | null>(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [togglingId, setTogglingId] = useState<string | null>(null)
@@ -97,11 +107,17 @@ function IntelligentHub() {
       .then(setAgents)
       .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to load agents'))
       .finally(() => setLoadingAgents(false))
+
+    // Coming back to this tab shows the latest approval stages
+    const refresh = () => void agentApi.list().then(setAgents).catch(() => {})
+    window.addEventListener('focus', refresh)
+    return () => window.removeEventListener('focus', refresh)
   }, [])
 
-  const totalAgents = agents.length
-  const activeAgents = agents.filter((a) => a.isActive).length
-  const inactiveAgents = totalAgents - activeAgents
+  const platform = PLATFORMS.find((p) => p.id === selectedPlatform)
+  // The summary cards count every agent, or only the opened platform's agents
+  const shownAgents = platform ? agents.filter((a) => classifyAgent(a) === platform.id) : agents
+  const activeAgents = shownAgents.filter((a) => a.isActive).length
 
   // Search by agent name, description or any source name (and filter by selected platform when inside one)
   const filtered = useMemo(() => {
@@ -168,10 +184,43 @@ function IntelligentHub() {
     <AppLayout title="Intelligent Hub">
       <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
         {/* Animated agent creation banner (full width, at the very top) */}
-        <AgentBanner status={loadingAgents ? 'Loading...' : `${totalAgents} Agent${totalAgents === 1 ? '' : 's'} Created`} />
+        <AgentBanner status={loadingAgents ? 'Loading...' : `${agents.length} Agent${agents.length === 1 ? '' : 's'} Created`} />
 
-        {/* Toolbar: search + create button, right aligned */}
+        {/* Toolbar: back button on the left inside a platform, search + create button on the right */}
         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          {selectedPlatform && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginRight: 'auto' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedPlatform(null)
+                  setSearch('')
+                }}
+                style={{
+                  height: 36,
+                  padding: '0 14px',
+                  borderRadius: 6,
+                  border: '1px solid rgba(var(--c-dark-rgb), 0.2)',
+                  backgroundColor: '#FFFFFF',
+                  color: 'var(--c-dark)',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                ← Back to Platforms
+              </button>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--c-dark)' }}>
+                {platform?.title}
+              </h2>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>
+                ({filtered.length} {filtered.length === 1 ? 'Agent' : 'Agents'})
+              </span>
+            </div>
+          )}
           <label
             style={{
               display: 'flex',
@@ -183,11 +232,11 @@ function IntelligentHub() {
               padding: '0 12px',
               boxSizing: 'border-box',
               borderRadius: 6,
-              border: '1px solid rgba(11, 31, 77, 0.2)',
+              border: '1px solid rgba(var(--c-dark-rgb), 0.2)',
               backgroundColor: '#FFFFFF',
             }}
           >
-            <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="rgba(11, 31, 77, 0.55)" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="rgba(var(--c-dark-rgb), 0.55)" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" />
             </svg>
@@ -197,7 +246,7 @@ function IntelligentHub() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search agents..."
               aria-label="Search agents"
-              style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: 14, color: '#0B1F4D', background: 'transparent' }}
+              style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: 14, color: 'var(--c-dark)', background: 'transparent' }}
             />
           </label>
           <button
@@ -215,8 +264,8 @@ function IntelligentHub() {
               fontSize: 14,
               fontWeight: 600,
               color: '#FFFFFF',
-              backgroundColor: '#0B1F4D',
-              boxShadow: '0 4px 10px rgba(11, 31, 77, 0.2)',
+              backgroundColor: 'var(--c-dark)',
+              boxShadow: '0 4px 10px rgba(var(--c-dark-rgb), 0.2)',
             }}
           >
             <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true">
@@ -228,16 +277,17 @@ function IntelligentHub() {
 
         {/* Summary cards */}
         <HubStats
-          totalAgents={totalAgents}
+          totalAgents={shownAgents.length}
           activeAgents={activeAgents}
-          inactiveAgents={inactiveAgents}
-          knowledgeSources={knowledgeCount}
+          inactiveAgents={shownAgents.length - activeAgents}
+          knowledgeSources={platform ? countUsedSources(shownAgents) : knowledgeCount}
+          platformTitle={platform?.title}
         />
 
         {/* Platform Cards or Agent Cards */}
         <style>{agentCardCss}</style>
         {loadingAgents ? (
-          <span style={{ fontSize: 14, color: 'rgba(11, 31, 77, 0.6)' }}>Loading agents...</span>
+          <span style={{ fontSize: 14, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>Loading agents...</span>
         ) : !selectedPlatform && !search.trim() ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20 }}>
             {PLATFORMS.map((p) => {
@@ -249,14 +299,14 @@ function IntelligentHub() {
                   className="ag-card"
                   style={{
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid rgba(11, 31, 77, 0.14)',
+                    border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
                     borderRadius: 10,
                     padding: 24,
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 16,
                     cursor: 'pointer',
-                    boxShadow: '0 2px 10px rgba(11, 31, 77, 0.05)',
+                    boxShadow: '0 2px 10px rgba(var(--c-dark-rgb), 0.05)',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
@@ -299,13 +349,13 @@ function IntelligentHub() {
                   </div>
 
                   <div>
-                    <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#0B1F4D' }}>{p.title}</h2>
-                    <p style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.5, color: 'rgba(11, 31, 77, 0.68)' }}>
+                    <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--c-dark)' }}>{p.title}</h2>
+                    <p style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.5, color: 'rgba(var(--c-dark-rgb), 0.68)' }}>
                       {p.subtitle}
                     </p>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, color: 'rgba(11, 31, 77, 0.65)', paddingTop: 4 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.65)', paddingTop: 4 }}>
                     <span>{stats.active} Active</span>
                     <span>{stats.tokens.toLocaleString()} tokens used</span>
                   </div>
@@ -321,7 +371,7 @@ function IntelligentHub() {
                       height: 38,
                       borderRadius: 6,
                       border: 0,
-                      backgroundColor: '#0B1F4D',
+                      backgroundColor: 'var(--c-dark)',
                       color: '#FFFFFF',
                       fontSize: 13,
                       fontWeight: 600,
@@ -343,51 +393,15 @@ function IntelligentHub() {
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {selectedPlatform && (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedPlatform(null)
-                      setSearch('')
-                    }}
-                    style={{
-                      height: 36,
-                      padding: '0 14px',
-                      borderRadius: 6,
-                      border: '1px solid rgba(11, 31, 77, 0.2)',
-                      backgroundColor: '#FFFFFF',
-                      color: '#0B1F4D',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 6,
-                    }}
-                  >
-                    ← Back to Platforms
-                  </button>
-                  <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#0B1F4D' }}>
-                    {PLATFORMS.find((p) => p.id === selectedPlatform)?.title}
-                  </h2>
-                  <span style={{ fontSize: 12, fontWeight: 600, color: 'rgba(11, 31, 77, 0.6)' }}>
-                    ({filtered.length} {filtered.length === 1 ? 'Agent' : 'Agents'})
-                  </span>
-                </div>
-              </div>
-            )}
-
             {filtered.length === 0 ? (
               <div
                 style={{
                   padding: '36px 20px',
                   borderRadius: 6,
-                  border: '1px dashed rgba(11, 31, 77, 0.25)',
+                  border: '1px dashed rgba(var(--c-dark-rgb), 0.25)',
                   textAlign: 'center',
                   fontSize: 14,
-                  color: 'rgba(11, 31, 77, 0.65)',
+                  color: 'rgba(var(--c-dark-rgb), 0.65)',
                 }}
               >
                 {agents.length === 0 ? 'No agents yet. Click Create Agent to build your first one.' : `No agents match "${search}".`}
@@ -401,7 +415,8 @@ function IntelligentHub() {
                     index={i}
                     onEdit={() => editAgent(a)}
                     onDelete={() => setDeleting(a)}
-                    onView={() => setViewing(a)}
+                    onView={() => window.location.assign(viewAgentUrl(a.id))}
+                    onReview={() => setReviewing(a)}
                     onOpen={() => window.location.assign(`/intelligent-hub/chat?id=${a.id}`)}
                     onToggleStatus={() => toggleStatus(a)}
                     toggling={togglingId === a.id}
@@ -413,11 +428,12 @@ function IntelligentHub() {
         )}
       </div>
 
-      {viewing && (
-        <ViewAgentModal
-          agent={viewing}
-          onClose={() => setViewing(null)}
-          onEdit={() => editAgent(viewing)}
+      {reviewing && (
+        <ReviewDrawer
+          agentId={reviewing.id}
+          agentName={reviewing.name}
+          onClose={() => setReviewing(null)}
+          onSent={() => void agentApi.list().then(setAgents).catch(() => {})}
         />
       )}
       {deleting && (

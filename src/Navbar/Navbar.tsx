@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import SidebarToggle from '../Sidebar/SidebarToggle'
 import ProfileMenu from './ProfileMenu'
+import { useLogos } from '../theme/branding'
 import { SIDEBAR_WIDTH, SIDEBAR_COLLAPSED_WIDTH } from '../Sidebar/sidebar.constants'
 import { authApi, getStoredUser, type AuthUser } from '../api/authApi'
 
@@ -26,6 +27,7 @@ type Props = {
 
 function Navbar({ title, sidebarCollapsed, onToggleSidebar }: Props) {
   const width = sidebarCollapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH
+  const { logo, icon } = useLogos()
   const pageTitle = title || ROUTE_TITLES[window.location.pathname] || ''
   const [user, setUser] = useState<AuthUser | null>(() => getStoredUser())
 
@@ -37,7 +39,7 @@ function Navbar({ title, sidebarCollapsed, onToggleSidebar }: Props) {
   }, [])
 
   return (
-    <header className="flex w-full shrink-0 items-center bg-[#0B1F4D]" style={{ height: 68 }}>
+    <header className="flex w-full shrink-0 items-center bg-[color:var(--c-dark)]" style={{ height: 68 }}>
       {/* Logo area always lines up with the sidebar below */}
       <div
         className="flex h-full shrink-0 items-center transition-[width] duration-200"
@@ -53,7 +55,7 @@ function Navbar({ title, sidebarCollapsed, onToggleSidebar }: Props) {
             className="mx-auto flex cursor-pointer items-center justify-center rounded-[4px] border-0 bg-white p-1 shadow-xs"
           >
             <img
-              src="/Tabbar%20logo.png"
+              src={icon}
               alt="CSuite"
               className="pointer-events-none h-8 w-8 select-none object-contain"
             />
@@ -63,7 +65,7 @@ function Navbar({ title, sidebarCollapsed, onToggleSidebar }: Props) {
           <div className="flex w-full items-center justify-between pl-6 pr-3">
             <div className="flex items-center rounded-[4px] bg-white px-2.5 py-1 shadow-xs">
               <img
-                src="/Product%20Logo.png"
+                src={logo}
                 alt="CSuite"
                 className="pointer-events-none h-[28px] w-auto max-w-[155px] select-none object-contain"
               />

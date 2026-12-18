@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import AppLayout from '../Layout/AppLayout'
 import { toast } from '../components/Toast'
-import { agentApi, type AgentUser } from '../api/agentApi'
+import { agentApi, type AgentItem, type AgentUser } from '../api/agentApi'
 import UserAccessPicker from './UserAccessPicker'
 import {
   knowledgeSourceApi,
@@ -12,10 +12,10 @@ import {
 } from '../api/knowledgeSourceApi'
 import { apiIcon, connectorIcon, connectorLabel, docIcon } from './sourceMeta'
 
-const BROWN = '#0B1F4D'
-const ORANGE = '#FF6B00'
-const MUTED = 'rgba(11, 31, 77, 0.6)'
-const BORDER = 'rgba(11, 31, 77, 0.15)'
+const BROWN = 'var(--c-dark)'
+const ORANGE = 'var(--c-accent)'
+const MUTED = 'rgba(var(--c-dark-rgb), 0.6)'
+const BORDER = 'rgba(var(--c-dark-rgb), 0.15)'
 
 const STEPS = ['Agent Details', 'Connect Sources', 'Capabilities', 'Configuration', 'Review & Submit']
 
@@ -46,11 +46,13 @@ const AI_PROVIDERS = [
 ] as const
 
 const css = `
+.ca-body { margin: 0; padding: 0; border: 0; min-width: 0; }
+.ca-body:disabled * { cursor: default !important; }
 @keyframes ca-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .ca-in { animation: ca-in .35s cubic-bezier(.2,.7,.2,1); }
-.ca-input:focus { border-color: ${ORANGE} !important; box-shadow: 0 0 0 3px rgba(245,124,0,.15); }
+.ca-input:focus { border-color: ${ORANGE} !important; box-shadow: 0 0 0 3px rgba(var(--c-accent-soft-rgb),.15); }
 .ca-row { transition: background-color .15s, border-color .15s; }
-.ca-row:hover { background-color: rgba(0, 71, 255, 0.08); }
+.ca-row:hover { background-color: rgba(var(--c-main-rgb), 0.08); }
 @media (prefers-reduced-motion: reduce) { .ca-in { animation: none; } }
 `
 
@@ -69,6 +71,14 @@ const inputStyle: CSSProperties = {
 
 const goToHub = () => window.location.assign('/intelligent-hub')
 
+// ?id=..&view=1 opens the same screen read-only
+const query = new URLSearchParams(window.location.search)
+const editId = query.get('id')
+const viewOnly = Boolean(editId) && query.get('view') === '1'
+const fromApproval = viewOnly && query.get('from') === 'approval'
+const goBack = () => (fromApproval ? window.location.assign('/approval-governance') : goToHub())
+const pageTitle = viewOnly ? 'View Agent' : editId ? 'Edit Agent' : 'Create Agent'
+
 // ---------- small building blocks ----------
 
 const STEP_INFO = [
@@ -80,7 +90,7 @@ const STEP_INFO = [
 ]
 
 const stepperCss = `
-@keyframes st-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,179,71,.55); } 50% { box-shadow: 0 0 0 7px rgba(255,179,71,0); } }
+@keyframes st-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--c-accent-glow-rgb),.55); } 50% { box-shadow: 0 0 0 7px rgba(var(--c-accent-glow-rgb),0); } }
 .st-active { animation: st-glow 1.8s ease-out infinite; }
 .st-step { transition: transform .2s, opacity .2s; }
 .st-step.st-click:hover { transform: translateY(-2px); }
@@ -91,9 +101,9 @@ const stepperCss = `
 function Stepper({ current, title, onJump, allowAll = false }: { current: number; title: string; onJump: (i: number) => void; allowAll?: boolean }) {
   const pct = Math.round((current / (STEPS.length - 1)) * 100)
   return (
-    <div style={{ position: 'relative', overflow: 'hidden', padding: '22px 28px 24px', backgroundImage: 'linear-gradient(120deg, #0B1F4D 0%, #4E342E 60%, #1E3A8A 100%)', color: '#FFFFFF' }}>
+    <div style={{ position: 'relative', overflow: 'hidden', padding: '22px 28px 24px', backgroundImage: 'linear-gradient(120deg, var(--c-dark) 0%, var(--c-banner-2) 60%, var(--c-dark-2) 100%)', color: '#FFFFFF' }}>
       <style>{stepperCss}</style>
-      <span aria-hidden="true" style={{ position: 'absolute', right: -50, top: -70, width: 200, height: 200, borderRadius: '50%', backgroundColor: 'rgba(245,124,0,.15)' }} />
+      <span aria-hidden="true" style={{ position: 'absolute', right: -50, top: -70, width: 200, height: 200, borderRadius: '50%', backgroundColor: 'rgba(var(--c-accent-soft-rgb),.15)' }} />
 
       <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div>
@@ -102,12 +112,12 @@ function Stepper({ current, title, onJump, allowAll = false }: { current: number
             Step {current + 1} of {STEPS.length} · {STEP_INFO[current].hint}
           </span>
         </div>
-        <span style={{ fontSize: 12, fontWeight: 600, color: '#FF8A33' }}>{pct}% complete</span>
+        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--c-accent-2)' }}>{pct}% complete</span>
       </div>
 
       {/* Progress bar */}
       <div style={{ position: 'relative', height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,.15)', margin: '14px 0 20px' }}>
-        <div style={{ height: '100%', width: `${pct}%`, borderRadius: 2, backgroundImage: 'linear-gradient(90deg, #FF6B00, #FF8A33)', transition: 'width .4s cubic-bezier(.2,.7,.2,1)' }} />
+        <div style={{ height: '100%', width: `${pct}%`, borderRadius: 2, backgroundImage: 'linear-gradient(90deg, var(--c-accent), var(--c-accent-2))', transition: 'width .4s cubic-bezier(.2,.7,.2,1)' }} />
       </div>
 
       <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: `repeat(${STEPS.length}, minmax(0, 1fr))`, gap: 12 }}>
@@ -132,7 +142,7 @@ function Stepper({ current, title, onJump, allowAll = false }: { current: number
                 textAlign: 'left',
                 cursor: clickable ? 'pointer' : 'default',
                 color: '#FFFFFF',
-                border: `1px solid ${active ? 'rgba(255,179,71,.6)' : 'rgba(255,255,255,.12)'}`,
+                border: `1px solid ${active ? 'rgba(var(--c-accent-glow-rgb),.6)' : 'rgba(255,255,255,.12)'}`,
                 backgroundColor: active ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.04)',
                 opacity: active || done || allowAll ? 1 : 0.6,
               }}
@@ -148,8 +158,8 @@ function Stepper({ current, title, onJump, allowAll = false }: { current: number
                   alignItems: 'center',
                   justifyContent: 'center',
                   transition: 'all .25s',
-                  color: active ? '#0B1F4D' : '#FFFFFF',
-                  backgroundColor: active ? '#FF8A33' : done ? '#FF6B00' : 'transparent',
+                  color: active ? 'var(--c-dark)' : '#FFFFFF',
+                  backgroundColor: active ? 'var(--c-accent-2)' : done ? 'var(--c-accent)' : 'transparent',
                   border: active || done ? 'none' : '1.5px solid rgba(255,255,255,.4)',
                 }}
               >
@@ -158,7 +168,7 @@ function Stepper({ current, title, onJump, allowAll = false }: { current: number
                 </svg>
               </span>
               <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, lineHeight: 1.3 }}>
-                <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0.4, textTransform: 'uppercase', color: active ? '#FF8A33' : 'rgba(255,255,255,.6)' }}>
+                <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0.4, textTransform: 'uppercase', color: active ? 'var(--c-accent-2)' : 'rgba(255,255,255,.6)' }}>
                   Step {i + 1}
                 </span>
                 <span style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
@@ -241,8 +251,8 @@ function SourceRow({
         padding: nested ? '8px 12px' : '12px 14px',
         borderRadius: 6,
         cursor: 'pointer',
-        border: `1px solid ${checked ? 'rgba(245, 124, 0, 0.55)' : BORDER}`,
-        backgroundColor: checked ? 'rgba(245, 124, 0, 0.06)' : '#FFFFFF',
+        border: `1px solid ${checked ? 'rgba(var(--c-accent-soft-rgb), 0.55)' : BORDER}`,
+        backgroundColor: checked ? 'rgba(var(--c-accent-soft-rgb), 0.06)' : '#FFFFFF',
       }}
     >
       <Checkbox checked={checked} onChange={onToggle} />
@@ -280,8 +290,8 @@ function Chip({ icon, label, onRemove }: { icon: ReactNode; label: string; onRem
         fontSize: 13,
         fontWeight: 500,
         color: BROWN,
-        backgroundColor: 'rgba(0, 71, 255, 0.12)',
-        border: '1px solid rgba(0, 71, 255, 0.35)',
+        backgroundColor: 'rgba(var(--c-main-rgb), 0.12)',
+        border: '1px solid rgba(var(--c-main-rgb), 0.35)',
       }}
     >
       {icon}
@@ -305,11 +315,10 @@ const linkBtn: CSSProperties = { border: 'none', background: 'transparent', colo
 // ---------- page ----------
 
 function CreateAgent() {
-  const editId = useMemo(() => new URLSearchParams(window.location.search).get('id'), [])
-
   const [step, setStep] = useState(0)
   const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [viewed, setViewed] = useState<AgentItem | null>(null)
 
   // Step 1
   const [name, setName] = useState('')
@@ -346,7 +355,8 @@ function CreateAgent() {
   const [allowedUserIds, setAllowedUserIds] = useState<string[]>([])
 
   useEffect(() => {
-    const sources = Promise.all([
+    // Viewing shows the agent's own sources and users, so the viewer's lists are not needed
+    const sources = viewOnly ? Promise.resolve() : Promise.all([
       knowledgeSourceApi.getStatus(),
       knowledgeSourceApi.listFolders(),
       knowledgeSourceApi.listCustomApis(),
@@ -357,10 +367,16 @@ function CreateAgent() {
     })
 
     // Users list for the access picker (not critical: the agent still works without it)
-    agentApi.users().then(setAllUsers).catch(() => setAllUsers([]))
+    if (!viewOnly) agentApi.users().then(setAllUsers).catch(() => setAllUsers([]))
 
     const agent = editId
       ? agentApi.get(editId).then((a) => {
+          // Opened from a link: an agent cannot be edited before it is approved
+          if (!viewOnly && a.approval?.status !== 'approved') return goToHub()
+          if (viewOnly) {
+            setViewed(a)
+            setAllUsers(a.allowedUsers)
+          }
           setName(a.name)
           if (a.platform) setPlatform(a.platform)
           setDescription(a.description)
@@ -388,7 +404,7 @@ function CreateAgent() {
     Promise.all([sources, agent])
       .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to load data'))
       .finally(() => setLoading(false))
-  }, [editId])
+  }, [])
 
   useEffect(() => {
     if (!connectors.includes('google_drive') || !status?.google_drive?.connected) {
@@ -411,11 +427,16 @@ function CreateAgent() {
   const toggle = (list: string[], set: (v: string[]) => void, id: string) =>
     set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
 
-  const pickedFolders = useFolders ? folders.filter((f) => folderIds.includes(f.id)) : []
-  const pickedApis = useApis ? customApis.filter((a) => apiIds.includes(a.id)) : []
+  const pickedFolders: { id: string; name: string; fileCount?: number }[] = viewed
+    ? viewed.folders || []
+    : useFolders
+      ? folders.filter((f) => folderIds.includes(f.id))
+      : []
+  const pickedApis: { id: string; name: string }[] = viewed ? viewed.customApis : useApis ? customApis.filter((a) => apiIds.includes(a.id)) : []
   const totalPicked = connectors.length + pickedFolders.length + pickedApis.length
 
   const validate = (s: number) => {
+    if (viewOnly) return ''
     if (s === 0) {
       if (name.trim().length < 2) return 'Agent name must be at least 2 characters'
       if (!instructions.trim()) return 'Please add agent instructions'
@@ -466,9 +487,9 @@ function CreateAgent() {
       allowedUserIds,
     }
     try {
-      if (editId) await agentApi.update(editId, payload)
-      else await agentApi.create(payload)
-      toast.success(editId ? 'Agent updated' : 'Agent created')
+      const saved = editId ? await agentApi.update(editId, payload) : await agentApi.create(payload)
+      const waiting = saved.approval?.status === 'pending'
+      toast.success(editId ? 'Agent updated' : waiting ? `Agent created. Waiting for ${saved.approval.steps[0].name} to approve` : 'Agent created')
       setTimeout(goToHub, 600)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to save agent')
@@ -499,8 +520,8 @@ function CreateAgent() {
                 style={{
                   padding: '10px 12px',
                   borderRadius: 6,
-                  border: active ? '2px solid #0047FF' : `1px solid ${BORDER}`,
-                  backgroundColor: active ? 'rgba(0, 71, 255, 0.06)' : '#FFFFFF',
+                  border: active ? '2px solid var(--c-main)' : `1px solid ${BORDER}`,
+                  backgroundColor: active ? 'rgba(var(--c-main-rgb), 0.06)' : '#FFFFFF',
                   color: BROWN,
                   fontSize: 13,
                   fontWeight: active ? 700 : 600,
@@ -546,7 +567,7 @@ function CreateAgent() {
   )
 
   const nestedList = (children: ReactNode) => (
-    <div className="ca-in" style={{ marginLeft: 28, paddingLeft: 14, borderLeft: `2px solid rgba(245, 124, 0, 0.35)`, display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className="ca-in" style={{ marginLeft: 28, paddingLeft: 14, borderLeft: `2px solid rgba(var(--c-accent-soft-rgb), 0.35)`, display: 'flex', flexDirection: 'column', gap: 8 }}>
       {children}
     </div>
   )
@@ -597,7 +618,7 @@ function CreateAgent() {
                     style={{
                       border: 'none',
                       background: 'transparent',
-                      color: '#0047FF',
+                      color: 'var(--c-main-ink)',
                       fontSize: 12,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -742,7 +763,7 @@ function CreateAgent() {
           <span style={{ fontSize: 12, fontWeight: 600, color: MUTED }}>Folders ({pickedFolders.length})</span>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {pickedFolders.map((f) => (
-              <Chip key={f.id} icon={docIcon(16)} label={`${f.name} (${f.fileCount} files)`} onRemove={removable ? () => toggle(folderIds, setFolderIds, f.id) : undefined} />
+              <Chip key={f.id} icon={docIcon(16)} label={f.fileCount === undefined ? f.name : `${f.name} (${f.fileCount} files)`} onRemove={removable ? () => toggle(folderIds, setFolderIds, f.id) : undefined} />
             ))}
           </div>
         </div>
@@ -757,7 +778,7 @@ function CreateAgent() {
           </div>
         </div>
       )}
-      {totalPicked === 0 && <span style={{ fontSize: 13, color: MUTED }}>No knowledge sources selected. Go back to step 2 to pick some.</span>}
+      {totalPicked === 0 && <span style={{ fontSize: 13, color: MUTED }}>No knowledge sources selected.{viewOnly ? '' : ' Go back to step 2 to pick some.'}</span>}
     </div>
   )
 
@@ -775,7 +796,7 @@ function CreateAgent() {
         style={{ display: 'inline-flex', alignItems: 'center', gap: 10, border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }}
       >
         <span style={{ fontSize: 13, fontWeight: 600, color: isActive ? '#2E7D32' : MUTED }}>{isActive ? 'Active' : 'Inactive'}</span>
-        <span style={{ position: 'relative', width: 42, height: 24, borderRadius: 999, backgroundColor: isActive ? '#2E7D32' : 'rgba(11, 31, 77,.25)', transition: 'background-color .2s' }}>
+        <span style={{ position: 'relative', width: 42, height: 24, borderRadius: 999, backgroundColor: isActive ? '#2E7D32' : 'rgba(var(--c-dark-rgb),.25)', transition: 'background-color .2s' }}>
           <span style={{ position: 'absolute', top: 3, left: isActive ? 21 : 3, width: 18, height: 18, borderRadius: '50%', backgroundColor: '#FFFFFF', transition: 'left .2s', boxShadow: '0 1px 3px rgba(0,0,0,.3)' }} />
         </span>
       </button>
@@ -806,8 +827,8 @@ function CreateAgent() {
                   borderRadius: 8,
                   textAlign: 'left',
                   cursor: 'pointer',
-                  border: `1px solid ${active ? '#0047FF' : BORDER}`,
-                  backgroundColor: active ? 'rgba(0, 71, 255, 0.06)' : '#FFFFFF',
+                  border: `1px solid ${active ? 'var(--c-main)' : BORDER}`,
+                  backgroundColor: active ? 'rgba(var(--c-main-rgb), 0.06)' : '#FFFFFF',
                 }}
               >
                 <span
@@ -820,8 +841,8 @@ function CreateAgent() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    border: `1.5px solid ${active ? '#0047FF' : BORDER}`,
-                    backgroundColor: active ? '#0047FF' : 'transparent',
+                    border: `1.5px solid ${active ? 'var(--c-main)' : BORDER}`,
+                    backgroundColor: active ? 'var(--c-main)' : 'transparent',
                     color: '#FFFFFF',
                   }}
                 >
@@ -890,14 +911,14 @@ function CreateAgent() {
                     width: 18,
                     height: 18,
                     borderRadius: '50%',
-                    border: `2px solid ${active ? '#0047FF' : BORDER}`,
+                    border: `2px solid ${active ? 'var(--c-main)' : BORDER}`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     flexShrink: 0,
                   }}
                 >
-                  {active && <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: '#0047FF' }} />}
+                  {active && <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--c-main)' }} />}
                 </span>
                 <span style={{ fontSize: 13, fontWeight: active ? 600 : 500, color: BROWN }}>{m.label}</span>
               </button>
@@ -917,8 +938,8 @@ function CreateAgent() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 760 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <SectionTitle>Selected Knowledge Sources</SectionTitle>
-        <span style={{ fontSize: 12, color: MUTED, marginTop: -6 }}>Only the sources you picked in step 2 are shown. Remove any you don't need.</span>
-        {selectedGroups(true)}
+        {!viewOnly && <span style={{ fontSize: 12, color: MUTED, marginTop: -6 }}>Only the sources you picked in step 2 are shown. Remove any you don't need.</span>}
+        {selectedGroups(!viewOnly)}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <SectionTitle>AI Provider</SectionTitle>
@@ -936,8 +957,8 @@ function CreateAgent() {
                 style={{
                   padding: '10px 12px',
                   borderRadius: 8,
-                  border: active ? '2px solid #0047FF' : `1px solid ${BORDER}`,
-                  backgroundColor: active ? 'rgba(0, 71, 255, 0.06)' : '#FFFFFF',
+                  border: active ? '2px solid var(--c-main)' : `1px solid ${BORDER}`,
+                  backgroundColor: active ? 'rgba(var(--c-main-rgb), 0.06)' : '#FFFFFF',
                   color: BROWN,
                   fontSize: 13,
                   fontWeight: active ? 700 : 600,
@@ -955,9 +976,11 @@ function CreateAgent() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <SectionTitle>Who can view this agent</SectionTitle>
         <span style={{ fontSize: 12, color: MUTED, marginTop: -6 }}>
-          Superadmin always has access, and so do you. Only the users you pick here will see this agent in Intelligent Hub.
+          {viewOnly
+            ? `Superadmin and ${viewed?.ownerName || 'the creator'} always have access. The other users listed here can see it too.`
+            : 'Superadmin always has access, and so do you. Only the users you pick here will see this agent in Intelligent Hub.'}
         </span>
-        <UserAccessPicker users={allUsers} selected={allowedUserIds} onChange={setAllowedUserIds} />
+        <UserAccessPicker users={allUsers} selected={allowedUserIds} onChange={setAllowedUserIds} readOnly={viewOnly} />
       </div>
       {statusToggle}
     </div>
@@ -1006,49 +1029,65 @@ function CreateAgent() {
     </div>
   )
 
-  const bodies = [stepDetails, stepSources, stepCapabilities, stepConfig, stepReview]
+  const viewSources = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {selectedGroups(false)}
+      {connectors.includes('google_drive') && (
+        <span style={{ fontSize: 13, color: MUTED }}>
+          Google Drive: {driveFileIds.length > 0 ? `${driveFileIds.length} chosen file${driveFileIds.length === 1 ? '' : 's'} or folders` : 'all files'}
+        </span>
+      )}
+    </div>
+  )
+
+  const bodies = [stepDetails, viewOnly ? viewSources : stepSources, stepCapabilities, stepConfig, stepReview]
   const btn: CSSProperties = { height: 40, padding: '0 20px', borderRadius: 6, fontSize: 14, fontWeight: 600, cursor: 'pointer' }
 
   return (
-    <AppLayout title={editId ? 'Edit Agent' : 'Create Agent'}>
+    <AppLayout title={pageTitle}>
       <style>{css}</style>
       <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
         <button
           type="button"
-          onClick={goToHub}
+          onClick={goBack}
           style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, border: 'none', background: 'transparent', color: MUTED, fontSize: 13, fontWeight: 600, cursor: 'pointer', padding: 0 }}
         >
           <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true">
             <path d="M15 18l-6-6 6-6" />
           </svg>
-          Back to Intelligent Hub
+          {fromApproval ? 'Back to Approval & Governance' : 'Back to Intelligent Hub'}
         </button>
 
-        <div style={{ borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', overflow: 'hidden', boxShadow: '0 10px 30px rgba(11, 31, 77, 0.08)' }}>
-          <Stepper current={step} title={editId ? 'Edit Agent' : 'Create Agent'} onJump={setStep} allowAll={Boolean(editId)} />
+        <div style={{ borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', overflow: 'hidden', boxShadow: '0 10px 30px rgba(var(--c-dark-rgb), 0.08)' }}>
+          <Stepper current={step} title={pageTitle} onJump={setStep} allowAll={Boolean(editId)} />
 
           <div style={{ padding: '24px 28px', minHeight: 320 }}>
             <h3 style={{ margin: '0 0 18px', fontSize: 17, fontWeight: 700, color: BROWN, display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ width: 4, height: 18, borderRadius: 2, backgroundColor: ORANGE }} />{STEPS[step]}</h3>
             {loading ? (
               <span style={{ fontSize: 14, color: MUTED }}>Loading...</span>
             ) : (
-              <div key={step} className="ca-in">
+              // Disabled: every field and button of the step is locked while viewing
+              <fieldset key={step} className="ca-in ca-body" disabled={viewOnly}>
                 {bodies[step]}
-              </div>
+              </fieldset>
             )}
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '16px 28px', borderTop: `1px solid ${BORDER}`, backgroundColor: 'rgba(0, 71, 255, 0.05)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '16px 28px', borderTop: `1px solid ${BORDER}`, backgroundColor: 'rgba(var(--c-main-rgb), 0.05)' }}>
             <button
               type="button"
-              onClick={() => (step === 0 ? goToHub() : setStep((s) => s - 1))}
+              onClick={() => (step === 0 ? goBack() : setStep((s) => s - 1))}
               style={{ ...btn, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', color: BROWN }}
             >
-              {step === 0 ? 'Cancel' : 'Back'}
+              {step === 0 ? (viewOnly ? 'Close' : 'Cancel') : 'Back'}
             </button>
             {step < STEPS.length - 1 ? (
               <button type="button" onClick={next} disabled={loading} style={{ ...btn, border: 'none', backgroundColor: BROWN, color: '#FFFFFF' }}>
                 Next
+              </button>
+            ) : viewOnly ? (
+              <button type="button" onClick={goBack} style={{ ...btn, border: 'none', backgroundColor: BROWN, color: '#FFFFFF' }}>
+                Close
               </button>
             ) : (
               <button

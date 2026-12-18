@@ -11,21 +11,21 @@ const css = `
 @keyframes cb-pop { from { opacity: 0; transform: scale(0.6) rotate(-10deg); } to { opacity: 1; transform: none; } }
 @keyframes cb-underline { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes cb-tile { from { opacity: 0; transform: translateY(18px) scale(0.95); } to { opacity: 1; transform: none; } }
-@keyframes cb-glow { 0%, 100% { box-shadow: 0 6px 16px rgba(0,0,0,.25), 0 0 0 0 rgba(245,124,0,0); } 50% { box-shadow: 0 6px 16px rgba(0,0,0,.25), 0 0 0 4px rgba(245,124,0,.55); } }
+@keyframes cb-glow { 0%, 100% { box-shadow: 0 6px 16px rgba(0,0,0,.25), 0 0 0 0 rgba(var(--c-accent-soft-rgb),0); } 50% { box-shadow: 0 6px 16px rgba(0,0,0,.25), 0 0 0 4px rgba(var(--c-accent-soft-rgb),.55); } }
 @keyframes cb-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes cb-spark { 0% { opacity: 0; transform: translateY(0) scale(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-60px) scale(1); } }
 @keyframes cb-shift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 
 .cb-box { background-size: 200% 200%; animation: cb-shift 14s ease infinite; }
 .cb-rise { opacity: 0; animation: cb-rise 0.6s cubic-bezier(.2,.7,.2,1) forwards; }
-.cb-caret { margin-left: 2px; color: #FF8A33; animation: cb-blink 1s step-end infinite; }
+.cb-caret { margin-left: 2px; color: var(--c-accent-2); animation: cb-blink 1s step-end infinite; }
 .cb-pop { animation: cb-pop 0.35s ease-out; }
-.cb-underline { display: block; height: 3px; width: 64px; border-radius: 2px; background: #FF6B00; transform-origin: left; transform: scaleX(0); animation: cb-underline 0.6s ease-out 0.7s forwards; }
+.cb-underline { display: block; height: 3px; width: 64px; border-radius: 2px; background: var(--c-accent); transform-origin: left; transform: scaleX(0); animation: cb-underline 0.6s ease-out 0.7s forwards; }
 .cb-tile-wrap { opacity: 0; animation: cb-tile 0.5s cubic-bezier(.2,.7,.2,1) forwards; }
 .cb-tile { transition: transform .2s; animation: cb-glow 5s ease-in-out infinite; }
 .cb-tile:hover { transform: translateY(-4px); }
 .cb-float { animation: cb-float 6s ease-in-out infinite; }
-.cb-spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #FF8A33; opacity: 0; animation: cb-spark 3.2s ease-out infinite; }
+.cb-spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--c-accent-2); opacity: 0; animation: cb-spark 3.2s ease-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .cb-rise, .cb-tile-wrap, .cb-underline { animation: none; opacity: 1; transform: none; }
@@ -58,10 +58,10 @@ function TypingStat({ items }: { items: { text: string; icon: ReactNode }[] }) {
 
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-      <span key={index} className="cb-pop" style={{ width: 30, height: 30, borderRadius: 6, backgroundColor: '#FFFFFF', color: '#1E3A8A', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 10px rgba(0,0,0,.25)' }}>
+      <span key={index} className="cb-pop" style={{ width: 30, height: 30, borderRadius: 6, backgroundColor: '#FFFFFF', color: 'var(--c-dark-2)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 10px rgba(0,0,0,.25)' }}>
         {items[index % items.length].icon}
       </span>
-      <span style={{ color: '#FF8A33', fontWeight: 700 }}>
+      <span style={{ color: 'var(--c-accent-2)', fontWeight: 700 }}>
         {text}
         <span className="cb-caret" aria-hidden="true">|</span>
       </span>
@@ -78,11 +78,11 @@ function CommandBanner({ d, now, greeting }: DesignProps) {
     { text: `${plural(d.last7, 'message')} this week`, icon: Ico.bolt(18) },
   ]
   const tiles = [
-    { label: 'Agents', value: d.totalAgents, icon: Ico.agent(26, '#1E3A8A') },
+    { label: 'Agents', value: d.totalAgents, icon: Ico.agent(26, 'var(--c-dark-2)') },
     { label: 'Active', value: d.activeAgents, icon: Ico.active(26, '#2E7D32') },
-    { label: 'Knowledge', value: d.knowledgeSources, icon: Ico.book(26, '#FF6B00') },
-    { label: 'Chats', value: d.totalChats, icon: Ico.chat(26, '#1E3A8A') },
-    { label: 'Messages', value: d.totalMessages, icon: Ico.bolt(26, '#FF6B00') },
+    { label: 'Knowledge', value: d.knowledgeSources, icon: Ico.book(26, 'var(--c-accent)') },
+    { label: 'Chats', value: d.totalChats, icon: Ico.chat(26, 'var(--c-dark-2)') },
+    { label: 'Messages', value: d.totalMessages, icon: Ico.bolt(26, 'var(--c-accent)') },
   ]
 
   return (
@@ -95,7 +95,7 @@ function CommandBanner({ d, now, greeting }: DesignProps) {
         overflow: 'hidden',
         borderRadius: 6,
         padding: '28px 32px',
-        backgroundImage: 'linear-gradient(120deg, #0B1F4D 0%, #1E3A8A 45%, #6D4C41 70%, #4E342E 100%)',
+        backgroundImage: 'linear-gradient(120deg, var(--c-dark) 0%, var(--c-dark-2) 45%, var(--c-banner-1) 70%, var(--c-banner-2) 100%)',
         color: '#FFFFFF',
         display: 'flex',
         alignItems: 'center',
@@ -107,8 +107,8 @@ function CommandBanner({ d, now, greeting }: DesignProps) {
       <style>{css}</style>
 
       {/* Floating circles and rising sparks */}
-      <span aria-hidden="true" className="cb-float" style={{ position: 'absolute', right: -60, top: -80, width: 240, height: 240, borderRadius: '50%', backgroundColor: 'rgba(245, 124, 0, 0.18)' }} />
-      <span aria-hidden="true" className="cb-float" style={{ ...delay(-3), position: 'absolute', right: 220, bottom: -90, width: 160, height: 160, borderRadius: '50%', backgroundColor: 'rgba(0, 71, 255, 0.18)' }} />
+      <span aria-hidden="true" className="cb-float" style={{ position: 'absolute', right: -60, top: -80, width: 240, height: 240, borderRadius: '50%', backgroundColor: 'rgba(var(--c-accent-soft-rgb), 0.18)' }} />
+      <span aria-hidden="true" className="cb-float" style={{ ...delay(-3), position: 'absolute', right: 220, bottom: -90, width: 160, height: 160, borderRadius: '50%', backgroundColor: 'rgba(var(--c-main-rgb), 0.18)' }} />
       {[8, 22, 38, 55, 71, 86].map((left, i) => (
         <span key={left} aria-hidden="true" className="cb-spark" style={{ ...delay(i * 0.55), left: `${left}%`, bottom: 10 }} />
       ))}
@@ -116,7 +116,7 @@ function CommandBanner({ d, now, greeting }: DesignProps) {
       {/* Text */}
       <div style={{ position: 'relative', flex: '1 1 360px', display: 'flex', flexDirection: 'column', gap: 10 }}>
         <span className="cb-rise" style={{ ...delay(0), alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 999, fontSize: 12, fontWeight: 600, backgroundColor: 'rgba(255,255,255,.14)', border: '1px solid rgba(255,255,255,.25)' }}>
-          <span style={{ color: '#FF8A33', display: 'flex' }}>{greetIcon(now, 14)}</span>
+          <span style={{ color: 'var(--c-accent-2)', display: 'flex' }}>{greetIcon(now, 14)}</span>
           {fmtDate(now)} · {fmtTime(now)}
         </span>
 
@@ -141,7 +141,7 @@ function CommandBanner({ d, now, greeting }: DesignProps) {
       {/* Stat tiles */}
       <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <span className="cb-tile-wrap" style={{ ...delay(0.45) }}>
-          <span className="cb-float" style={{ width: 64, height: 64, borderRadius: 18, background: 'linear-gradient(135deg, #FF6B00, #0047FF)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 26px rgba(245,124,0,.4)' }}>
+          <span className="cb-float" style={{ width: 64, height: 64, borderRadius: 18, background: 'linear-gradient(135deg, var(--c-accent), var(--c-main))', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 26px rgba(var(--c-accent-soft-rgb),.4)' }}>
             <AiIcon size={38} />
           </span>
         </span>
@@ -149,10 +149,10 @@ function CommandBanner({ d, now, greeting }: DesignProps) {
           <div key={t.label} className="cb-tile-wrap" style={delay(0.5 + i * 0.08)}>
             <div className="cb-tile" style={{ animationDelay: `${1 + i}s`, width: 96, height: 100, boxSizing: 'border-box', padding: '12px 8px 10px', borderRadius: 6, backgroundColor: '#FFFFFF', boxShadow: '0 6px 16px rgba(0,0,0,.25)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', textAlign: 'center' }}>
               {t.icon}
-              <span style={{ fontSize: 22, fontWeight: 800, color: '#0B1F4D', lineHeight: 1 }}>
+              <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--c-dark)', lineHeight: 1 }}>
                 <AnimatedNumber value={t.value} duration={1500} />
               </span>
-              <span style={{ fontSize: 11, fontWeight: 600, color: '#0B1F4D' }}>{t.label}</span>
+              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--c-dark)' }}>{t.label}</span>
             </div>
           </div>
         ))}

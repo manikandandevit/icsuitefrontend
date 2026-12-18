@@ -5,14 +5,14 @@ import AiIcon from '../AiIcon'
 
 // Shared colours for all four chat designs
 export const C = {
-  brown: '#0B1F4D',
-  brown2: '#1E3A8A',
-  tan: '#0047FF',
-  orange: '#FF6B00',
-  amber: '#FF8A33',
-  cream: '#F4F7FC',
-  muted: 'rgba(11, 31, 77, 0.6)',
-  border: 'rgba(11, 31, 77, 0.12)',
+  brown: 'var(--c-dark)',
+  brown2: 'var(--c-dark-2)',
+  tan: 'var(--c-main)',
+  orange: 'var(--c-accent)',
+  amber: 'var(--c-accent-2)',
+  cream: 'var(--c-tint-2)',
+  muted: 'rgba(var(--c-dark-rgb), 0.6)',
+  border: 'rgba(var(--c-dark-rgb), 0.12)',
 }
 
 type Group = 'Today' | 'Yesterday' | 'Previous 7 days' | 'Older'
@@ -320,7 +320,7 @@ export const chatCss = `
 @keyframes ch-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes ch-dot { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-5px); opacity: 1; } }
 @keyframes ch-bar { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
-@keyframes ch-ring { 0% { box-shadow: 0 0 0 0 rgba(245,124,0,.5); } 100% { box-shadow: 0 0 0 12px rgba(245,124,0,0); } }
+@keyframes ch-ring { 0% { box-shadow: 0 0 0 0 rgba(var(--c-accent-soft-rgb),.5); } 100% { box-shadow: 0 0 0 12px rgba(var(--c-accent-soft-rgb),0); } }
 @keyframes ch-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.6); } }
 @keyframes ch-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .ch-in { animation: ch-in .3s cubic-bezier(.2,.7,.2,1); }
@@ -338,8 +338,8 @@ export const chatCss = `
 .ch-btn:disabled { opacity: .45; cursor: not-allowed; }
 .ch-chip { transition: border-color .15s, background-color .15s, transform .15s; }
 .ch-chip:hover { transform: translateY(-2px); border-color: ${C.orange} !important; }
-.ch-scroll::-webkit-scrollbar { width: 6px; } .ch-scroll::-webkit-scrollbar-thumb { background: rgba(11, 31, 77,.2); border-radius: 3px; }
-.ch-input::placeholder { color: rgba(11, 31, 77,.45); }
+.ch-scroll::-webkit-scrollbar { width: 6px; } .ch-scroll::-webkit-scrollbar-thumb { background: rgba(var(--c-dark-rgb),.2); border-radius: 3px; }
+.ch-input::placeholder { color: rgba(var(--c-dark-rgb),.45); }
 .ch-input-dark::placeholder { color: rgba(255,255,255,.5); }
 @media (prefers-reduced-motion: reduce) {
   .ch-in, .ch-dot, .ch-bar, .ch-ring, .ch-twinkle, .ch-float { animation: none; }

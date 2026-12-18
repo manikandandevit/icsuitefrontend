@@ -78,8 +78,8 @@ function UploadDrawer({ open, onClose, onSaved }: Props) {
         onDrop={onDrop}
         onClick={() => inputRef.current?.click()}
         style={{
-          border: `2px dashed ${dragging ? '#FF6B00' : 'rgba(11, 31, 77, 0.3)'}`,
-          backgroundColor: dragging ? 'rgba(245, 124, 0, 0.06)' : 'rgba(11, 31, 77, 0.03)',
+          border: `2px dashed ${dragging ? 'var(--c-accent)' : 'rgba(var(--c-dark-rgb), 0.3)'}`,
+          backgroundColor: dragging ? 'rgba(var(--c-accent-soft-rgb), 0.06)' : 'rgba(var(--c-dark-rgb), 0.03)',
           borderRadius: 6,
           padding: '28px 16px',
           textAlign: 'center',
@@ -87,13 +87,13 @@ function UploadDrawer({ open, onClose, onSaved }: Props) {
           transition: 'all 0.15s',
         }}
       >
-        <svg viewBox="0 0 24 24" fill="#FF6B00" aria-hidden="true" style={{ width: 36, height: 36 }}>
+        <svg viewBox="0 0 24 24" fill="var(--c-accent)" aria-hidden="true" style={{ width: 36, height: 36 }}>
           <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96ZM14 13v4h-4v-4H7l5-5 5 5h-3Z" />
         </svg>
-        <p style={{ margin: '8px 0 4px', fontSize: 14, fontWeight: 600, color: '#0B1F4D' }}>
-          Drag and drop files here, or <span style={{ color: '#FF6B00' }}>browse</span>
+        <p style={{ margin: '8px 0 4px', fontSize: 14, fontWeight: 600, color: 'var(--c-dark)' }}>
+          Drag and drop files here, or <span style={{ color: 'var(--c-accent)' }}>browse</span>
         </p>
-        <p style={{ margin: 0, fontSize: 12, color: 'rgba(11, 31, 77, 0.6)' }}>PDF, Word, Excel, PowerPoint, TXT, CSV</p>
+        <p style={{ margin: 0, fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>PDF, Word, Excel, PowerPoint, TXT, CSV</p>
         <input
           ref={inputRef}
           type="file"
@@ -116,7 +116,7 @@ function UploadDrawer({ open, onClose, onSaved }: Props) {
 function FileList({ title, files, onRemove }: { title: string; files: SavedDocument[]; onRemove: (id: string) => void }) {
   return (
     <div style={{ marginTop: 20 }}>
-      <h3 style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 700, color: '#0B1F4D' }}>
+      <h3 style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 700, color: 'var(--c-dark)' }}>
         {title} ({files.length})
       </h3>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -129,7 +129,7 @@ function FileList({ title, files, onRemove }: { title: string; files: SavedDocum
               gap: 12,
               padding: '10px 12px',
               borderRadius: 6,
-              border: '1px solid rgba(11, 31, 77, 0.12)',
+              border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
             }}
           >
             <span
@@ -138,7 +138,7 @@ function FileList({ title, files, onRemove }: { title: string; files: SavedDocum
                 height: 38,
                 flexShrink: 0,
                 borderRadius: 4,
-                backgroundColor: 'rgba(245, 124, 0, 0.12)',
+                backgroundColor: 'rgba(var(--c-accent-soft-rgb), 0.12)',
                 color: '#C0581A',
                 fontSize: 10,
                 fontWeight: 800,
@@ -154,7 +154,7 @@ function FileList({ title, files, onRemove }: { title: string; files: SavedDocum
                 style={{
                   fontSize: 13,
                   fontWeight: 600,
-                  color: '#0B1F4D',
+                  color: 'var(--c-dark)',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
@@ -162,7 +162,7 @@ function FileList({ title, files, onRemove }: { title: string; files: SavedDocum
               >
                 {f.name}
               </div>
-              <div style={{ fontSize: 11, color: 'rgba(11, 31, 77, 0.6)' }}>{formatSize(f.size)}</div>
+              <div style={{ fontSize: 11, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>{formatSize(f.size)}</div>
             </div>
             <button
               type="button"

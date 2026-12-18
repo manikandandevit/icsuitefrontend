@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import AppLayout from '../Layout/AppLayout'
+import { getStoredUser, hasPermission } from '../api/authApi'
 import {
   knowledgeSourceApi,
   type DocumentFolderItem,
@@ -7,11 +8,11 @@ import {
 } from '../api/knowledgeSourceApi'
 import { toast } from '../components/Toast'
 
-const NAVY = '#0B1F4D'
-const BLUE = '#0047FF'
-const ICE = '#F4F7FC'
-const BORDER = 'rgba(11, 31, 77, 0.12)'
-const MUTED = 'rgba(11, 31, 77, 0.62)'
+const NAVY = 'var(--c-dark)'
+const BLUE = 'var(--c-main)'
+const ICE = 'var(--c-tint-2)'
+const BORDER = 'rgba(var(--c-dark-rgb), 0.12)'
+const MUTED = 'rgba(var(--c-dark-rgb), 0.62)'
 
 const fileToBase64 = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -53,6 +54,10 @@ const TAG_STYLE: Record<FileTypeTag, { bg: string; fg: string }> = {
 }
 
 export default function InternalDocumentsPage() {
+  const user = getStoredUser()
+  const canUpload = hasPermission(user, 'upload_document', 'add')
+  const canDownload = hasPermission(user, 'upload_document', 'download')
+  const canDelete = hasPermission(user, 'upload_document', 'delete')
   const [folders, setFolders] = useState<DocumentFolderItem[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [docs, setDocs] = useState<InternalDocumentItem[]>([])
@@ -248,28 +253,30 @@ export default function InternalDocumentsPage() {
                 {folders.length} folders · {totalFiles} files
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setFolderModalOpen(true)}
-              title="Create new folder"
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: 8,
-                border: 'none',
-                backgroundColor: BLUE,
-                color: '#FFFFFF',
-                fontSize: 18,
-                fontWeight: 600,
-                lineHeight: 1,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              +
-            </button>
+            {canUpload && (
+              <button
+                type="button"
+                onClick={() => setFolderModalOpen(true)}
+                title="Create new folder"
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 8,
+                  border: 'none',
+                  backgroundColor: BLUE,
+                  color: '#FFFFFF',
+                  fontSize: 18,
+                  fontWeight: 600,
+                  lineHeight: 1,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                +
+              </button>
+            )}
           </div>
 
           <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -290,7 +297,7 @@ export default function InternalDocumentsPage() {
                       padding: '10px 12px',
                       borderRadius: 10,
                       border: `1px solid ${active ? BLUE : 'transparent'}`,
-                      backgroundColor: active ? '#EEF4FF' : '#FFFFFF',
+                      backgroundColor: active ? 'var(--c-tint)' : '#FFFFFF',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -318,24 +325,26 @@ export default function InternalDocumentsPage() {
                         </div>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      title="Delete folder"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleDeleteFolder(folder)
-                      }}
-                      style={{
-                        border: 'none',
-                        background: 'transparent',
-                        color: MUTED,
-                        cursor: 'pointer',
-                        fontSize: 13,
-                        padding: '2px 4px',
-                      }}
-                    >
-                      🗑
-                    </button>
+                    {canDelete && (
+                      <button
+                        type="button"
+                        title="Delete folder"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleDeleteFolder(folder)
+                        }}
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          color: MUTED,
+                          cursor: 'pointer',
+                          fontSize: 13,
+                          padding: '2px 4px',
+                        }}
+                      >
+                        🗑
+                      </button>
+                    )}
                   </div>
                 )
               })
@@ -352,48 +361,14 @@ export default function InternalDocumentsPage() {
               <p style={{ margin: 0, fontSize: 13, color: MUTED, maxWidth: 380 }}>
                 Organize your internal documents into folders. When creating an AI Agent, select a folder to attach all its files as knowledge.
               </p>
-              <button
-                type="button"
-                onClick={() => setFolderModalOpen(true)}
-                style={{
-                  marginTop: 6,
-                  height: 38,
-                  padding: '0 18px',
-                  borderRadius: 8,
-                  border: 'none',
-                  backgroundColor: BLUE,
-                  color: '#FFFFFF',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                + New Folder
-              </button>
-            </div>
-          ) : (
-            <>
-              {/* Folder Header */}
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ fontSize: 22 }}>📁</span>
-                    <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: NAVY }}>{selectedFolder.name}</h2>
-                    <span style={{ padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700, backgroundColor: '#EEF4FF', color: BLUE }}>
-                      ACTIVE
-                    </span>
-                  </div>
-                  <div style={{ fontSize: 12, color: MUTED, marginTop: 4 }}>
-                    {selectedFolder.description ? `${selectedFolder.description} · ` : ''}
-                    Files: <strong style={{ color: NAVY }}>{docs.length} documents</strong>
-                  </div>
-                </div>
+              {canUpload && (
                 <button
                   type="button"
-                  onClick={() => setUploadModalOpen(true)}
+                  onClick={() => setFolderModalOpen(true)}
                   style={{
+                    marginTop: 6,
                     height: 38,
-                    padding: '0 16px',
+                    padding: '0 18px',
                     borderRadius: 8,
                     border: 'none',
                     backgroundColor: BLUE,
@@ -403,8 +378,46 @@ export default function InternalDocumentsPage() {
                     cursor: 'pointer',
                   }}
                 >
-                  + Upload Files
+                  + New Folder
                 </button>
+              )}
+            </div>
+          ) : (
+            <>
+              {/* Folder Header */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <span style={{ fontSize: 22 }}>📁</span>
+                    <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: NAVY }}>{selectedFolder.name}</h2>
+                    <span style={{ padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700, backgroundColor: 'var(--c-tint)', color: BLUE }}>
+                      ACTIVE
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 12, color: MUTED, marginTop: 4 }}>
+                    {selectedFolder.description ? `${selectedFolder.description} · ` : ''}
+                    Files: <strong style={{ color: NAVY }}>{docs.length} documents</strong>
+                  </div>
+                </div>
+                {canUpload && (
+                  <button
+                    type="button"
+                    onClick={() => setUploadModalOpen(true)}
+                    style={{
+                      height: 38,
+                      padding: '0 16px',
+                      borderRadius: 8,
+                      border: 'none',
+                      backgroundColor: BLUE,
+                      color: '#FFFFFF',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    + Upload Files
+                  </button>
+                )}
               </div>
 
               {/* Search & Type Filter */}
@@ -438,7 +451,7 @@ export default function InternalDocumentsPage() {
                           padding: '0 12px',
                           borderRadius: 8,
                           border: `1px solid ${active ? BLUE : BORDER}`,
-                          backgroundColor: active ? '#EEF4FF' : '#FFFFFF',
+                          backgroundColor: active ? 'var(--c-tint)' : '#FFFFFF',
                           color: active ? BLUE : NAVY,
                           fontSize: 12,
                           fontWeight: 600,
@@ -539,42 +552,46 @@ export default function InternalDocumentsPage() {
                         <div style={{ fontSize: 12, color: MUTED }}>{fmtDate(doc.createdAt)}</div>
 
                         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              knowledgeSourceApi
-                                .downloadDocument(doc.id, doc.originalName)
-                                .catch((err) => toast.error(err instanceof Error ? err.message : 'Download failed'))
-                            }
-                            style={{
-                              padding: '5px 10px',
-                              borderRadius: 6,
-                              border: `1px solid ${BORDER}`,
-                              backgroundColor: '#FFFFFF',
-                              color: NAVY,
-                              fontSize: 12,
-                              fontWeight: 600,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            Download
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteDoc(doc)}
-                            style={{
-                              padding: '5px 10px',
-                              borderRadius: 6,
-                              border: '1px solid rgba(220,38,38,0.25)',
-                              backgroundColor: '#FFFFFF',
-                              color: '#DC2626',
-                              fontSize: 12,
-                              fontWeight: 600,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            Delete
-                          </button>
+                          {canDownload && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                knowledgeSourceApi
+                                  .downloadDocument(doc.id, doc.originalName)
+                                  .catch((err) => toast.error(err instanceof Error ? err.message : 'Download failed'))
+                              }
+                              style={{
+                                padding: '5px 10px',
+                                borderRadius: 6,
+                                border: `1px solid ${BORDER}`,
+                                backgroundColor: '#FFFFFF',
+                                color: NAVY,
+                                fontSize: 12,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Download
+                            </button>
+                          )}
+                          {canDelete && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteDoc(doc)}
+                              style={{
+                                padding: '5px 10px',
+                                borderRadius: 6,
+                                border: '1px solid rgba(220,38,38,0.25)',
+                                backgroundColor: '#FFFFFF',
+                                color: '#DC2626',
+                                fontSize: 12,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Delete
+                            </button>
+                          )}
                         </div>
                       </div>
                     )
@@ -590,12 +607,12 @@ export default function InternalDocumentsPage() {
       {folderModalOpen && (
         <div
           onClick={() => setFolderModalOpen(false)}
-          style={{ position: 'fixed', inset: 0, zIndex: 60, backgroundColor: 'rgba(11,31,77,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
+          style={{ position: 'fixed', inset: 0, zIndex: 60, backgroundColor: 'rgba(var(--c-dark-rgb),0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
         >
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleCreateFolder}
-            style={{ width: '100%', maxWidth: 420, backgroundColor: '#FFFFFF', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: '0 20px 50px rgba(11,31,77,0.2)' }}
+            style={{ width: '100%', maxWidth: 420, backgroundColor: '#FFFFFF', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: '0 20px 50px rgba(var(--c-dark-rgb),0.2)' }}
           >
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: NAVY }}>Create Folder</h3>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -636,12 +653,12 @@ export default function InternalDocumentsPage() {
       {uploadModalOpen && selectedFolder && (
         <div
           onClick={() => setUploadModalOpen(false)}
-          style={{ position: 'fixed', inset: 0, zIndex: 60, backgroundColor: 'rgba(11,31,77,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
+          style={{ position: 'fixed', inset: 0, zIndex: 60, backgroundColor: 'rgba(var(--c-dark-rgb),0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
         >
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleUploadFiles}
-            style={{ width: '100%', maxWidth: 440, backgroundColor: '#FFFFFF', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: '0 20px 50px rgba(11,31,77,0.2)' }}
+            style={{ width: '100%', maxWidth: 440, backgroundColor: '#FFFFFF', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: '0 20px 50px rgba(var(--c-dark-rgb),0.2)' }}
           >
             <div>
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: NAVY }}>Upload Files</h3>

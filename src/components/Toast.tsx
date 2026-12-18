@@ -28,7 +28,7 @@ export const toast = {
 const ACCENT: Record<ToastType, string> = {
   success: '#16A34A',
   error: '#DC2626',
-  info: '#0047FF',
+  info: 'var(--c-main)',
 }
 
 export function ToastContainer() {
@@ -78,10 +78,10 @@ export function ToastContainer() {
             padding: '10px 14px',
             borderRadius: 8,
             backgroundColor: '#FFFFFF',
-            color: '#0B1F4D',
-            border: '1px solid rgba(11, 31, 77, 0.12)',
+            color: 'var(--c-dark)',
+            border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
             borderLeft: `4px solid ${ACCENT[item.type]}`,
-            boxShadow: '0 10px 25px rgba(11, 31, 77, 0.14)',
+            boxShadow: '0 10px 25px rgba(var(--c-dark-rgb), 0.14)',
             fontSize: 13,
             fontWeight: 600,
           }}
@@ -103,7 +103,7 @@ export function ToastContainer() {
             style={{
               border: 0,
               background: 'transparent',
-              color: '#0B1F4D',
+              color: 'var(--c-dark)',
               cursor: 'pointer',
               fontSize: 16,
               lineHeight: 1,
