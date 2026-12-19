@@ -1,9 +1,10 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { agentApi, type AgentItem, type AgentUserTokens } from '../api/agentApi'
 import { formatTime } from './formatTime'
+import EmptyState from '../components/EmptyState'
 
-const NAVY = 'var(--c-dark)'
-const MUTED = 'rgba(var(--c-dark-rgb), 0.65)'
+const NAVY = 'var(--c-text)'
+const MUTED = 'rgba(var(--c-text-rgb), 0.65)'
 const cell: CSSProperties = { padding: '12px 16px', textAlign: 'left' }
 const number: CSSProperties = { ...cell, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }
 
@@ -52,13 +53,13 @@ function AgentUserUsage({ agent, onBack }: { agent: AgentItem; onBack: () => voi
   const message = loading ? 'Loading user usage...' : error || (rows.length === 0 ? 'No one has used this agent yet.' : '')
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
         <button
           type="button"
           onClick={onBack}
           aria-label="Back to all agents"
-          style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 6, border: '1px solid rgba(var(--c-dark-rgb), 0.18)', backgroundColor: '#FFFFFF', color: NAVY, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 6, border: '1px solid rgba(var(--c-text-rgb), 0.18)', backgroundColor: 'var(--c-card)', color: NAVY, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
         >
           <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M15 18l-6-6 6-6" />
@@ -83,8 +84,8 @@ function AgentUserUsage({ agent, onBack }: { agent: AgentItem; onBack: () => voi
             style={{
               padding: '16px 18px',
               borderRadius: 6,
-              border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
-              backgroundColor: c.strong ? NAVY : 'var(--c-tint-2)',
+              border: '1px solid rgba(var(--c-text-rgb), 0.12)',
+              backgroundColor: c.strong ? 'var(--c-dark)' : 'var(--c-tint-2)',
               color: c.strong ? '#FFFFFF' : NAVY,
               display: 'flex',
               flexDirection: 'column',
@@ -97,43 +98,38 @@ function AgentUserUsage({ agent, onBack }: { agent: AgentItem; onBack: () => voi
         ))}
       </div>
 
-      <div>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <h4 style={{ margin: '0 0 10px', fontSize: 14, fontWeight: 700, color: NAVY }}>Usage by user</h4>
-        {message ? (
-          <div role="status" style={{ padding: 20, borderRadius: 6, border: '1px dashed rgba(var(--c-dark-rgb), 0.22)', fontSize: 13, textAlign: 'center', color: error ? '#C62828' : MUTED }}>
-            {message}
-          </div>
-        ) : (
-          <div style={{ overflowX: 'auto', border: '1px solid rgba(var(--c-dark-rgb), 0.14)', borderRadius: 6 }}>
-            <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse', fontSize: 13, color: NAVY }}>
-              <thead>
-                <tr style={{ backgroundColor: 'var(--c-tint-2)', fontSize: 12 }}>
-                  <th scope="col" style={cell}>User</th>
-                  <th scope="col" style={number}>Input</th>
-                  <th scope="col" style={number}>Output</th>
-                  <th scope="col" style={number}>Total</th>
-                  <th scope="col" style={cell}>Last used</th>
+        <div style={{ flex: message ? '1 0 auto' : undefined, display: 'flex', flexDirection: 'column', overflowX: 'auto', border: '1px solid rgba(var(--c-text-rgb), 0.14)', borderRadius: 6 }}>
+          <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse', fontSize: 13, color: NAVY }}>
+            <thead>
+              <tr style={{ backgroundColor: 'var(--c-tint-2)', fontSize: 12 }}>
+                <th scope="col" style={cell}>User</th>
+                <th scope="col" style={number}>Input</th>
+                <th scope="col" style={number}>Output</th>
+                <th scope="col" style={number}>Total</th>
+                <th scope="col" style={cell}>Last used</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((u) => (
+                <tr key={u.id} style={{ borderTop: '1px solid rgba(var(--c-text-rgb), 0.1)' }}>
+                  <td style={cell}>
+                    <div style={{ fontWeight: 700 }}>{u.userName}</div>
+                    <div style={{ fontSize: 12, color: MUTED }}>{u.email}</div>
+                  </td>
+                  <td style={number}>{u.promptTokens.toLocaleString()}</td>
+                  <td style={number}>{u.completionTokens.toLocaleString()}</td>
+                  <td style={{ ...number, fontWeight: 800 }}>{u.totalTokens.toLocaleString()}</td>
+                  <td style={{ ...cell, color: MUTED, whiteSpace: 'nowrap' }}>
+                    {u.lastUsedAt ? formatTime(u.lastUsedAt) : '-'}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {rows.map((u) => (
-                  <tr key={u.id} style={{ borderTop: '1px solid rgba(var(--c-dark-rgb), 0.1)' }}>
-                    <td style={cell}>
-                      <div style={{ fontWeight: 700 }}>{u.userName}</div>
-                      <div style={{ fontSize: 12, color: MUTED }}>{u.email}</div>
-                    </td>
-                    <td style={number}>{u.promptTokens.toLocaleString()}</td>
-                    <td style={number}>{u.completionTokens.toLocaleString()}</td>
-                    <td style={{ ...number, fontWeight: 800 }}>{u.totalTokens.toLocaleString()}</td>
-                    <td style={{ ...cell, color: MUTED, whiteSpace: 'nowrap' }}>
-                      {u.lastUsedAt ? formatTime(u.lastUsedAt) : '-'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+              ))}
+            </tbody>
+          </table>
+          {message && <EmptyState error={Boolean(error)}>{message}</EmptyState>}
+        </div>
       </div>
     </div>
   )

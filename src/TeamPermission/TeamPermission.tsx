@@ -7,7 +7,7 @@ import ApproversPanel from './ApproversPanel'
 
 type Tab = 'roles' | 'teams' | 'permission' | 'approvers'
 
-const BROWN = 'var(--c-dark)'
+const BROWN = 'var(--c-text)'
 const TAN = 'var(--c-main)'
 
 const tabs: { id: Tab; label: string; icon: string }[] = [
@@ -35,8 +35,8 @@ const tabs: { id: Tab; label: string; icon: string }[] = [
 
 const cardStyle: CSSProperties = {
   height: '100%',
-  backgroundColor: '#FFFFFF',
-  border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+  backgroundColor: 'var(--c-card)',
+  border: '1px solid rgba(var(--c-text-rgb), 0.12)',
   borderRadius: 6,
   padding: 18,
   boxSizing: 'border-box',
@@ -69,11 +69,11 @@ function TeamPermission() {
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex w-full cursor-pointer items-center gap-3 rounded-md border-0 px-3 py-2.5 text-left text-sm transition-colors ${
-                    active ? 'font-semibold' : 'font-medium hover:bg-[color:var(--c-dark)]/10'
+                    active ? 'font-semibold' : 'font-medium hover:bg-[color:var(--c-text)]/10'
                   }`}
                   style={{
                     backgroundColor: active ? TAN : 'transparent',
-                    color: BROWN,
+                    color: active ? 'var(--c-button-ink)' : BROWN,
                   }}
                 >
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-5 w-5 shrink-0">

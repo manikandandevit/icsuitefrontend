@@ -21,7 +21,7 @@ function PasswordField({ id, label, value, onChange, error }: Props) {
       <div style={{ position: 'relative' }}>
         <svg
           viewBox="0 0 24 24"
-          fill="rgba(var(--c-dark-rgb), 0.55)"
+          fill="rgba(var(--c-text-rgb), 0.55)"
           aria-hidden="true"
           style={{ position: 'absolute', left: 12, top: '50%', width: 18, height: 18, transform: 'translateY(-50%)', pointerEvents: 'none' }}
         >
@@ -38,7 +38,7 @@ function PasswordField({ id, label, value, onChange, error }: Props) {
             width: '100%',
             boxSizing: 'border-box',
             padding: '0 64px 0 40px',
-            border: `1px solid ${error ? '#C62828' : 'rgba(var(--c-dark-rgb), 0.25)'}`,
+            border: `1px solid ${error ? '#C62828' : 'rgba(var(--c-text-rgb), 0.25)'}`,
             borderRadius: 4,
             fontSize: 14,
             color: BROWN,
@@ -58,7 +58,7 @@ function PasswordField({ id, label, value, onChange, error }: Props) {
             cursor: 'pointer',
             fontSize: 12,
             fontWeight: 600,
-            color: 'rgba(var(--c-dark-rgb), 0.7)',
+            color: 'rgba(var(--c-text-rgb), 0.7)',
           }}
         >
           {show ? 'Hide' : 'Show'}

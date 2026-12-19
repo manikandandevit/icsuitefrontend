@@ -7,12 +7,13 @@ import {
   type InternalDocumentItem,
 } from '../api/knowledgeSourceApi'
 import { toast } from '../components/Toast'
+import EmptyState from '../components/EmptyState'
 
-const NAVY = 'var(--c-dark)'
+const NAVY = 'var(--c-text)'
 const BLUE = 'var(--c-main)'
 const ICE = 'var(--c-tint-2)'
-const BORDER = 'rgba(var(--c-dark-rgb), 0.12)'
-const MUTED = 'rgba(var(--c-dark-rgb), 0.62)'
+const BORDER = 'rgba(var(--c-text-rgb), 0.12)'
+const MUTED = 'rgba(var(--c-text-rgb), 0.62)'
 
 const fileToBase64 = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -211,7 +212,7 @@ export default function InternalDocumentsPage() {
 
   return (
     <AppLayout title="Internal Documents">
-      <div style={{ display: 'flex', height: 'calc(100vh - 68px)', minHeight: 0, backgroundColor: '#FFFFFF' }}>
+      <div style={{ display: 'flex', height: 'calc(100vh - 68px)', minHeight: 0, backgroundColor: 'var(--c-card)' }}>
         {/* Left Sidebar: Folders */}
         <aside
           style={{
@@ -236,7 +237,7 @@ export default function InternalDocumentsPage() {
               padding: '6px 10px',
               borderRadius: 6,
               border: `1px solid ${BORDER}`,
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--c-card)',
               color: NAVY,
               fontSize: 12,
               fontWeight: 600,
@@ -264,7 +265,7 @@ export default function InternalDocumentsPage() {
                   borderRadius: 8,
                   border: 'none',
                   backgroundColor: BLUE,
-                  color: '#FFFFFF',
+                  color: 'var(--c-button-ink)',
                   fontSize: 18,
                   fontWeight: 600,
                   lineHeight: 1,
@@ -281,11 +282,11 @@ export default function InternalDocumentsPage() {
 
           <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
             {loadingFolders ? (
-              <span style={{ fontSize: 13, color: MUTED, padding: '8px 4px' }}>Loading folders...</span>
+              <EmptyState>Loading folders...</EmptyState>
             ) : folders.length === 0 ? (
-              <div style={{ padding: 14, borderRadius: 10, border: `1px dashed ${BORDER}`, backgroundColor: '#FFFFFF', fontSize: 12, color: MUTED, textAlign: 'center' }}>
+              <EmptyState>
                 No folders yet. Click <strong>+</strong> to create one.
-              </div>
+              </EmptyState>
             ) : (
               folders.map((folder) => {
                 const active = folder.id === selectedId
@@ -297,7 +298,7 @@ export default function InternalDocumentsPage() {
                       padding: '10px 12px',
                       borderRadius: 10,
                       border: `1px solid ${active ? BLUE : 'transparent'}`,
-                      backgroundColor: active ? 'var(--c-tint)' : '#FFFFFF',
+                      backgroundColor: active ? 'var(--c-tint)' : 'var(--c-card)',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -372,7 +373,7 @@ export default function InternalDocumentsPage() {
                     borderRadius: 8,
                     border: 'none',
                     backgroundColor: BLUE,
-                    color: '#FFFFFF',
+                    color: 'var(--c-button-ink)',
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -409,7 +410,7 @@ export default function InternalDocumentsPage() {
                       borderRadius: 8,
                       border: 'none',
                       backgroundColor: BLUE,
-                      color: '#FFFFFF',
+                      color: 'var(--c-button-ink)',
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -451,7 +452,7 @@ export default function InternalDocumentsPage() {
                           padding: '0 12px',
                           borderRadius: 8,
                           border: `1px solid ${active ? BLUE : BORDER}`,
-                          backgroundColor: active ? 'var(--c-tint)' : '#FFFFFF',
+                          backgroundColor: active ? 'var(--c-tint)' : 'var(--c-card)',
                           color: active ? BLUE : NAVY,
                           fontSize: 12,
                           fontWeight: 600,
@@ -466,7 +467,7 @@ export default function InternalDocumentsPage() {
               </div>
 
               {/* Files Table */}
-              <div style={{ border: `1px solid ${BORDER}`, borderRadius: 12, overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
+              <div style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', border: `1px solid ${BORDER}`, borderRadius: 12, overflow: 'hidden', backgroundColor: 'var(--c-card)' }}>
                 <div
                   style={{
                     display: 'grid',
@@ -487,11 +488,9 @@ export default function InternalDocumentsPage() {
                 </div>
 
                 {loadingDocs ? (
-                  <div style={{ padding: 28, textAlign: 'center', fontSize: 13, color: MUTED }}>Loading files...</div>
+                  <EmptyState>Loading files...</EmptyState>
                 ) : filteredDocs.length === 0 ? (
-                  <div style={{ padding: 36, textAlign: 'center', fontSize: 13, color: MUTED }}>
-                    {docs.length === 0 ? 'No files in this folder yet. Click "+ Upload Files" to add documents.' : 'No files match your filter.'}
-                  </div>
+                  <EmptyState>{docs.length === 0 ? 'No files in this folder yet. Click "+ Upload Files" to add documents.' : 'No files match your filter.'}</EmptyState>
                 ) : (
                   filteredDocs.map((doc) => {
                     const tag = getFileTypeTag(doc)
@@ -564,7 +563,7 @@ export default function InternalDocumentsPage() {
                                 padding: '5px 10px',
                                 borderRadius: 6,
                                 border: `1px solid ${BORDER}`,
-                                backgroundColor: '#FFFFFF',
+                                backgroundColor: 'var(--c-card)',
                                 color: NAVY,
                                 fontSize: 12,
                                 fontWeight: 600,
@@ -582,7 +581,7 @@ export default function InternalDocumentsPage() {
                                 padding: '5px 10px',
                                 borderRadius: 6,
                                 border: '1px solid rgba(220,38,38,0.25)',
-                                backgroundColor: '#FFFFFF',
+                                backgroundColor: 'var(--c-card)',
                                 color: '#DC2626',
                                 fontSize: 12,
                                 fontWeight: 600,
@@ -607,12 +606,12 @@ export default function InternalDocumentsPage() {
       {folderModalOpen && (
         <div
           onClick={() => setFolderModalOpen(false)}
-          style={{ position: 'fixed', inset: 0, zIndex: 60, backgroundColor: 'rgba(var(--c-dark-rgb),0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
+          style={{ position: 'fixed', inset: 0, zIndex: 60, backgroundColor: 'rgba(var(--c-text-rgb),0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
         >
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleCreateFolder}
-            style={{ width: '100%', maxWidth: 420, backgroundColor: '#FFFFFF', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: '0 20px 50px rgba(var(--c-dark-rgb),0.2)' }}
+            style={{ width: '100%', maxWidth: 420, backgroundColor: 'var(--c-card)', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: '0 20px 50px rgba(var(--c-dark-rgb),0.2)' }}
           >
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: NAVY }}>Create Folder</h3>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -638,10 +637,10 @@ export default function InternalDocumentsPage() {
               />
             </label>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-              <button type="button" onClick={() => setFolderModalOpen(false)} style={{ height: 36, padding: '0 14px', borderRadius: 8, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', color: NAVY, fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+              <button type="button" onClick={() => setFolderModalOpen(false)} style={{ height: 36, padding: '0 14px', borderRadius: 8, border: `1px solid ${BORDER}`, backgroundColor: 'var(--c-card)', color: NAVY, fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
                 Cancel
               </button>
-              <button type="submit" disabled={creatingFolder || !folderName.trim()} style={{ height: 36, padding: '0 16px', borderRadius: 8, border: 'none', backgroundColor: BLUE, color: '#FFFFFF', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+              <button type="submit" disabled={creatingFolder || !folderName.trim()} style={{ height: 36, padding: '0 16px', borderRadius: 8, border: 'none', backgroundColor: BLUE, color: 'var(--c-button-ink)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
                 {creatingFolder ? 'Creating...' : 'Create Folder'}
               </button>
             </div>
@@ -653,12 +652,12 @@ export default function InternalDocumentsPage() {
       {uploadModalOpen && selectedFolder && (
         <div
           onClick={() => setUploadModalOpen(false)}
-          style={{ position: 'fixed', inset: 0, zIndex: 60, backgroundColor: 'rgba(var(--c-dark-rgb),0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
+          style={{ position: 'fixed', inset: 0, zIndex: 60, backgroundColor: 'rgba(var(--c-text-rgb),0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
         >
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleUploadFiles}
-            style={{ width: '100%', maxWidth: 440, backgroundColor: '#FFFFFF', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: '0 20px 50px rgba(var(--c-dark-rgb),0.2)' }}
+            style={{ width: '100%', maxWidth: 440, backgroundColor: 'var(--c-card)', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: '0 20px 50px rgba(var(--c-dark-rgb),0.2)' }}
           >
             <div>
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: NAVY }}>Upload Files</h3>
@@ -684,10 +683,10 @@ export default function InternalDocumentsPage() {
               </div>
             )}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-              <button type="button" onClick={() => setUploadModalOpen(false)} style={{ height: 36, padding: '0 14px', borderRadius: 8, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', color: NAVY, fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+              <button type="button" onClick={() => setUploadModalOpen(false)} style={{ height: 36, padding: '0 14px', borderRadius: 8, border: `1px solid ${BORDER}`, backgroundColor: 'var(--c-card)', color: NAVY, fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
                 Cancel
               </button>
-              <button type="submit" disabled={uploading || pickedFiles.length === 0} style={{ height: 36, padding: '0 16px', borderRadius: 8, border: 'none', backgroundColor: BLUE, color: '#FFFFFF', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+              <button type="submit" disabled={uploading || pickedFiles.length === 0} style={{ height: 36, padding: '0 16px', borderRadius: 8, border: 'none', backgroundColor: BLUE, color: 'var(--c-button-ink)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
                 {uploading ? 'Uploading...' : `Upload (${pickedFiles.length})`}
               </button>
             </div>

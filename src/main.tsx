@@ -15,6 +15,7 @@ import AgentChat from './IntelligentHub/chat/AgentChat.tsx'
 import CommandCenter from './CommandCenter/CommandCenter.tsx'
 import Settings from './Settings/Settings.tsx'
 import Reports from './Reports/Reports.tsx'
+import Actions from './Actions/Actions.tsx'
 import ApprovalGovernance from './ApprovalGovernance/ApprovalGovernance.tsx'
 import { SETTINGS_MODULES, canViewAny, getAccessToken, getStoredUser, hasPermission } from './api/authApi.ts'
 import { ToastContainer } from './components/Toast.tsx'
@@ -37,6 +38,7 @@ const protectedRoutes: Record<string, ComponentType> = {
   '/command-center': CommandCenter,
   '/settings': Settings,
   '/reports': Reports,
+  '/actions': Actions,
   '/approval-governance': ApprovalGovernance,
 }
 
@@ -49,6 +51,7 @@ const routeModules: Record<string, string[]> = {
   '/intelligent-hub': ['intelligent_hub'],
   '/command-center': ['command_center'],
   '/reports': ['reports'],
+  '/actions': ['actions'],
   '/approval-governance': ['approval_governance'],
   '/settings': SETTINGS_MODULES,
 }

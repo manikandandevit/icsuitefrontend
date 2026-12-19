@@ -5,14 +5,14 @@ import AiIcon from '../AiIcon'
 
 // Shared colours for all four chat designs
 export const C = {
-  brown: 'var(--c-dark)',
+  brown: 'var(--c-text)',
   brown2: 'var(--c-dark-2)',
   tan: 'var(--c-main)',
   orange: 'var(--c-accent)',
   amber: 'var(--c-accent-2)',
   cream: 'var(--c-tint-2)',
-  muted: 'rgba(var(--c-dark-rgb), 0.6)',
-  border: 'rgba(var(--c-dark-rgb), 0.12)',
+  muted: 'rgba(var(--c-text-rgb), 0.6)',
+  border: 'rgba(var(--c-text-rgb), 0.12)',
 }
 
 type Group = 'Today' | 'Yesterday' | 'Previous 7 days' | 'Older'
@@ -284,7 +284,7 @@ export function AgentAvatar({ size = 32, radius = 10 }: { size?: number; radius?
         height: size,
         flexShrink: 0,
         borderRadius: radius,
-        backgroundImage: `linear-gradient(135deg, ${C.brown} 0%, ${C.brown2} 100%)`,
+        backgroundImage: `linear-gradient(135deg, var(--c-dark) 0%, ${C.brown2} 100%)`,
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -338,8 +338,8 @@ export const chatCss = `
 .ch-btn:disabled { opacity: .45; cursor: not-allowed; }
 .ch-chip { transition: border-color .15s, background-color .15s, transform .15s; }
 .ch-chip:hover { transform: translateY(-2px); border-color: ${C.orange} !important; }
-.ch-scroll::-webkit-scrollbar { width: 6px; } .ch-scroll::-webkit-scrollbar-thumb { background: rgba(var(--c-dark-rgb),.2); border-radius: 3px; }
-.ch-input::placeholder { color: rgba(var(--c-dark-rgb),.45); }
+.ch-scroll::-webkit-scrollbar { width: 6px; } .ch-scroll::-webkit-scrollbar-thumb { background: rgba(var(--c-text-rgb),.2); border-radius: 3px; }
+.ch-input::placeholder { color: rgba(var(--c-text-rgb),.45); }
 .ch-input-dark::placeholder { color: rgba(255,255,255,.5); }
 @media (prefers-reduced-motion: reduce) {
   .ch-in, .ch-dot, .ch-bar, .ch-ring, .ch-twinkle, .ch-float { animation: none; }

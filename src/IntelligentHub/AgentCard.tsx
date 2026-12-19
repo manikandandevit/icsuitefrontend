@@ -5,9 +5,9 @@ import AiIcon from './AiIcon'
 import ApprovalStage from '../ApprovalGovernance/ApprovalStage'
 import { formatTime } from '../Settings/formatTime'
 
-const BROWN = 'var(--c-dark)'
-const MUTED = 'rgba(var(--c-dark-rgb), 0.6)'
-const BORDER = 'rgba(var(--c-dark-rgb), 0.15)'
+const BROWN = 'var(--c-text)'
+const MUTED = 'rgba(var(--c-text-rgb), 0.6)'
+const BORDER = 'rgba(var(--c-text-rgb), 0.15)'
 
 export const agentCardCss = `
 @keyframes ag-card { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -48,7 +48,7 @@ function SourceLine({ agent }: { agent: AgentItem }) {
     <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
       {kinds.length === 0 && <span style={{ fontSize: 12, color: MUTED }}>No sources</span>}
       {kinds.map((k) => (
-        <span key={String(k)} style={{ padding: '2px 8px', borderRadius: 4, fontSize: 12, fontWeight: 600, color: BROWN, backgroundColor: 'rgba(var(--c-dark-rgb), 0.06)' }}>
+        <span key={String(k)} style={{ padding: '2px 8px', borderRadius: 4, fontSize: 12, fontWeight: 600, color: BROWN, backgroundColor: 'rgba(var(--c-text-rgb), 0.06)' }}>
           {k}
         </span>
       ))}
@@ -75,7 +75,7 @@ function IconButton({ label, path, onClick, danger }: { label: string; path: str
         height: 30,
         borderRadius: 6,
         border: `1px solid ${BORDER}`,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--c-card)',
         color: MUTED,
         cursor: 'pointer',
         display: 'flex',
@@ -126,7 +126,7 @@ function AgentCard({ agent, index, onEdit, onDelete, onView, onReview, onOpen, o
         gap: 10,
         padding: 14,
         borderRadius: 8,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--c-card)',
         border: `1px solid ${BORDER}`,
         boxShadow: '0 1px 4px rgba(var(--c-dark-rgb), 0.05)',
         minWidth: 0,
@@ -140,7 +140,7 @@ function AgentCard({ agent, index, onEdit, onDelete, onView, onReview, onOpen, o
             height: 36,
             flexShrink: 0,
             borderRadius: 8,
-            backgroundColor: BROWN,
+            backgroundColor: 'var(--c-dark)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -172,7 +172,7 @@ function AgentCard({ agent, index, onEdit, onDelete, onView, onReview, onOpen, o
               padding: 0,
               border: 0,
               borderRadius: 999,
-              backgroundColor: agent.isActive ? '#2E7D32' : 'rgba(var(--c-dark-rgb), 0.25)',
+              backgroundColor: agent.isActive ? '#2E7D32' : 'rgba(var(--c-text-rgb), 0.25)',
               cursor: !canChange ? 'default' : toggling ? 'wait' : 'pointer',
               opacity: toggling ? 0.6 : 1,
             }}
@@ -200,7 +200,7 @@ function AgentCard({ agent, index, onEdit, onDelete, onView, onReview, onOpen, o
       {locked && (
         <div
           title={agent.approval.deleteAt ? `Deletes on ${formatTime(agent.approval.deleteAt)}` : undefined}
-          style={{ padding: '8px 10px', borderRadius: 6, backgroundColor: 'rgba(var(--c-dark-rgb), 0.035)' }}
+          style={{ padding: '8px 10px', borderRadius: 6, backgroundColor: 'rgba(var(--c-text-rgb), 0.035)' }}
         >
           <ApprovalStage approval={agent.approval} withLabel />
         </div>
@@ -219,7 +219,7 @@ function AgentCard({ agent, index, onEdit, onDelete, onView, onReview, onOpen, o
             aria-label={`Review ${agent.name}`}
             title="The approver asked a question"
             className="ag-open"
-            style={{ marginLeft: 'auto', height: 30, padding: '0 14px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: 0, backgroundColor: 'var(--c-main)', color: '#FFFFFF' }}
+            style={{ marginLeft: 'auto', height: 30, padding: '0 14px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: 0, backgroundColor: 'var(--c-main)', color: 'var(--c-button-ink)' }}
           >
             Review
           </button>
@@ -241,8 +241,8 @@ function AgentCard({ agent, index, onEdit, onDelete, onView, onReview, onOpen, o
               fontWeight: 600,
               whiteSpace: 'nowrap',
               cursor: agent.isActive ? 'pointer' : 'not-allowed',
-              color: '#FFFFFF',
-              backgroundColor: agent.isActive ? BROWN : 'rgba(var(--c-dark-rgb), 0.3)',
+              color: 'var(--c-button-ink)',
+              backgroundColor: agent.isActive ? 'var(--c-button)' : 'rgba(var(--c-text-rgb), 0.3)',
             }}
           >
             Open Agent

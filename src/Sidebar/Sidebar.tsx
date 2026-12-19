@@ -41,6 +41,12 @@ const navItems: NavItem[] = [
     icon: 'M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2ZM9 17H7v-7h2v7Zm4 0h-2V7h2v10Zm4 0h-2v-4h2v4Z',
   },
   {
+    label: 'Actions',
+    href: '/actions',
+    moduleKeys: ['actions'],
+    icon: 'M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm-2 14-4-4 1.41-1.41L10 14.17l6.59-6.58L18 9l-8 8Z',
+  },
+  {
     label: 'Approval & Governance',
     href: '/approval-governance',
     moduleKeys: ['approval_governance'],
@@ -136,7 +142,7 @@ function Sidebar({ collapsed }: Props) {
 
   return (
     <aside
-      className="flex h-full shrink-0 flex-col bg-[color:var(--c-dark)] px-3 py-4 transition-[width,min-width] duration-200"
+      className="flex h-full shrink-0 flex-col bg-[color:var(--c-sidebar)] px-3 py-4 transition-[width,min-width] duration-200"
       style={{ width, minWidth: width }}
     >
       <style>{tooltipCss}</style>
@@ -159,8 +165,8 @@ function Sidebar({ collapsed }: Props) {
                 collapsed ? 'justify-center px-0' : 'gap-3 px-3'
               } ${
                 active
-                  ? 'bg-[color:var(--c-main)] text-white font-semibold shadow-sm'
-                  : 'text-white/85 hover:bg-white/10 hover:text-white'
+                  ? 'bg-[color:var(--c-sidebar-active)] text-[color:var(--c-sidebar-active-ink)] font-semibold shadow-sm'
+                  : 'text-[color:var(--c-sidebar-ink)] opacity-85 hover:bg-[color:var(--c-sidebar-hover)] hover:opacity-100'
               }`}
             >
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-5 w-5 shrink-0">

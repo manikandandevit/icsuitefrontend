@@ -4,7 +4,7 @@ import { permissionsApi, type PermissionModule } from '../api/permissionsApi'
 import { roleApi, type RoleItem } from '../api/roleApi'
 import { toast } from '../components/Toast'
 
-const BROWN = 'var(--c-dark)'
+const BROWN = 'var(--c-text)'
 
 const ACTION_LABELS: Record<PermissionAction, string> = {
   view: 'View',
@@ -155,11 +155,11 @@ function PermissionPanel() {
               minWidth: 200,
               padding: '0 10px',
               borderRadius: 4,
-              border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
-              backgroundColor: '#FFFFFF',
+              border: '1px solid rgba(var(--c-text-rgb), 0.25)',
+              backgroundColor: 'var(--c-card)',
               fontSize: 13,
               fontWeight: 500,
-              color: selectedRoleName ? BROWN : 'rgba(var(--c-dark-rgb), 0.5)',
+              color: selectedRoleName ? BROWN : 'rgba(var(--c-text-rgb), 0.5)',
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
@@ -185,9 +185,9 @@ function PermissionPanel() {
                 maxHeight: 220,
                 overflowY: 'auto',
                 padding: 6,
-                backgroundColor: '#FFFFFF',
+                backgroundColor: 'var(--c-card)',
                 borderRadius: 6,
-                border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+                border: '1px solid rgba(var(--c-text-rgb), 0.14)',
                 boxShadow: '0 10px 25px rgba(0, 0, 0, 0.16)',
                 display: 'flex',
                 flexDirection: 'column',
@@ -195,7 +195,7 @@ function PermissionPanel() {
               }}
             >
               {roles.length === 0 ? (
-                <div style={{ padding: '8px 10px', fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>
+                <div style={{ padding: '8px 10px', fontSize: 12, color: 'rgba(var(--c-text-rgb), 0.6)' }}>
                   No active roles found
                 </div>
               ) : (
@@ -212,7 +212,7 @@ function PermissionPanel() {
                         setRoleDropOpen(false)
                         loadRolePermissions(role.id)
                       }}
-                      className="transition-colors hover:bg-[color:var(--c-dark)]/[0.06]"
+                      className="transition-colors hover:bg-[color:var(--c-text)]/[0.06]"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -253,8 +253,8 @@ function PermissionPanel() {
               padding: '0 16px',
               borderRadius: 4,
               border: 0,
-              backgroundColor: BROWN,
-              color: '#FFFFFF',
+              backgroundColor: 'var(--c-button)',
+              color: 'var(--c-button-ink)',
               fontSize: 13,
               fontWeight: 600,
               cursor: saving || !selectedRoleId ? 'not-allowed' : 'pointer',
@@ -285,8 +285,8 @@ function PermissionPanel() {
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: 13,
-              color: 'rgba(var(--c-dark-rgb), 0.6)',
-              border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+              color: 'rgba(var(--c-text-rgb), 0.6)',
+              border: '1px solid rgba(var(--c-text-rgb), 0.12)',
               borderRadius: 6,
             }}
           >
@@ -304,7 +304,7 @@ function PermissionPanel() {
               <div
                 key={mod.key}
                 style={{
-                  border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+                  border: '1px solid rgba(var(--c-text-rgb), 0.12)',
                   borderRadius: 6,
                   padding: '14px 16px',
                   display: 'flex',
@@ -312,7 +312,7 @@ function PermissionPanel() {
                   justifyContent: 'space-between',
                   gap: 16,
                   flexWrap: 'wrap',
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--c-card)',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -321,7 +321,7 @@ function PermissionPanel() {
                       width: 24,
                       height: 24,
                       borderRadius: 4,
-                      backgroundColor: 'rgba(var(--c-dark-rgb), 0.06)',
+                      backgroundColor: 'rgba(var(--c-text-rgb), 0.06)',
                       color: BROWN,
                       fontSize: 12,
                       fontWeight: 700,

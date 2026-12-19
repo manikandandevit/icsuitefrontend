@@ -4,8 +4,8 @@ import { toast } from '../components/Toast'
 import SaveBar from './SaveBar'
 import { useBranding } from './useBranding'
 
-const NAVY = 'var(--c-dark)'
-const MUTED = 'rgba(var(--c-dark-rgb), 0.65)'
+const NAVY = 'var(--c-text)'
+const MUTED = 'rgba(var(--c-text-rgb), 0.65)'
 
 const readFile = (file: File) =>
   new Promise<string>((resolve, reject) => {
@@ -44,7 +44,7 @@ function LogoField({ title, hint, saved, fallback, change, onChange }: LogoField
   }
 
   return (
-    <div style={{ border: '1px solid rgba(var(--c-dark-rgb), 0.12)', borderRadius: 6, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div style={{ border: '1px solid rgba(var(--c-text-rgb), 0.12)', borderRadius: 6, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div>
         <div style={{ fontSize: 14, fontWeight: 700, color: NAVY }}>{title}</div>
         <div style={{ fontSize: 12, color: MUTED }}>{hint}</div>
@@ -53,7 +53,7 @@ function LogoField({ title, hint, saved, fallback, change, onChange }: LogoField
         <img src={shown} alt={`${title} preview`} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
-        <label className="gl-upload" style={{ height: 36, padding: '0 14px', borderRadius: 6, backgroundColor: 'var(--c-main)', color: '#FFFFFF', fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}>
+        <label className="gl-upload" style={{ height: 36, padding: '0 14px', borderRadius: 6, backgroundColor: 'var(--c-main)', color: 'var(--c-button-ink)', fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}>
           Upload
           <input
             type="file"
@@ -70,7 +70,7 @@ function LogoField({ title, hint, saved, fallback, change, onChange }: LogoField
           <button
             type="button"
             onClick={() => onChange(saved ? null : undefined)}
-            style={{ height: 36, padding: '0 14px', borderRadius: 6, border: '1px solid rgba(var(--c-dark-rgb), 0.2)', backgroundColor: '#FFFFFF', color: NAVY, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+            style={{ height: 36, padding: '0 14px', borderRadius: 6, border: '1px solid rgba(var(--c-text-rgb), 0.2)', backgroundColor: 'var(--c-card)', color: NAVY, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
           >
             Use default
           </button>
@@ -93,7 +93,7 @@ function LogoTab() {
 
   return (
     <>
-      <style>{`.gl-upload:focus-within { outline: 2px solid var(--c-dark); outline-offset: 2px; }`}</style>
+      <style>{`.gl-upload:focus-within { outline: 2px solid var(--c-text); outline-offset: 2px; }`}</style>
       <section>
         <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: NAVY }}>Logo</h2>
         <p style={{ margin: '4px 0 16px', fontSize: 13, color: MUTED }}>Shown on the login page and above the sidebar. PNG, JPG or WebP, up to 1 MB.</p>

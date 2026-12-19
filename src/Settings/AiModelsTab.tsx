@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { settingsApi, type AiProvider, type AiSettingsDto } from '../api/settingsApi'
 import { toast } from '../components/Toast'
-import PremiumModels from './PremiumModels'
+import EmptyState from '../components/EmptyState'
 
-const NAVY = 'var(--c-dark)'
+const NAVY = 'var(--c-text)'
 
 const PROVIDERS: {
   id: AiProvider
@@ -110,7 +110,7 @@ function AiModelsTab() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: NAVY }}>AI Provider & Model Settings</h2>
-          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'rgba(var(--c-dark-rgb), 0.68)' }}>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'rgba(var(--c-text-rgb), 0.68)' }}>
             Configure the active AI provider, API key, and model used by all Intelligent Hub agents.
           </p>
         </div>
@@ -137,7 +137,7 @@ function AiModelsTab() {
       </div>
 
       {loading ? (
-        <div style={{ padding: 24, fontSize: 13, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>Loading AI settings...</div>
+        <EmptyState>Loading AI settings...</EmptyState>
       ) : (
         <>
           {/* Provider Cards */}
@@ -158,8 +158,8 @@ function AiModelsTab() {
                       textAlign: 'left',
                       padding: 16,
                       borderRadius: 6,
-                      border: active ? '2px solid var(--c-main)' : '1px solid rgba(var(--c-dark-rgb), 0.16)',
-                      backgroundColor: active ? 'rgba(var(--c-main-rgb), 0.05)' : '#FFFFFF',
+                      border: active ? '2px solid var(--c-main)' : '1px solid rgba(var(--c-text-rgb), 0.16)',
+                      backgroundColor: active ? 'rgba(var(--c-main-rgb), 0.05)' : 'var(--c-card)',
                       cursor: 'pointer',
                       display: 'flex',
                       flexDirection: 'column',
@@ -172,12 +172,12 @@ function AiModelsTab() {
                         style={{
                           fontSize: 11,
                           fontWeight: 700,
-                          color: active ? 'var(--c-main-ink)' : savedInfo?.hasApiKey ? '#2E7D32' : 'rgba(var(--c-dark-rgb), 0.5)',
+                          color: active ? 'var(--c-main-ink)' : savedInfo?.hasApiKey ? '#2E7D32' : 'rgba(var(--c-text-rgb), 0.5)',
                           backgroundColor: active
                             ? 'rgba(var(--c-main-rgb), 0.12)'
                             : savedInfo?.hasApiKey
                               ? 'rgba(46, 125, 50, 0.1)'
-                              : 'rgba(var(--c-dark-rgb), 0.06)',
+                              : 'rgba(var(--c-text-rgb), 0.06)',
                           padding: '2px 8px',
                           borderRadius: 999,
                         }}
@@ -185,7 +185,7 @@ function AiModelsTab() {
                         {active ? 'Selected' : savedInfo?.hasApiKey ? 'Saved' : 'Not set'}
                       </span>
                     </div>
-                    <span style={{ fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.65)', lineHeight: 1.4 }}>{p.subtitle}</span>
+                    <span style={{ fontSize: 12, color: 'rgba(var(--c-text-rgb), 0.65)', lineHeight: 1.4 }}>{p.subtitle}</span>
                   </button>
                 )
               })}
@@ -213,7 +213,7 @@ function AiModelsTab() {
                     height: 40,
                     padding: '0 12px',
                     borderRadius: 6,
-                    border: '1px solid rgba(var(--c-dark-rgb), 0.22)',
+                    border: '1px solid rgba(var(--c-text-rgb), 0.22)',
                     fontSize: 13,
                     color: NAVY,
                     outline: 'none',
@@ -226,8 +226,8 @@ function AiModelsTab() {
                     height: 40,
                     padding: '0 12px',
                     borderRadius: 6,
-                    border: '1px solid rgba(var(--c-dark-rgb), 0.2)',
-                    backgroundColor: '#FFFFFF',
+                    border: '1px solid rgba(var(--c-text-rgb), 0.2)',
+                    backgroundColor: 'var(--c-card)',
                     color: NAVY,
                     fontSize: 12,
                     fontWeight: 600,
@@ -252,7 +252,7 @@ function AiModelsTab() {
                   height: 40,
                   padding: '0 12px',
                   borderRadius: 6,
-                  border: '1px solid rgba(var(--c-dark-rgb), 0.22)',
+                  border: '1px solid rgba(var(--c-text-rgb), 0.22)',
                   fontSize: 13,
                   color: NAVY,
                   outline: 'none',
@@ -271,8 +271,8 @@ function AiModelsTab() {
                 padding: '0 22px',
                 borderRadius: 6,
                 border: 0,
-                backgroundColor: NAVY,
-                color: '#FFFFFF',
+                backgroundColor: 'var(--c-button)',
+                color: 'var(--c-button-ink)',
                 fontSize: 13,
                 fontWeight: 600,
                 cursor: saving ? 'wait' : 'pointer',
@@ -284,8 +284,6 @@ function AiModelsTab() {
           </div>
         </>
       )}
-
-      <PremiumModels />
     </div>
   )
 }

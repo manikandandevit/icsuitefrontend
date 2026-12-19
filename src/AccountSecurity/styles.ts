@@ -1,12 +1,12 @@
 import type { CSSProperties } from 'react'
 
-export const BROWN = 'var(--c-dark)'
+export const BROWN = 'var(--c-text)'
 export const ORANGE = 'var(--c-accent)'
-export const MUTED = 'rgba(var(--c-dark-rgb), 0.6)'
+export const MUTED = 'rgba(var(--c-text-rgb), 0.6)'
 
 export const card: CSSProperties = {
-  backgroundColor: '#FFFFFF',
-  border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+  backgroundColor: 'var(--c-card)',
+  border: '1px solid rgba(var(--c-text-rgb), 0.12)',
   borderRadius: 6,
   padding: 24,
   display: 'flex',
@@ -37,7 +37,7 @@ export const primaryButton = (disabled = false): CSSProperties => ({
   fontSize: 14,
   fontWeight: 600,
   color: '#FFFFFF',
-  backgroundColor: BROWN,
+  backgroundColor: 'var(--c-button)',
   cursor: disabled ? 'not-allowed' : 'pointer',
   opacity: disabled ? 0.5 : 1,
 })

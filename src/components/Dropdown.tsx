@@ -13,12 +13,12 @@ type Props = {
   style?: CSSProperties
 }
 
-const NAVY = 'var(--c-dark)'
+const NAVY = 'var(--c-text)'
 const MAX_LIST = 264
 
 const css = `
 .dd-btn { transition: border-color .15s, box-shadow .15s; }
-.dd-btn:hover:not(:disabled) { border-color: rgba(var(--c-dark-rgb), 0.45) !important; }
+.dd-btn:hover:not(:disabled) { border-color: rgba(var(--c-text-rgb), 0.45) !important; }
 .dd-btn:focus-visible, .dd-btn[aria-expanded="true"] { outline: none; border-color: var(--c-main) !important; box-shadow: 0 0 0 3px rgba(var(--c-main-rgb), 0.15); }
 .dd-list { scrollbar-width: thin; animation: dd-in .12s ease-out; }
 @keyframes dd-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -123,9 +123,9 @@ function Dropdown({ label, value, options, onChange, placeholder = 'Select', dis
           height: 38,
           padding: '0 10px 0 12px',
           borderRadius: 6,
-          border: '1px solid rgba(var(--c-dark-rgb), 0.22)',
-          backgroundColor: '#FFFFFF',
-          color: selected ? NAVY : 'rgba(var(--c-dark-rgb), 0.55)',
+          border: '1px solid rgba(var(--c-text-rgb), 0.22)',
+          backgroundColor: 'var(--c-card)',
+          color: selected ? NAVY : 'rgba(var(--c-text-rgb), 0.55)',
           fontSize: 13,
           fontWeight: 600,
           textAlign: 'left',
@@ -140,7 +140,7 @@ function Dropdown({ label, value, options, onChange, placeholder = 'Select', dis
       >
         <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {selected?.label ?? placeholder}
-          {selected?.hint && <span style={{ marginLeft: 8, fontWeight: 500, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>{selected.hint}</span>}
+          {selected?.hint && <span style={{ marginLeft: 8, fontWeight: 500, color: 'rgba(var(--c-text-rgb), 0.6)' }}>{selected.hint}</span>}
         </span>
         <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, opacity: 0.7, transition: 'transform .15s', transform: open ? 'rotate(180deg)' : undefined }}>
           <path d="m6 9 6 6 6-6" />
@@ -155,9 +155,9 @@ function Dropdown({ label, value, options, onChange, placeholder = 'Select', dis
             role="listbox"
             aria-label={label}
             className="dd-list"
-            style={{ ...place, position: 'fixed', zIndex: 70, margin: 0, padding: 6, boxSizing: 'border-box', overflowY: 'auto', listStyle: 'none', borderRadius: 8, backgroundColor: '#FFFFFF', border: '1px solid rgba(var(--c-dark-rgb), 0.12)', boxShadow: '0 12px 28px rgba(var(--c-dark-rgb), 0.18)' }}
+            style={{ ...place, position: 'fixed', zIndex: 70, margin: 0, padding: 6, boxSizing: 'border-box', overflowY: 'auto', listStyle: 'none', borderRadius: 8, backgroundColor: 'var(--c-card)', border: '1px solid rgba(var(--c-text-rgb), 0.12)', boxShadow: '0 12px 28px rgba(var(--c-dark-rgb), 0.18)' }}
           >
-            {options.length === 0 && <li style={{ padding: '9px 10px', fontSize: 13, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>No more users to select</li>}
+            {options.length === 0 && <li style={{ padding: '9px 10px', fontSize: 13, color: 'rgba(var(--c-text-rgb), 0.6)' }}>No more users to select</li>}
             {options.map((o, i) => {
               const on = o.value === value
               return (
@@ -178,11 +178,11 @@ function Dropdown({ label, value, options, onChange, placeholder = 'Select', dis
                     fontSize: 13,
                     fontWeight: on ? 700 : 500,
                     color: on ? 'var(--c-main-ink)' : NAVY,
-                    backgroundColor: on ? 'rgba(var(--c-main-rgb), 0.1)' : i === active ? 'rgba(var(--c-dark-rgb), 0.06)' : 'transparent',
+                    backgroundColor: on ? 'rgba(var(--c-main-rgb), 0.1)' : i === active ? 'rgba(var(--c-text-rgb), 0.06)' : 'transparent',
                   }}
                 >
                   <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.label}</span>
-                  {o.hint && <span style={{ fontSize: 12, fontWeight: 500, color: 'rgba(var(--c-dark-rgb), 0.6)', whiteSpace: 'nowrap' }}>{o.hint}</span>}
+                  {o.hint && <span style={{ fontSize: 12, fontWeight: 500, color: 'rgba(var(--c-text-rgb), 0.6)', whiteSpace: 'nowrap' }}>{o.hint}</span>}
                   {on && (
                     <svg viewBox="0 0 24 24" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginLeft: 'auto', flexShrink: 0 }}>
                       <path d="m5 12 5 5 9-10" />

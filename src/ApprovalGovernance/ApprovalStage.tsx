@@ -35,7 +35,7 @@ function ApprovalStage({ approval, withLabel }: { approval: AgentApproval; withL
           <span
             key={i}
             title={`${i + 1}. ${s.name}`}
-            style={{ flex: '1 1 0', maxWidth: 28, height: 5, borderRadius: 999, backgroundColor: s.approvedAt ? '#16A34A' : i + 1 === stage ? (rejected ? '#DC2626' : '#F59E0B') : 'rgba(var(--c-dark-rgb), 0.14)' }}
+            style={{ flex: '1 1 0', maxWidth: 28, height: 5, borderRadius: 999, backgroundColor: s.approvedAt ? '#16A34A' : i + 1 === stage ? (rejected ? '#DC2626' : '#F59E0B') : 'rgba(var(--c-text-rgb), 0.14)' }}
           />
         ))}
         {withLabel && (
@@ -44,7 +44,7 @@ function ApprovalStage({ approval, withLabel }: { approval: AgentApproval; withL
           </span>
         )}
       </div>
-      <span style={{ fontSize: 12, fontWeight: 500, color: 'rgba(var(--c-dark-rgb), 0.75)' }}>{stage ? `Stage ${stage} · ${who}` : 'All approved'}</span>
+      <span style={{ fontSize: 12, fontWeight: 500, color: 'rgba(var(--c-text-rgb), 0.75)' }}>{stage ? `Stage ${stage} · ${who}` : 'All approved'}</span>
     </div>
   )
 }

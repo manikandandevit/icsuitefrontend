@@ -4,6 +4,7 @@ import { viewAgentUrl, type AgentApproval, type AgentItem } from '../api/agentAp
 import { getStoredUser, hasPermission, type AuthUser } from '../api/authApi'
 import { approvalApi, type Approver } from '../api/approvalApi'
 import Dropdown from '../components/Dropdown'
+import EmptyState from '../components/EmptyState'
 import { toast } from '../components/Toast'
 import { StatCards, StatIcon } from '../IntelligentHub/HubStats'
 import { formatTime } from '../Settings/formatTime'
@@ -11,9 +12,9 @@ import ApprovalStage, { ApprovalLabel, LABELS, labelOf } from './ApprovalStage'
 import ReviewDrawer from './ReviewDrawer'
 import ApproversBanner from './ApproversBanner'
 
-const NAVY = 'var(--c-dark)'
-const MUTED = 'rgba(var(--c-dark-rgb), 0.65)'
-const BORDER = '1px solid rgba(var(--c-dark-rgb), 0.14)'
+const NAVY = 'var(--c-text)'
+const MUTED = 'rgba(var(--c-text-rgb), 0.65)'
+const BORDER = '1px solid rgba(var(--c-text-rgb), 0.14)'
 const REFRESH_MS = 15000
 const PAGE_SIZE = 8
 
@@ -24,12 +25,12 @@ const button: CSSProperties = { height: 30, padding: '0 12px', borderRadius: 6, 
 // Pending: asked, not answered yet. View Answer: read what was written.
 // A creator who is not a superadmin has nothing to open after answering.
 function reviewButtonOf({ approval, ownerId }: AgentItem, user: AuthUser | null) {
-  if (approval.review?.canSend) return { text: 'Review', style: { border: '1px solid var(--c-main)', backgroundColor: '#FFFFFF', color: 'var(--c-main-ink)' } }
+  if (approval.review?.canSend) return { text: 'Review', style: { border: '1px solid var(--c-main)', backgroundColor: 'var(--c-card)', color: 'var(--c-main-ink)' } }
   if (!approval.review?.count || (ownerId === user?.id && user.typeofUser !== 'superadmin')) return null
   if (approval.status === 'pending' && approval.review.state === 'asked') {
     return { text: 'Pending', style: { border: '1px solid rgba(180, 83, 9, 0.4)', backgroundColor: 'rgba(245, 158, 11, 0.12)', color: '#B45309' } }
   }
-  return { text: 'View Answer', style: { border: '1px solid var(--c-main)', backgroundColor: 'var(--c-main)', color: '#FFFFFF' } }
+  return { text: 'View Answer', style: { border: '1px solid var(--c-main)', backgroundColor: 'var(--c-main)', color: 'var(--c-button-ink)' } }
 }
 
 const MINE = 'Waiting for you'
@@ -129,10 +130,10 @@ function ApprovalGovernance() {
         </div>
 
         {/* Fills the rest of the page, so the pagination stays at the bottom */}
-        <section aria-label="Agents" style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', border: BORDER, borderRadius: 6, backgroundColor: '#FFFFFF', overflow: 'hidden' }}>
+        <section aria-label="Agents" style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', border: BORDER, borderRadius: 6, backgroundColor: 'var(--c-card)', overflow: 'hidden' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, padding: '12px 14px' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, width: 300, maxWidth: '100%', height: 38, padding: '0 12px', boxSizing: 'border-box', borderRadius: 6, border: '1px solid rgba(var(--c-dark-rgb), 0.22)', backgroundColor: '#FFFFFF' }}>
-              <svg viewBox="0 0 24 24" width={17} height={17} fill="none" stroke="rgba(var(--c-dark-rgb), 0.55)" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+            <label className="c-field" style={{ display: 'flex', alignItems: 'center', gap: 8, width: 300, maxWidth: '100%', height: 38, padding: '0 12px', boxSizing: 'border-box', borderRadius: 6, border: '1px solid rgba(var(--c-text-rgb), 0.22)', backgroundColor: 'var(--c-card)' }}>
+              <svg viewBox="0 0 24 24" width={17} height={17} fill="none" stroke="rgba(var(--c-text-rgb), 0.55)" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.5-3.5" />
               </svg>
@@ -154,83 +155,79 @@ function ApprovalGovernance() {
               }} style={{ width: 180 }} />
           </div>
 
-          {message ? (
-            <div role="status" style={{ padding: '44px 20px', borderTop: BORDER, textAlign: 'center', fontSize: 14, color: error ? '#C62828' : MUTED }}>
-              {message}
-            </div>
-          ) : (
-            <div style={{ flexShrink: 0, overflowX: 'auto', marginBottom: -1, borderBottom: BORDER }}>
-              <table style={{ width: '100%', minWidth: 1060, borderCollapse: 'collapse', fontSize: 13, color: NAVY }}>
-                <thead>
-                  <tr style={{ borderTop: BORDER, backgroundColor: 'var(--c-tint-2)' }}>
-                    {['Agent', 'Created by', 'Created on', 'Stage', 'Status', 'Action'].map((h) => (
-                      <th key={h} scope="col" style={{ ...cell, fontSize: 12, fontWeight: 600, color: MUTED, whiteSpace: 'nowrap' }}>
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((a) => {
-                    const { stage, steps, isMyTurn, deleteAt } = a.approval
-                    const isLast = stage === steps.length
-                    const [createdOn, createdAt] = formatTime(a.createdAt).split(', ')
-                    const reviewButton = reviewButtonOf(a, user)
-                    return (
-                      <tr key={a.id} style={{ borderTop: BORDER }}>
-                        <td style={{ ...cell, minWidth: 150, fontWeight: 600, overflowWrap: 'anywhere' }}>{a.name}</td>
-                        <td style={cell}>{a.ownerName || '-'}</td>
-                        <td style={{ ...cell, whiteSpace: 'nowrap' }}>
-                          {createdOn}
-                          <div style={{ fontSize: 12, color: MUTED }}>{createdAt}</div>
-                        </td>
-                        <td style={{ ...cell, minWidth: 200 }}>
-                          <ApprovalStage approval={a.approval} />
-                        </td>
-                        <td style={cell}>
-                          <ApprovalLabel approval={a.approval} />
-                          {deleteAt && <div style={{ marginTop: 6, fontSize: 11, color: MUTED, whiteSpace: 'nowrap' }}>Deletes {formatTime(deleteAt)}</div>}
-                        </td>
-                        <td style={cell}>
-                          <div style={{ display: 'flex', gap: 6 }}>
-                            <button type="button" onClick={() => window.location.assign(viewAgentUrl(a.id, 'approval'))} aria-label={`View ${a.name}`} style={{ ...button, border: BORDER, backgroundColor: '#FFFFFF', color: NAVY }}>
-                              View
+          <div style={{ flexShrink: 0, overflowX: 'auto', marginBottom: -1, borderBottom: BORDER }}>
+            <table style={{ width: '100%', minWidth: 1060, borderCollapse: 'collapse', fontSize: 13, color: NAVY }}>
+              <thead>
+                <tr style={{ borderTop: BORDER, backgroundColor: 'var(--c-tint-2)' }}>
+                  {['Agent', 'Created by', 'Created on', 'Stage', 'Status', 'Action'].map((h) => (
+                    <th key={h} scope="col" style={{ ...cell, fontSize: 12, fontWeight: 600, color: MUTED, whiteSpace: 'nowrap' }}>
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((a) => {
+                  const { stage, steps, isMyTurn, deleteAt } = a.approval
+                  const isLast = stage === steps.length
+                  const [createdOn, createdAt] = formatTime(a.createdAt).split(', ')
+                  const reviewButton = reviewButtonOf(a, user)
+                  return (
+                    <tr key={a.id} style={{ borderTop: BORDER }}>
+                      <td style={{ ...cell, minWidth: 150, fontWeight: 600, overflowWrap: 'anywhere' }}>{a.name}</td>
+                      <td style={cell}>{a.ownerName || '-'}</td>
+                      <td style={{ ...cell, whiteSpace: 'nowrap' }}>
+                        {createdOn}
+                        <div style={{ fontSize: 12, color: MUTED }}>{createdAt}</div>
+                      </td>
+                      <td style={{ ...cell, minWidth: 200 }}>
+                        <ApprovalStage approval={a.approval} />
+                      </td>
+                      <td style={cell}>
+                        <ApprovalLabel approval={a.approval} />
+                        {deleteAt && <div style={{ marginTop: 6, fontSize: 11, color: MUTED, whiteSpace: 'nowrap' }}>Deletes {formatTime(deleteAt)}</div>}
+                      </td>
+                      <td style={cell}>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <button type="button" onClick={() => window.location.assign(viewAgentUrl(a.id, 'approval'))} aria-label={`View ${a.name}`} style={{ ...button, border: BORDER, backgroundColor: 'var(--c-card)', color: NAVY }}>
+                            View
+                          </button>
+                          {reviewButton && (
+                            <button type="button" onClick={() => setReviewing(a)} aria-label={`${reviewButton.text}: ${a.name}`} style={{ ...button, ...reviewButton.style }}>
+                              {reviewButton.text}
                             </button>
-                            {reviewButton && (
-                              <button type="button" onClick={() => setReviewing(a)} aria-label={`${reviewButton.text}: ${a.name}`} style={{ ...button, ...reviewButton.style }}>
-                                {reviewButton.text}
-                              </button>
-                            )}
-                            {isMyTurn && can(isLast ? 'approve' : 'move') && (
-                              <button type="button" disabled={Boolean(busyId)} onClick={() => decide(a, 'approve')} style={{ ...button, border: 0, backgroundColor: '#15803D', color: '#FFFFFF', opacity: busyId ? 0.6 : 1 }}>
-                                {isLast ? 'Done' : 'Move'}
-                              </button>
-                            )}
-                            {isMyTurn && can('reject') && (
-                              <button type="button" disabled={Boolean(busyId)} onClick={() => decide(a, 'reject')} style={{ ...button, border: '1px solid rgba(220, 38, 38, 0.35)', backgroundColor: '#FFFFFF', color: '#C62828', opacity: busyId ? 0.6 : 1 }}>
-                                Reject
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+                          )}
+                          {isMyTurn && can(isLast ? 'approve' : 'move') && (
+                            <button type="button" disabled={Boolean(busyId)} onClick={() => decide(a, 'approve')} style={{ ...button, border: 0, backgroundColor: '#15803D', color: '#FFFFFF', opacity: busyId ? 0.6 : 1 }}>
+                              {isLast ? 'Done' : 'Move'}
+                            </button>
+                          )}
+                          {isMyTurn && can('reject') && (
+                            <button type="button" disabled={Boolean(busyId)} onClick={() => decide(a, 'reject')} style={{ ...button, border: '1px solid rgba(220, 38, 38, 0.35)', backgroundColor: 'var(--c-card)', color: '#C62828', opacity: busyId ? 0.6 : 1 }}>
+                              Reject
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
 
-          {!message && (
+          {message ? (
+            <EmptyState error={Boolean(error)}>{message}</EmptyState>
+          ) : (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginTop: 'auto', padding: '10px 14px', borderTop: BORDER, fontSize: 13, color: MUTED }}>
               <span>
                 Page <strong>{current}</strong> of <strong>{totalPages}</strong> ({shown.length} {shown.length === 1 ? 'agent' : 'agents'})
               </span>
               <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" disabled={current <= 1} onClick={() => setPage(current - 1)} style={{ ...button, border: BORDER, backgroundColor: '#FFFFFF', color: NAVY, cursor: current <= 1 ? 'not-allowed' : 'pointer', opacity: current <= 1 ? 0.45 : 1 }}>
+                <button type="button" disabled={current <= 1} onClick={() => setPage(current - 1)} style={{ ...button, border: BORDER, backgroundColor: 'var(--c-card)', color: NAVY, cursor: current <= 1 ? 'not-allowed' : 'pointer', opacity: current <= 1 ? 0.45 : 1 }}>
                   Previous
                 </button>
-                <button type="button" disabled={current >= totalPages} onClick={() => setPage(current + 1)} style={{ ...button, border: 0, backgroundColor: NAVY, color: '#FFFFFF', cursor: current >= totalPages ? 'not-allowed' : 'pointer', opacity: current >= totalPages ? 0.45 : 1 }}>
+                <button type="button" disabled={current >= totalPages} onClick={() => setPage(current + 1)} style={{ ...button, border: 0, backgroundColor: 'var(--c-button)', color: 'var(--c-button-ink)', cursor: current >= totalPages ? 'not-allowed' : 'pointer', opacity: current >= totalPages ? 0.45 : 1 }}>
                   Next
                 </button>
               </div>

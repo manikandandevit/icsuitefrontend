@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import AppLayout from '../Layout/AppLayout'
 import { toast } from '../components/Toast'
-import { agentApi, type AgentItem, type AgentUser } from '../api/agentApi'
+import { agentApi, type AgentItem, type AgentUser, type CustomCapability } from '../api/agentApi'
+import CapabilityModal from './CapabilityModal'
+import ScheduleFields from './ScheduleFields'
+import { newSchedule, scheduleText } from './schedule'
 import UserAccessPicker from './UserAccessPicker'
 import {
   knowledgeSourceApi,
@@ -12,24 +15,24 @@ import {
 } from '../api/knowledgeSourceApi'
 import { apiIcon, connectorIcon, connectorLabel, docIcon } from './sourceMeta'
 
-const BROWN = 'var(--c-dark)'
+const BROWN = 'var(--c-text)'
 const ORANGE = 'var(--c-accent)'
-const MUTED = 'rgba(var(--c-dark-rgb), 0.6)'
-const BORDER = 'rgba(var(--c-dark-rgb), 0.15)'
+const MUTED = 'rgba(var(--c-text-rgb), 0.6)'
+const BORDER = 'rgba(var(--c-text-rgb), 0.15)'
 
 const STEPS = ['Agent Details', 'Connect Sources', 'Capabilities', 'Configuration', 'Review & Submit']
 
 const CAPABILITY_OPTIONS = [
   { id: 'retrieve_information', title: 'Retrieve information', desc: 'Search connected knowledge sources' },
-  { id: 'analyse_data', title: 'Analyse data', desc: 'Identify patterns and insights' },
-  { id: 'identify_risks', title: 'Identify risks', desc: 'Detect exceptions and abnormalities' },
-  { id: 'execute_tasks', title: 'Execute tasks', desc: 'Perform authorised system actions' },
-  { id: 'recommend_actions', title: 'Recommend actions', desc: 'Provide actionable suggestions' },
-  { id: 'generate_reports', title: 'Generate reports', desc: 'Prepare structured reports' },
-  { id: 'forecast_outcomes', title: 'Forecast outcomes', desc: 'Predict future conditions' },
-  { id: 'automate_workflows', title: 'Automate workflows', desc: 'Execute configured business processes' },
-  { id: 'monitor_alert', title: 'Monitor & alert', desc: 'Monitor conditions and trigger notifications' },
-  { id: 'follow_up_escalate', title: 'Follow-up & escalate', desc: 'Track pending tasks and deadlines' },
+  { id: 'analyse_data', title: 'Analyse data', desc: 'Calculate totals, trends and changes' },
+  { id: 'identify_risks', title: 'Identify risks', desc: 'Check limits, expiry dates and unusual values' },
+  { id: 'execute_tasks', title: 'Execute tasks', desc: 'Assign tasks and send emails' },
+  { id: 'recommend_actions', title: 'Recommend actions', desc: 'Suggest next steps and assign them' },
+  { id: 'generate_reports', title: 'Generate reports', desc: 'Prepare documents to download' },
+  { id: 'forecast_outcomes', title: 'Forecast outcomes', desc: 'Calculate next values from past values' },
+  { id: 'automate_workflows', title: 'Automate workflows', desc: 'Check your automation rules and start their actions' },
+  { id: 'monitor_alert', title: 'Monitor & alert', desc: 'Email you when something needs attention' },
+  { id: 'follow_up_escalate', title: 'Follow-up & escalate', desc: 'Remind before the due date, escalate late tasks' },
 ] as const
 
 const EXECUTION_MODES = [
@@ -66,7 +69,7 @@ const inputStyle: CSSProperties = {
   border: `1px solid ${BORDER}`,
   outline: 'none',
   fontFamily: 'inherit',
-  backgroundColor: '#FFFFFF',
+  backgroundColor: 'var(--c-card)',
 }
 
 const goToHub = () => window.location.assign('/intelligent-hub')
@@ -158,7 +161,7 @@ function Stepper({ current, title, onJump, allowAll = false }: { current: number
                   alignItems: 'center',
                   justifyContent: 'center',
                   transition: 'all .25s',
-                  color: active ? 'var(--c-dark)' : '#FFFFFF',
+                  color: active ? 'var(--c-text)' : '#FFFFFF',
                   backgroundColor: active ? 'var(--c-accent-2)' : done ? 'var(--c-accent)' : 'transparent',
                   border: active || done ? 'none' : '1.5px solid rgba(255,255,255,.4)',
                 }}
@@ -213,7 +216,7 @@ function IconBox({ children }: { children: ReactNode }) {
         flexShrink: 0,
         borderRadius: 6,
         border: `1px solid ${BORDER}`,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--c-card)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -252,7 +255,7 @@ function SourceRow({
         borderRadius: 6,
         cursor: 'pointer',
         border: `1px solid ${checked ? 'rgba(var(--c-accent-soft-rgb), 0.55)' : BORDER}`,
-        backgroundColor: checked ? 'rgba(var(--c-accent-soft-rgb), 0.06)' : '#FFFFFF',
+        backgroundColor: checked ? 'rgba(var(--c-accent-soft-rgb), 0.06)' : 'var(--c-card)',
       }}
     >
       <Checkbox checked={checked} onChange={onToggle} />
@@ -343,10 +346,14 @@ function CreateAgent() {
 
   // Step 3: Capabilities
   const [capabilities, setCapabilities] = useState<string[]>(['retrieve_information', 'analyse_data'])
+  const [customCapabilities, setCustomCapabilities] = useState<CustomCapability[]>([])
+  // The capability open in the popup: 'new', one to change, or null when it is closed
+  const [capabilityForm, setCapabilityForm] = useState<CustomCapability | 'new' | null>(null)
   const [purpose, setPurpose] = useState('')
   const [control, setControl] = useState('')
   const [executionMode, setExecutionMode] = useState<'on_demand' | 'autonomous' | 'hybrid'>('hybrid')
   const [requireHumanApproval, setRequireHumanApproval] = useState(true)
+  const [schedule, setSchedule] = useState(newSchedule)
 
   // Step 4: Configuration
   const [aiProvider, setAiProvider] = useState<'' | 'groq' | 'openrouter' | 'openai'>('')
@@ -393,7 +400,9 @@ function CreateAgent() {
           setIsActive(a.isActive)
           setAllowedUserIds(a.allowedUsers.map((u) => u.id))
           if (a.capabilities) setCapabilities(a.capabilities)
+          setCustomCapabilities(a.customCapabilities || [])
           if (a.executionMode) setExecutionMode(a.executionMode)
+          if (a.schedule) setSchedule({ every: a.schedule.every, time: a.schedule.time, weekday: a.schedule.weekday, timeZone: a.schedule.timeZone })
           if (typeof a.requireHumanApproval === 'boolean') setRequireHumanApproval(a.requireHumanApproval)
           if (a.aiConfig) {
             setAiProvider(a.aiConfig.provider || '')
@@ -446,6 +455,10 @@ function CreateAgent() {
       if (useApis && pickedApis.length === 0) return 'Select at least one custom API, or untick Custom APIs'
       if (totalPicked === 0) return 'Select at least one knowledge source'
     }
+    if (s === 2) {
+      if (capabilities.length === 0) return 'Select at least one capability'
+      if (executionMode === 'autonomous' && schedule.every === 'off') return 'Select when the autonomous agent runs'
+    }
     if (s === 3 && totalPicked === 0) return 'Select at least one knowledge source'
     return ''
   }
@@ -478,8 +491,10 @@ function CreateAgent() {
       documentIds: [],
       customApiIds: pickedApis.map((a) => a.id),
       capabilities,
+      customCapabilities,
       executionMode,
       requireHumanApproval,
+      schedule,
       aiConfig: {
         provider: aiProvider,
       },
@@ -521,7 +536,7 @@ function CreateAgent() {
                   padding: '10px 12px',
                   borderRadius: 6,
                   border: active ? '2px solid var(--c-main)' : `1px solid ${BORDER}`,
-                  backgroundColor: active ? 'rgba(var(--c-main-rgb), 0.06)' : '#FFFFFF',
+                  backgroundColor: active ? 'rgba(var(--c-main-rgb), 0.06)' : 'var(--c-card)',
                   color: BROWN,
                   fontSize: 13,
                   fontWeight: active ? 700 : 600,
@@ -796,67 +811,117 @@ function CreateAgent() {
         style={{ display: 'inline-flex', alignItems: 'center', gap: 10, border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }}
       >
         <span style={{ fontSize: 13, fontWeight: 600, color: isActive ? '#2E7D32' : MUTED }}>{isActive ? 'Active' : 'Inactive'}</span>
-        <span style={{ position: 'relative', width: 42, height: 24, borderRadius: 999, backgroundColor: isActive ? '#2E7D32' : 'rgba(var(--c-dark-rgb),.25)', transition: 'background-color .2s' }}>
+        <span style={{ position: 'relative', width: 42, height: 24, borderRadius: 999, backgroundColor: isActive ? '#2E7D32' : 'rgba(var(--c-text-rgb),.25)', transition: 'background-color .2s' }}>
           <span style={{ position: 'absolute', top: 3, left: isActive ? 21 : 3, width: 18, height: 18, borderRadius: '50%', backgroundColor: '#FFFFFF', transition: 'left .2s', boxShadow: '0 1px 3px rgba(0,0,0,.3)' }} />
         </span>
       </button>
     </div>
   )
 
+  const needsSchedule = capabilities.includes('automate_workflows') || capabilities.includes('monitor_alert')
+
+  const allCapabilities: { id: string; title: string; desc: string; custom?: CustomCapability }[] = [
+    ...CAPABILITY_OPTIONS,
+    ...customCapabilities.map((c) => ({ id: c.key, title: c.name, desc: c.description || c.rule, custom: c })),
+  ]
+
+  // A new capability is selected right away
+  const saveCapability = (saved: CustomCapability) => {
+    const isNew = !customCapabilities.some((c) => c.key === saved.key)
+    setCustomCapabilities((list) => (isNew ? [...list, saved] : list.map((c) => (c.key === saved.key ? saved : c))))
+    if (isNew) setCapabilities((list) => [...list, saved.key])
+    setCapabilityForm(null)
+  }
+
+  const deleteCapability = (key: string) => {
+    setCustomCapabilities((list) => list.filter((c) => c.key !== key))
+    setCapabilities((list) => list.filter((id) => id !== key))
+    setCapabilityForm(null)
+  }
+
   const stepCapabilities = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <SectionTitle>Agent Capabilities</SectionTitle>
+        <SectionTitle
+          extra={
+            !viewOnly &&
+            customCapabilities.length < 20 && (
+              <button
+                type="button"
+                onClick={() => setCapabilityForm('new')}
+                style={{ height: 36, padding: '0 16px', borderRadius: 6, border: 'none', fontSize: 13, fontWeight: 600, cursor: 'pointer', backgroundColor: 'var(--c-button)', color: 'var(--c-button-ink)' }}
+              >
+                + Create Capability
+              </button>
+            )
+          }
+        >
+          Agent Capabilities
+        </SectionTitle>
         <span style={{ fontSize: 12, color: MUTED, marginTop: -6 }}>
           Configure the intelligence and operational capabilities of your AI Agent.
         </span>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {CAPABILITY_OPTIONS.map((cap) => {
+          {allCapabilities.map((cap) => {
             const active = capabilities.includes(cap.id)
             return (
-              <button
-                key={cap.id}
-                type="button"
-                onClick={() => toggle(capabilities, setCapabilities, cap.id)}
-                className="ca-row"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  padding: '12px 14px',
-                  borderRadius: 8,
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  border: `1px solid ${active ? 'var(--c-main)' : BORDER}`,
-                  backgroundColor: active ? 'rgba(var(--c-main-rgb), 0.06)' : '#FFFFFF',
-                }}
-              >
-                <span
-                  aria-hidden="true"
+              <div key={cap.id} style={{ position: 'relative', display: 'flex' }}>
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggle(capabilities, setCapabilities, cap.id)}
+                  className="ca-row"
                   style={{
-                    width: 20,
-                    height: 20,
-                    borderRadius: '50%',
-                    flexShrink: 0,
+                    flex: 1,
+                    minWidth: 0,
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    border: `1.5px solid ${active ? 'var(--c-main)' : BORDER}`,
-                    backgroundColor: active ? 'var(--c-main)' : 'transparent',
-                    color: '#FFFFFF',
+                    gap: 12,
+                    padding: cap.custom && !viewOnly ? '12px 58px 12px 14px' : '12px 14px',
+                    borderRadius: 8,
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    border: `1px solid ${active ? 'var(--c-main)' : BORDER}`,
+                    backgroundColor: active ? 'rgba(var(--c-main-rgb), 0.06)' : 'var(--c-card)',
                   }}
                 >
-                  {active && (
-                    <svg viewBox="0 0 24 24" width={12} height={12} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12.5 10 17l9-10" />
-                    </svg>
-                  )}
-                </span>
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: BROWN }}>{cap.title}</span>
-                  <span style={{ fontSize: 12, color: MUTED }}>{cap.desc}</span>
-                </span>
-              </button>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: 20,
+                      height: 20,
+                      borderRadius: '50%',
+                      flexShrink: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      border: `1.5px solid ${active ? 'var(--c-main)' : BORDER}`,
+                      backgroundColor: active ? 'var(--c-main)' : 'transparent',
+                      color: '#FFFFFF',
+                    }}
+                  >
+                    {active && (
+                      <svg viewBox="0 0 24 24" width={12} height={12} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 12.5 10 17l9-10" />
+                      </svg>
+                    )}
+                  </span>
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: BROWN, overflowWrap: 'anywhere' }}>{cap.title}</span>
+                    <span style={{ fontSize: 12, color: MUTED, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{cap.desc}</span>
+                  </span>
+                </button>
+                {cap.custom && !viewOnly && (
+                  <button
+                    type="button"
+                    aria-label={`Edit ${cap.title}`}
+                    onClick={() => setCapabilityForm(cap.custom || null)}
+                    style={{ position: 'absolute', top: 10, right: 10, border: 'none', background: 'transparent', padding: 4, fontSize: 12, fontWeight: 600, color: 'var(--c-main)', cursor: 'pointer' }}
+                  >
+                    Edit
+                  </button>
+                )}
+              </div>
             )
           })}
         </div>
@@ -927,6 +992,20 @@ function CreateAgent() {
         </div>
       </div>
 
+      {executionMode !== 'on_demand' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <SectionTitle>Run automatically</SectionTitle>
+          <ScheduleFields value={schedule} onChange={setSchedule} disabled={viewOnly} />
+          <span style={{ fontSize: 12, color: MUTED }}>
+            {schedule.every === 'off'
+              ? needsSchedule
+                ? 'Automate workflows and Monitor & alert only work by themselves when this is on.'
+                : 'The agent only works when someone chats with it or clicks Run Agent.'
+              : 'Every run uses AI tokens, also when nobody is using the app.'}
+          </span>
+        </div>
+      )}
+
       <label style={{ display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer', paddingTop: 4 }}>
         <Checkbox checked={requireHumanApproval} onChange={() => setRequireHumanApproval((v) => !v)} />
         <span style={{ fontSize: 13, fontWeight: 600, color: BROWN }}>Require human approval for sensitive actions</span>
@@ -958,7 +1037,7 @@ function CreateAgent() {
                   padding: '10px 12px',
                   borderRadius: 8,
                   border: active ? '2px solid var(--c-main)' : `1px solid ${BORDER}`,
-                  backgroundColor: active ? 'rgba(var(--c-main-rgb), 0.06)' : '#FFFFFF',
+                  backgroundColor: active ? 'rgba(var(--c-main-rgb), 0.06)' : 'var(--c-card)',
                   color: BROWN,
                   fontSize: 13,
                   fontWeight: active ? 700 : 600,
@@ -1007,16 +1086,22 @@ function CreateAgent() {
         'Capabilities',
         capabilities.length > 0
           ? capabilities
-              .map((id) => CAPABILITY_OPTIONS.find((c) => c.id === id)?.title || id)
+              .map((id) => allCapabilities.find((c) => c.id === id)?.title || id)
               .join(', ')
           : '-',
       )}
+      {customCapabilities
+        .filter((c) => capabilities.includes(c.key))
+        .map((c) => (
+          <div key={c.key}>{reviewRow(`Rule: ${c.name}`, c.rule)}</div>
+        ))}
       {reviewRow('Purpose', purpose || '-')}
       {reviewRow('Control', control || '-')}
       {reviewRow(
         'Execution Mode',
         `${EXECUTION_MODES.find((m) => m.id === executionMode)?.label || executionMode}${requireHumanApproval ? ' · Human approval required' : ''}`,
       )}
+      {reviewRow('Run automatically', executionMode === 'on_demand' ? 'Only when someone runs it' : scheduleText(schedule))}
       {reviewRow(
         'AI Provider',
         aiProvider ? aiProvider.toUpperCase() : 'Global Settings (Default)',
@@ -1058,7 +1143,7 @@ function CreateAgent() {
           {fromApproval ? 'Back to Approval & Governance' : 'Back to Intelligent Hub'}
         </button>
 
-        <div style={{ borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', overflow: 'hidden', boxShadow: '0 10px 30px rgba(var(--c-dark-rgb), 0.08)' }}>
+        <div style={{ borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: 'var(--c-card)', overflow: 'hidden', boxShadow: '0 10px 30px rgba(var(--c-dark-rgb), 0.08)' }}>
           <Stepper current={step} title={pageTitle} onJump={setStep} allowAll={Boolean(editId)} />
 
           <div style={{ padding: '24px 28px', minHeight: 320 }}>
@@ -1077,16 +1162,16 @@ function CreateAgent() {
             <button
               type="button"
               onClick={() => (step === 0 ? goBack() : setStep((s) => s - 1))}
-              style={{ ...btn, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', color: BROWN }}
+              style={{ ...btn, border: `1px solid ${BORDER}`, backgroundColor: 'var(--c-card)', color: BROWN }}
             >
               {step === 0 ? (viewOnly ? 'Close' : 'Cancel') : 'Back'}
             </button>
             {step < STEPS.length - 1 ? (
-              <button type="button" onClick={next} disabled={loading} style={{ ...btn, border: 'none', backgroundColor: BROWN, color: '#FFFFFF' }}>
+              <button type="button" onClick={next} disabled={loading} style={{ ...btn, border: 'none', backgroundColor: 'var(--c-button)', color: 'var(--c-button-ink)' }}>
                 Next
               </button>
             ) : viewOnly ? (
-              <button type="button" onClick={goBack} style={{ ...btn, border: 'none', backgroundColor: BROWN, color: '#FFFFFF' }}>
+              <button type="button" onClick={goBack} style={{ ...btn, border: 'none', backgroundColor: 'var(--c-button)', color: 'var(--c-button-ink)' }}>
                 Close
               </button>
             ) : (
@@ -1094,7 +1179,7 @@ function CreateAgent() {
                 type="button"
                 onClick={submit}
                 disabled={saving}
-                style={{ ...btn, border: 'none', backgroundColor: ORANGE, color: '#FFFFFF', opacity: saving ? 0.7 : 1 }}
+                style={{ ...btn, border: 'none', backgroundColor: 'var(--c-button-2)', color: 'var(--c-button-ink)', opacity: saving ? 0.7 : 1 }}
               >
                 {saving ? 'Saving...' : editId ? 'Save Changes' : 'Create Agent'}
               </button>
@@ -1102,6 +1187,15 @@ function CreateAgent() {
           </div>
         </div>
       </div>
+      {capabilityForm && (
+        <CapabilityModal
+          capability={capabilityForm === 'new' ? null : capabilityForm}
+          usedNames={allCapabilities.filter((c) => capabilityForm === 'new' || c.id !== capabilityForm.key).map((c) => c.title.toLowerCase())}
+          onSave={saveCapability}
+          onDelete={deleteCapability}
+          onClose={() => setCapabilityForm(null)}
+        />
+      )}
     </AppLayout>
   )
 }

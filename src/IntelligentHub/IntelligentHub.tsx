@@ -8,6 +8,7 @@ import { knowledgeSourceApi } from '../api/knowledgeSourceApi'
 import { agentApi, viewAgentUrl, type AgentItem } from '../api/agentApi'
 import ReviewDrawer from '../ApprovalGovernance/ReviewDrawer'
 import { toast } from '../components/Toast'
+import EmptyState from '../components/EmptyState'
 
 const CREATE_URL = '/intelligent-hub/create'
 
@@ -182,7 +183,7 @@ function IntelligentHub() {
 
   return (
     <AppLayout title="Intelligent Hub">
-      <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ minHeight: '100%', boxSizing: 'border-box', padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
         {/* Animated agent creation banner (full width, at the very top) */}
         <AgentBanner status={loadingAgents ? 'Loading...' : `${agents.length} Agent${agents.length === 1 ? '' : 's'} Created`} />
 
@@ -200,9 +201,9 @@ function IntelligentHub() {
                   height: 36,
                   padding: '0 14px',
                   borderRadius: 6,
-                  border: '1px solid rgba(var(--c-dark-rgb), 0.2)',
-                  backgroundColor: '#FFFFFF',
-                  color: 'var(--c-dark)',
+                  border: '1px solid rgba(var(--c-text-rgb), 0.2)',
+                  backgroundColor: 'var(--c-card)',
+                  color: 'var(--c-text)',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -213,15 +214,16 @@ function IntelligentHub() {
               >
                 ← Back to Platforms
               </button>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--c-dark)' }}>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--c-text)' }}>
                 {platform?.title}
               </h2>
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'rgba(var(--c-text-rgb), 0.6)' }}>
                 ({filtered.length} {filtered.length === 1 ? 'Agent' : 'Agents'})
               </span>
             </div>
           )}
           <label
+            className="c-field"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -232,11 +234,11 @@ function IntelligentHub() {
               padding: '0 12px',
               boxSizing: 'border-box',
               borderRadius: 6,
-              border: '1px solid rgba(var(--c-dark-rgb), 0.2)',
-              backgroundColor: '#FFFFFF',
+              border: '1px solid rgba(var(--c-text-rgb), 0.2)',
+              backgroundColor: 'var(--c-card)',
             }}
           >
-            <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="rgba(var(--c-dark-rgb), 0.55)" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="rgba(var(--c-text-rgb), 0.55)" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" />
             </svg>
@@ -246,7 +248,7 @@ function IntelligentHub() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search agents..."
               aria-label="Search agents"
-              style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: 14, color: 'var(--c-dark)', background: 'transparent' }}
+              style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: 14, color: 'var(--c-text)', background: 'transparent' }}
             />
           </label>
           <button
@@ -263,8 +265,8 @@ function IntelligentHub() {
               cursor: 'pointer',
               fontSize: 14,
               fontWeight: 600,
-              color: '#FFFFFF',
-              backgroundColor: 'var(--c-dark)',
+              color: 'var(--c-button-ink)',
+              backgroundColor: 'var(--c-button)',
               boxShadow: '0 4px 10px rgba(var(--c-dark-rgb), 0.2)',
             }}
           >
@@ -287,7 +289,7 @@ function IntelligentHub() {
         {/* Platform Cards or Agent Cards */}
         <style>{agentCardCss}</style>
         {loadingAgents ? (
-          <span style={{ fontSize: 14, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>Loading agents...</span>
+          <EmptyState>Loading agents...</EmptyState>
         ) : !selectedPlatform && !search.trim() ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20 }}>
             {PLATFORMS.map((p) => {
@@ -298,8 +300,8 @@ function IntelligentHub() {
                   onClick={() => setSelectedPlatform(p.id)}
                   className="ag-card"
                   style={{
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+                    backgroundColor: 'var(--c-card)',
+                    border: '1px solid rgba(var(--c-text-rgb), 0.14)',
                     borderRadius: 10,
                     padding: 24,
                     display: 'flex',
@@ -349,13 +351,13 @@ function IntelligentHub() {
                   </div>
 
                   <div>
-                    <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--c-dark)' }}>{p.title}</h2>
-                    <p style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.5, color: 'rgba(var(--c-dark-rgb), 0.68)' }}>
+                    <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--c-text)' }}>{p.title}</h2>
+                    <p style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.5, color: 'rgba(var(--c-text-rgb), 0.68)' }}>
                       {p.subtitle}
                     </p>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.65)', paddingTop: 4 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, color: 'rgba(var(--c-text-rgb), 0.65)', paddingTop: 4 }}>
                     <span>{stats.active} Active</span>
                     <span>{stats.tokens.toLocaleString()} tokens used</span>
                   </div>
@@ -371,8 +373,8 @@ function IntelligentHub() {
                       height: 38,
                       borderRadius: 6,
                       border: 0,
-                      backgroundColor: 'var(--c-dark)',
-                      color: '#FFFFFF',
+                      backgroundColor: 'var(--c-button)',
+                      color: 'var(--c-button-ink)',
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -392,20 +394,9 @@ function IntelligentHub() {
             })}
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16 }}>
             {filtered.length === 0 ? (
-              <div
-                style={{
-                  padding: '36px 20px',
-                  borderRadius: 6,
-                  border: '1px dashed rgba(var(--c-dark-rgb), 0.25)',
-                  textAlign: 'center',
-                  fontSize: 14,
-                  color: 'rgba(var(--c-dark-rgb), 0.65)',
-                }}
-              >
-                {agents.length === 0 ? 'No agents yet. Click Create Agent to build your first one.' : `No agents match "${search}".`}
-              </div>
+              <EmptyState>{agents.length === 0 ? 'No agents yet. Click Create Agent to build your first one.' : `No agents match "${search}".`}</EmptyState>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 20 }}>
                 {filtered.map((a, i) => (

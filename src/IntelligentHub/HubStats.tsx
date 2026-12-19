@@ -56,8 +56,8 @@ export function StatCards({ stats, small }: { stats: Stat[]; small?: boolean }) 
             overflow: 'hidden',
             padding: small ? '9px 14px' : '18px 20px',
             borderRadius: 6,
-            backgroundColor: '#FFFFFF',
-            border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+            backgroundColor: 'var(--c-card)',
+            border: '1px solid rgba(var(--c-text-rgb), 0.12)',
             borderTop: `${small ? 2 : 3}px solid ${s.accent}`,
             boxShadow: '0 2px 8px rgba(var(--c-dark-rgb), 0.06)',
             display: 'flex',
@@ -67,9 +67,9 @@ export function StatCards({ stats, small }: { stats: Stat[]; small?: boolean }) 
           }}
         >
           <div style={small ? { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: 1 } : { display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span style={{ fontSize: small ? 14 : 13, fontWeight: 600, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>{s.label}</span>
-            <span style={{ fontSize: small ? 21 : 28, fontWeight: 700, color: 'var(--c-dark)', lineHeight: 1.1 }}>{s.value}</span>
-            {!small && <span style={{ fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.55)' }}>{s.hint}</span>}
+            <span style={{ fontSize: small ? 14 : 13, fontWeight: 600, color: 'rgba(var(--c-text-rgb), 0.7)' }}>{s.label}</span>
+            <span style={{ fontSize: small ? 21 : 28, fontWeight: 700, color: 'var(--c-text)', lineHeight: 1.1 }}>{s.value}</span>
+            {!small && <span style={{ fontSize: 12, color: 'rgba(var(--c-text-rgb), 0.55)' }}>{s.hint}</span>}
           </div>
           <span
             style={{

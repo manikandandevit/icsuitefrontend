@@ -225,13 +225,155 @@ export const PALETTES: Palette[] = [
 ]
 
 const cssName = (key: string) => `--c-${key.replace(/[A-Z0-9]/g, (c) => `-${c.toLowerCase()}`)}`
-const toRgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')
+// The parts of the app that can have an own color, in the order shown in Settings.
+// The keys must match COLOR_KEYS in backend/src/modules/settings/branding.model.js
+export const COLOR_GROUPS = [
+  { title: 'Sidebar', parts: [{ key: 'sidebar', label: 'Background' }, { key: 'sidebarText', label: 'Text' }, { key: 'sidebarActive', label: 'Selected' }] },
+  { title: 'Navbar', parts: [{ key: 'navbar', label: 'Background' }, { key: 'navbarText', label: 'Text' }] },
+  { title: 'Buttons', parts: [{ key: 'button', label: 'Background' }, { key: 'buttonText', label: 'Text' }] },
+  { title: 'Pages', parts: [{ key: 'page', label: 'Background' }, { key: 'card', label: 'Cards' }, { key: 'text', label: 'Text' }] },
+  { title: 'Text fields', parts: [{ key: 'field', label: 'Background' }, { key: 'fieldText', label: 'Text' }, { key: 'fieldBorder', label: 'Border' }] },
+  { title: 'Others', parts: [{ key: 'banner', label: 'Banners' }, { key: 'table', label: 'Table head' }, { key: 'accent', label: 'Highlights' }] },
+  {
+    title: 'Toast',
+    parts: [
+      { key: 'toast', label: 'Background' },
+      { key: 'toastText', label: 'Text' },
+      { key: 'toastSuccess', label: 'Success' },
+      { key: 'toastError', label: 'Error' },
+      { key: 'toastInfo', label: 'Info' },
+    ],
+  },
+] as const
 
-export function applyPalette(id: PaletteId) {
-  const palette = PALETTES.find((p) => p.id === id) ?? PALETTES[0]
-  const root = document.documentElement.style
-  for (const [key, hex] of Object.entries(palette.colors)) {
+export type ColorKey = (typeof COLOR_GROUPS)[number]['parts'][number]['key']
+/** Own colors on top of the palette. A part that is left out or null uses the palette. */
+export type OwnColors = Partial<Record<ColorKey, string | null>>
+
+const WHITE = '#FFFFFF'
+const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+const toRgb = (hex: string) => channels(hex).join(', ')
+
+// Mixes a color with another one, amount 0 to 1
+const mix = (hex: string, other: string, amount: number) =>
+  `#${channels(hex)
+    .map((c, i) => Math.round(c + (channels(other)[i] - c) * amount).toString(16).padStart(2, '0'))
+    .join('')}`.toUpperCase()
+
+const luminance = (hex: string) => {
+  const [r, g, b] = channels(hex).map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+// How well two colors can be told apart, 1 (same) to 21 (black on white)
+export function contrast(a: string, b: string) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+// White text, or dark text when the background is too light for white
+const inkOn = (hex: string) => (contrast(hex, WHITE) >= 3 ? WHITE : '#111827')
+
+// The color made dark or light enough to read as text on a background
+function asText(hex: string, background: string) {
+  let ink = hex
+  for (let i = 0; i < 30 && contrast(ink, background) < 4.5; i++) ink = mix(ink, inkOn(background), 0.1)
+  return ink
+}
+
+const paletteOf = (id: PaletteId) => PALETTES.find((p) => p.id === id) ?? PALETTES[0]
+
+/** The color of every part: the own color, or else one that fits the palette and the other own colors */
+export function partColors(id: PaletteId, own: OwnColors): Record<ColorKey, string> {
+  const p = paletteOf(id).colors
+  const sidebar = own.sidebar ?? p.dark
+  const navbar = own.navbar ?? p.dark
+  const button = own.button ?? p.main
+  const card = own.card ?? WHITE
+  const text = own.text ?? (contrast(p.dark, card) >= 4.5 ? p.dark : inkOn(card))
+  const field = own.field ?? card
+  const toast = own.toast ?? card
+  return {
+    sidebar,
+    sidebarText: own.sidebarText ?? inkOn(sidebar),
+    // The button color, unless that can't be seen on the sidebar
+    sidebarActive: own.sidebarActive ?? (contrast(button, sidebar) >= 1.3 ? button : mix(sidebar, inkOn(sidebar), 0.2)),
+    navbar,
+    navbarText: own.navbarText ?? inkOn(navbar),
+    button,
+    buttonText: own.buttonText ?? (own.button ? inkOn(button) : WHITE),
+    page: own.page ?? p.page,
+    card,
+    text,
+    field,
+    fieldText: own.fieldText ?? (contrast(text, field) >= 3 ? text : inkOn(field)),
+    fieldBorder: own.fieldBorder ?? mix(card, text, 0.2),
+    banner: own.banner ?? p.dark,
+    table: own.table ?? (own.card ? mix(card, text, 0.07) : p.tint2),
+    accent: own.accent ?? p.accent,
+    toast,
+    toastText: own.toastText ?? (contrast(text, toast) >= 3 ? text : inkOn(toast)),
+    toastSuccess: own.toastSuccess ?? '#16A34A',
+    toastError: own.toastError ?? '#DC2626',
+    toastInfo: own.toastInfo ?? button,
+  }
+}
+
+export function applyPalette(id: PaletteId, own: OwnColors = {}) {
+  const base = paletteOf(id).colors
+  const part = partColors(id, own)
+  const colors = { ...base, page: part.page, tint2: part.table, accent: part.accent, dark: part.banner }
+  if (own.button) {
+    colors.main = own.button
+    colors.mainStrong = mix(own.button, '#000000', 0.18)
+    colors.mainLight = mix(own.button, WHITE, 0.4)
+  }
+  if (own.button || own.card) colors.mainInk = asText(own.button ?? base.mainInk, part.card)
+  if (own.card || own.table) colors.tint = mix(part.table, part.text, 0.04)
+  if (own.accent) {
+    colors.accentSoft = own.accent
+    colors.accent2 = mix(own.accent, WHITE, 0.25)
+    colors.accentGlow = mix(own.accent, WHITE, 0.35)
+  }
+  if (own.banner) {
+    colors.dark2 = mix(own.banner, WHITE, 0.14)
+    colors.dark3 = mix(own.banner, WHITE, 0.08)
+    colors.banner1 = mix(own.banner, WHITE, 0.2)
+    colors.banner2 = mix(own.banner, '#000000', 0.2)
+    colors.banner3 = colors.banner1
+  }
+
+  const rootElement = document.documentElement
+  const root = rootElement.style
+  for (const [key, hex] of Object.entries({ ...colors, text: part.text })) {
     root.setProperty(cssName(key), hex)
     root.setProperty(`${cssName(key)}-rgb`, toRgb(hex))
   }
+
+  // Without an own button color, buttons keep the dark and accent colors of the palette
+  root.setProperty('--c-button', own.button ?? base.dark)
+  root.setProperty('--c-button-2', own.button ?? base.accent)
+  root.setProperty('--c-button-ink', part.buttonText)
+  root.setProperty('--c-navbar', part.navbar)
+  root.setProperty('--c-navbar-ink', part.navbarText)
+  root.setProperty('--c-sidebar', part.sidebar)
+  root.setProperty('--c-sidebar-ink', part.sidebarText)
+  root.setProperty('--c-sidebar-hover', `rgba(${toRgb(part.sidebarText)}, 0.1)`)
+  root.setProperty('--c-sidebar-active', part.sidebarActive)
+  root.setProperty('--c-sidebar-active-ink', contrast(part.sidebarText, part.sidebarActive) >= 3 ? part.sidebarText : inkOn(part.sidebarActive))
+  root.setProperty('--c-body', own.page ?? WHITE)
+  root.setProperty('--c-card', part.card)
+  root.setProperty('--c-toast', part.toast)
+  root.setProperty('--c-toast-ink', part.toastText)
+  root.setProperty('--c-toast-success', part.toastSuccess)
+  root.setProperty('--c-toast-error', part.toastError)
+  root.setProperty('--c-toast-info', part.toastInfo)
+  root.setProperty('--c-table-head', own.table ?? 'rgba(var(--c-text-rgb), 0.04)')
+
+  // index.css colors the text fields only when one of these is on, so fields keep their own look by default
+  root.setProperty('--c-field', part.field)
+  root.setProperty('--c-field-ink', part.fieldText)
+  root.setProperty('--c-field-line', part.fieldBorder)
+  rootElement.toggleAttribute('data-own-field', Boolean(own.field || own.fieldText || own.card || own.text))
+  rootElement.toggleAttribute('data-own-field-line', Boolean(own.fieldBorder || own.card))
 }

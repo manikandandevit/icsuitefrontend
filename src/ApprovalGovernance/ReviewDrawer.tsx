@@ -4,9 +4,9 @@ import { FILE_ACCEPT, MAX_FILES, MAX_FILE_MB, fileProblem, reviewApi, type Revie
 import { toast } from '../components/Toast'
 import { formatTime } from '../Settings/formatTime'
 
-const NAVY = 'var(--c-dark)'
-const MUTED = 'rgba(var(--c-dark-rgb), 0.65)'
-const BORDER = '1px solid rgba(var(--c-dark-rgb), 0.14)'
+const NAVY = 'var(--c-text)'
+const MUTED = 'rgba(var(--c-text-rgb), 0.65)'
+const BORDER = '1px solid rgba(var(--c-text-rgb), 0.14)'
 const NAVBAR = 68
 
 const css = `
@@ -115,7 +115,7 @@ function ReviewDrawer({ agentId, agentName, onClose, onSent }: Props) {
   return createPortal(
     <div style={{ position: 'fixed', top: NAVBAR, left: 0, right: 0, bottom: 0, zIndex: 50 }}>
       <style>{css}</style>
-      <div onClick={close} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(var(--c-dark-rgb), 0.28)' }} />
+      <div onClick={close} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(var(--c-text-rgb), 0.28)' }} />
       <aside
         ref={panel}
         tabIndex={-1}
@@ -124,14 +124,14 @@ function ReviewDrawer({ agentId, agentName, onClose, onSent }: Props) {
         aria-label={`Review ${agentName}`}
         onKeyDown={(e) => e.key === 'Escape' && close()}
         className="rv-panel"
-        style={{ position: 'absolute', top: 0, right: 0, height: '100%', width: 'min(420px, 100%)', boxSizing: 'border-box', outline: 'none', backgroundColor: '#FFFFFF', boxShadow: '-10px 0 28px rgba(var(--c-dark-rgb), 0.2)', display: 'flex', flexDirection: 'column' }}
+        style={{ position: 'absolute', top: 0, right: 0, height: '100%', width: 'min(420px, 100%)', boxSizing: 'border-box', outline: 'none', backgroundColor: 'var(--c-card)', boxShadow: '-10px 0 28px rgba(var(--c-dark-rgb), 0.2)', display: 'flex', flexDirection: 'column' }}
       >
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '16px 20px', borderBottom: BORDER }}>
           <div style={{ minWidth: 0 }}>
             <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: NAVY }}>Review</h2>
             <p style={{ margin: '2px 0 0', fontSize: 13, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{agentName}</p>
           </div>
-          <button type="button" onClick={close} aria-label="Close" style={{ width: 32, height: 32, flexShrink: 0, borderRadius: 6, border: BORDER, backgroundColor: '#FFFFFF', color: NAVY, fontSize: 18, lineHeight: 1, cursor: 'pointer' }}>
+          <button type="button" onClick={close} aria-label="Close" style={{ width: 32, height: 32, flexShrink: 0, borderRadius: 6, border: BORDER, backgroundColor: 'var(--c-card)', color: NAVY, fontSize: 18, lineHeight: 1, cursor: 'pointer' }}>
             ×
           </button>
         </header>
@@ -157,7 +157,7 @@ function ReviewDrawer({ agentId, agentName, onClose, onSent }: Props) {
                   maxLength={2000}
                   onChange={(e) => setText(e.target.value)}
                   placeholder={isQuestion ? 'What do you want to ask about this agent?' : 'Write your answer to the question'}
-                  style={{ minHeight: 130, resize: 'vertical', padding: '10px 12px', borderRadius: 6, border: '1px solid rgba(var(--c-dark-rgb), 0.22)', fontFamily: 'inherit', fontSize: 14, fontWeight: 400, lineHeight: 1.5, color: NAVY }}
+                  style={{ minHeight: 130, resize: 'vertical', padding: '10px 12px', borderRadius: 6, border: '1px solid rgba(var(--c-text-rgb), 0.22)', fontFamily: 'inherit', fontSize: 14, fontWeight: 400, lineHeight: 1.5, color: NAVY }}
                 />
               </label>
 
@@ -176,7 +176,7 @@ function ReviewDrawer({ agentId, agentName, onClose, onSent }: Props) {
                   </div>
                 ))}
                 {files.length < MAX_FILES && (
-                  <button type="button" className="rv-file" onClick={() => picker.current?.click()} style={{ padding: '12px 14px', borderRadius: 6, border: '1.5px dashed rgba(var(--c-dark-rgb), 0.3)', backgroundColor: '#FFFFFF', color: NAVY, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+                  <button type="button" className="rv-file" onClick={() => picker.current?.click()} style={{ padding: '12px 14px', borderRadius: 6, border: '1.5px dashed rgba(var(--c-text-rgb), 0.3)', backgroundColor: 'var(--c-card)', color: NAVY, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
                     {files.length ? 'Add more files' : 'Choose files'}
                     <span style={{ display: 'block', marginTop: 2, fontSize: 11, fontWeight: 500, color: MUTED }}>
                       PDF, image, Word, Excel, CSV or text. Up to {MAX_FILES} files, {MAX_FILE_MB} MB each.
@@ -190,11 +190,11 @@ function ReviewDrawer({ agentId, agentName, onClose, onSent }: Props) {
         </div>
 
         <footer style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '14px 20px', borderTop: BORDER }}>
-          <button type="button" onClick={close} style={{ height: 38, padding: '0 18px', borderRadius: 6, border: BORDER, backgroundColor: '#FFFFFF', color: NAVY, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+          <button type="button" onClick={close} style={{ height: 38, padding: '0 18px', borderRadius: 6, border: BORDER, backgroundColor: 'var(--c-card)', color: NAVY, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
             Close
           </button>
           {thread?.canSend && (
-            <button type="button" onClick={send} disabled={sending || !text.trim()} style={{ height: 38, padding: '0 22px', borderRadius: 6, border: 0, backgroundColor: NAVY, color: '#FFFFFF', fontSize: 13, fontWeight: 600, cursor: sending || !text.trim() ? 'not-allowed' : 'pointer', opacity: sending || !text.trim() ? 0.5 : 1 }}>
+            <button type="button" onClick={send} disabled={sending || !text.trim()} style={{ height: 38, padding: '0 22px', borderRadius: 6, border: 0, backgroundColor: 'var(--c-button)', color: 'var(--c-button-ink)', fontSize: 13, fontWeight: 600, cursor: sending || !text.trim() ? 'not-allowed' : 'pointer', opacity: sending || !text.trim() ? 0.5 : 1 }}>
               {sending ? 'Sending...' : 'Send'}
             </button>
           )}

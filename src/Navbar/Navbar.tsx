@@ -39,7 +39,7 @@ function Navbar({ title, sidebarCollapsed, onToggleSidebar }: Props) {
   }, [])
 
   return (
-    <header className="flex w-full shrink-0 items-center bg-[color:var(--c-dark)]" style={{ height: 68 }}>
+    <header className="flex w-full shrink-0 items-center bg-[color:var(--c-navbar)] text-[color:var(--c-navbar-ink)]" style={{ height: 68 }}>
       {/* Logo area always lines up with the sidebar below */}
       <div
         className="flex h-full shrink-0 items-center transition-[width] duration-200"
@@ -77,14 +77,14 @@ function Navbar({ title, sidebarCollapsed, onToggleSidebar }: Props) {
 
       {/* Current page heading in the navbar */}
       {pageTitle && (
-        <h1 className="m-0 pl-3 text-lg font-semibold tracking-wide text-white">{pageTitle}</h1>
+        <h1 className="m-0 pl-3 text-lg font-semibold tracking-wide">{pageTitle}</h1>
       )}
 
       {/* Username + user type, then profile picture at the right end */}
       <div className="ml-auto flex items-center gap-3 pr-8">
         <div className="flex flex-col items-end leading-tight">
-          <span className="text-sm font-semibold capitalize text-white">{user?.userName || 'User'}</span>
-          <span className="text-xs font-normal text-white/60">{user?.typeofUser || ''}</span>
+          <span className="text-sm font-semibold capitalize">{user?.userName || 'User'}</span>
+          <span className="text-xs font-normal opacity-60">{user?.typeofUser || ''}</span>
         </div>
         <ProfileMenu user={user} />
       </div>

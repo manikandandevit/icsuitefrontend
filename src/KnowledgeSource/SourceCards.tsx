@@ -22,8 +22,8 @@ function SourceCard({ icon, title, description, status, active, buttonLabel, onC
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       style={{
-        backgroundColor: '#FFFFFF',
-        border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+        backgroundColor: 'var(--c-card)',
+        border: '1px solid rgba(var(--c-text-rgb), 0.12)',
         borderRadius: 6,
         padding: 20,
         display: 'flex',
@@ -57,8 +57,8 @@ function SourceCard({ icon, title, description, status, active, buttonLabel, onC
             borderRadius: 999,
             fontSize: 11,
             fontWeight: 600,
-            color: active ? '#2E7D32' : 'rgba(var(--c-dark-rgb), 0.6)',
-            backgroundColor: active ? 'rgba(46, 125, 50, 0.10)' : 'rgba(var(--c-dark-rgb), 0.06)',
+            color: active ? '#2E7D32' : 'rgba(var(--c-text-rgb), 0.6)',
+            backgroundColor: active ? 'rgba(46, 125, 50, 0.10)' : 'rgba(var(--c-text-rgb), 0.06)',
           }}
         >
           <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
@@ -67,8 +67,8 @@ function SourceCard({ icon, title, description, status, active, buttonLabel, onC
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
-        <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--c-dark)' }}>{title}</h3>
-        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'rgba(var(--c-dark-rgb), 0.65)' }}>{description}</p>
+        <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--c-text)' }}>{title}</h3>
+        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'rgba(var(--c-text-rgb), 0.65)' }}>{description}</p>
       </div>
 
       <button
@@ -76,10 +76,10 @@ function SourceCard({ icon, title, description, status, active, buttonLabel, onC
         onClick={onClick}
         style={{
           height: 40,
-          border: active ? '1px solid var(--c-dark)' : 0,
+          border: active ? '1px solid var(--c-text)' : 0,
           borderRadius: 4,
-          backgroundColor: active ? '#FFFFFF' : 'var(--c-dark)',
-          color: active ? 'var(--c-dark)' : '#FFFFFF',
+          backgroundColor: active ? 'var(--c-card)' : 'var(--c-button)',
+          color: active ? 'var(--c-text)' : 'var(--c-button-ink)',
           fontSize: 13,
           fontWeight: 600,
           cursor: 'pointer',

@@ -1,4 +1,5 @@
 import { apiFetch, apiFile } from './authApi'
+import type { ReviewMessage } from './reviewApi'
 import { downloadsApi } from './downloadsApi'
 
 export type AgentUser = { id: string; userName: string; email: string; profileImage?: string }
@@ -17,14 +18,27 @@ export type AgentApproval = {
   isMyTurn: boolean
 }
 
+/** When an agent runs by itself. time is on the clock of timeZone, weekday 0 is Sunday. */
+export type AgentSchedule = {
+  every: 'off' | 'hourly' | 'daily' | 'weekly'
+  time: string
+  weekday: number
+  timeZone: string
+}
+
+/** A capability written for one agent. It works while its key is in the agent's capabilities. */
+export type CustomCapability = { key: string; name: string; rule: string; description: string }
+
 export type AgentItem = {
   id: string
   ownerId: string
   ownerName: string
   allowedUsers: AgentUser[]
   capabilities?: string[]
+  customCapabilities?: CustomCapability[]
   executionMode?: 'on_demand' | 'autonomous' | 'hybrid'
   requireHumanApproval?: boolean
+  schedule?: AgentSchedule & { nextRunAt: string | null; lastRunAt: string | null }
   automationRules?: AutomationRuleItem[]
   /** True for the creator and superadmins: they can edit, delete and change status */
   canManage: boolean
@@ -74,8 +88,10 @@ export type AgentPayload = {
   customApiIds: string[]
   allowedUserIds: string[]
   capabilities?: string[]
+  customCapabilities?: CustomCapability[]
   executionMode?: 'on_demand' | 'autonomous' | 'hybrid'
   requireHumanApproval?: boolean
+  schedule?: AgentSchedule
   aiConfig?: {
     provider: '' | 'groq' | 'openrouter' | 'openai'
     apiKey?: string
@@ -228,15 +244,38 @@ export type AgentActionItem = {
   reviewText: string
   attachments: AgentActionAttachment[]
   completedAt: string | null
+  dueAt?: string | null
   createdAt: string
   updatedAt: string
 }
+
+/** Work that was assigned in an agent */
+export type WorkRow = AgentActionItem & { kind: 'work'; agentName: string }
+
+type ReviewText = { id: string; text: string; attachments: ReviewMessage['attachments'] }
+
+/** One approver's review of a new agent */
+export type ReviewRow = Pick<WorkRow, 'id' | 'agentId' | 'agentName' | 'title' | 'assignedBy' | 'assignedTo' | 'status' | 'createdAt' | 'completedAt'> & {
+  kind: 'review'
+  review: {
+    decision: 'approved' | 'rejected' | null
+    decidedBy: string
+    /** It is this approver's turn now */
+    isWaiting: boolean
+    question: ReviewText | null
+    answer: ReviewText | null
+  }
+}
+
+/** A row on the Actions page, where every agent is listed */
+export type AgentActionRow = WorkRow | ReviewRow
 
 export type CreateAgentActionPayload = {
   title: string
   description?: string
   assignedTo: string
   chatId?: string | null
+  dueAt?: string | null
 }
 
 export type CompleteAgentActionPayload = {
@@ -245,6 +284,10 @@ export type CompleteAgentActionPayload = {
 }
 
 export const agentActionApi = {
+  /** Actions of every agent this user can see */
+  listAll() {
+    return apiFetch<{ agents: { id: string; name: string }[]; actions: AgentActionRow[] }>('/api/agents/actions')
+  },
   assignees(agentId: string) {
     return apiFetch<AgentUser[]>(`/api/agents/${agentId}/actions/assignees`)
   },
@@ -294,6 +337,9 @@ export type AgentRunItem = {
   status: 'success' | 'error'
   summary: string
   steps: AgentStepItem[]
+  trigger?: 'manual' | 'schedule'
+  /** What the agent wants to do and may only do after someone approves */
+  approvals?: { id: string; summary: string; status: 'pending' | 'approved' | 'rejected' }[]
   error: string
   durationMs: number
   createdAt: string
@@ -301,6 +347,8 @@ export type AgentRunItem = {
 
 export type AgentOverviewData = {
   agent: AgentItem
+  /** False when the server cannot send emails (SMTP is not set up) */
+  emailReady?: boolean
   stats: {
     sourcesCount: number
     totalRuns: number
@@ -328,6 +376,12 @@ export const agentWorkspaceApi = {
   },
   listRuns(agentId: string) {
     return apiFetch<AgentRunItem[]>(`/api/agents/${agentId}/runs`)
+  },
+  resolveApproval(agentId: string, runId: string, approvalId: string, decision: 'approve' | 'reject') {
+    return apiFetch<AgentRunItem>(`/api/agents/${agentId}/runs/${runId}/approvals/${approvalId}`, {
+      method: 'POST',
+      body: JSON.stringify({ decision }),
+    })
   },
   addRule(agentId: string, payload: { name: string; condition: string; action: string; assignedTo?: string | null }) {
     return apiFetch<AgentItem>(`/api/agents/${agentId}/automation`, {

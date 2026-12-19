@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 // Lightweight animated SVG charts (no chart library needed)
 
 export const T = {
-  brown: 'var(--c-dark)',
+  brown: 'var(--c-text)',
   brown2: 'var(--c-dark-2)',
   brown3: 'var(--c-banner-1)',
   tan: 'var(--c-main)',
@@ -11,8 +11,8 @@ export const T = {
   amber: 'var(--c-accent-2)',
   cream: 'var(--c-tint-2)',
   green: '#2E7D32',
-  muted: 'rgba(var(--c-dark-rgb), 0.6)',
-  border: 'rgba(var(--c-dark-rgb), 0.12)',
+  muted: 'rgba(var(--c-text-rgb), 0.6)',
+  border: 'rgba(var(--c-text-rgb), 0.12)',
 }
 
 export const PALETTE = ['var(--c-accent)', 'var(--c-dark-2)', 'var(--c-main)', 'var(--c-accent-2)', '#8D6E63', '#2E7D32']
@@ -175,7 +175,7 @@ export function AreaChart({
             transform: 'translate(-50%, -100%)',
             padding: '5px 9px',
             borderRadius: 6,
-            backgroundColor: T.brown,
+            backgroundColor: 'var(--c-dark)',
             color: '#FFFFFF',
             fontSize: 11,
             fontWeight: 600,
@@ -192,7 +192,7 @@ export function AreaChart({
 }
 
 // Vertical bars
-export function BarChart({ data, height = 180, colors = PALETTE, text = T.muted, track = 'rgba(var(--c-dark-rgb),.06)' }: { data: Point[]; height?: number; colors?: string[]; text?: string; track?: string }) {
+export function BarChart({ data, height = 180, colors = PALETTE, text = T.muted, track = 'rgba(var(--c-text-rgb),.06)' }: { data: Point[]; height?: number; colors?: string[]; text?: string; track?: string }) {
   const max = Math.max(1, ...data.map((d) => d.value))
   return (
     <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, height, paddingTop: 18 }}>
@@ -213,7 +213,7 @@ export function BarChart({ data, height = 180, colors = PALETTE, text = T.muted,
 }
 
 // Horizontal bars (leaderboards)
-export function HBarList({ data, color = T.orange, text = T.brown, sub = T.muted, track = 'rgba(var(--c-dark-rgb),.07)', unit = '' }: { data: Point[]; color?: string; text?: string; sub?: string; track?: string; unit?: string }) {
+export function HBarList({ data, color = T.orange, text = T.brown, sub = T.muted, track = 'rgba(var(--c-text-rgb),.07)', unit = '' }: { data: Point[]; color?: string; text?: string; sub?: string; track?: string; unit?: string }) {
   const max = Math.max(1, ...data.map((d) => d.value))
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -245,7 +245,7 @@ export function Donut({
   centerLabel,
   text = T.brown,
   sub = T.muted,
-  track = 'rgba(var(--c-dark-rgb),.08)',
+  track = 'rgba(var(--c-text-rgb),.08)',
   legend = true,
 }: {
   data: Point[]
@@ -316,7 +316,7 @@ export function Donut({
 }
 
 // Semi-circle / full radial gauge for percentages
-export function Gauge({ value, size = 140, thickness = 12, color = T.orange, track = 'rgba(var(--c-dark-rgb),.08)', label, text = T.brown, sub = T.muted }: { value: number; size?: number; thickness?: number; color?: string; track?: string; label?: string; text?: string; sub?: string }) {
+export function Gauge({ value, size = 140, thickness = 12, color = T.orange, track = 'rgba(var(--c-text-rgb),.08)', label, text = T.brown, sub = T.muted }: { value: number; size?: number; thickness?: number; color?: string; track?: string; label?: string; text?: string; sub?: string }) {
   const id = useId().replace(/:/g, '')
   const r = (size - thickness) / 2
   const c = 2 * Math.PI * r

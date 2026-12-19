@@ -4,6 +4,7 @@ import { downloadsApi } from '../../api/downloadsApi'
 import { downloadReportFile, getReportSections, printReportPdf } from '../../Reports/reportFile'
 import { AgentActionsPanel, AssignWorkModal } from './AgentActionsPanel'
 import { C, Icons, AgentAvatar, TypingDots, Waveform, enterToSend, roundBtn, useAutoScroll, type DesignProps } from './chatShared'
+import EmptyState from '../../components/EmptyState'
 
 const SECTION_COLORS = [
   { color: 'var(--c-main-ink)', bg: 'var(--c-tint)' },
@@ -11,7 +12,7 @@ const SECTION_COLORS = [
   { color: 'var(--c-accent)', bg: 'rgba(var(--c-accent-rgb),0.1)' },
   { color: '#7C3AED', bg: 'rgba(124,58,237,0.1)' },
   { color: '#DC2626', bg: 'rgba(220,38,38,0.1)' },
-  { color: 'var(--c-dark)', bg: 'rgba(var(--c-dark-rgb),0.08)' },
+  { color: 'var(--c-text)', bg: 'rgba(var(--c-text-rgb),0.08)' },
 ]
 
 type HistoryItemProps = {
@@ -120,24 +121,24 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
   }, [agent?.id])
 
   return (
-    <div style={{ display: 'flex', height: '100%', minHeight: 0, backgroundColor: '#FFFFFF' }}>
+    <div style={{ display: 'flex', height: '100%', minHeight: 0, backgroundColor: 'var(--c-card)' }}>
       {/* History */}
       <aside style={{ width: 270, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 12, padding: 14, backgroundColor: C.cream, borderRight: `1px solid ${C.border}` }}>
         <button
           type="button"
           onClick={chat.newChat}
           className="ch-btn"
-          style={{ height: 40, borderRadius: 8, border: `1px solid ${C.border}`, backgroundColor: '#FFFFFF', color: C.brown, fontWeight: 600, fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+          style={{ height: 40, borderRadius: 8, border: `1px solid ${C.border}`, backgroundColor: 'var(--c-card)', color: C.brown, fontWeight: 600, fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
         >
           {Icons.plus(16)} New chat
         </button>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, height: 36, padding: '0 10px', borderRadius: 8, backgroundColor: '#FFFFFF', border: `1px solid ${C.border}`, color: C.muted }}>
+        <label className="c-field" style={{ display: 'flex', alignItems: 'center', gap: 8, height: 36, padding: '0 10px', borderRadius: 8, backgroundColor: 'var(--c-card)', border: `1px solid ${C.border}`, color: C.muted }}>
           {Icons.search(15)}
           <input className="ch-input" value={chat.search} onChange={(e) => chat.setSearch(e.target.value)} placeholder="Search chats" style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: 13, background: 'transparent', color: C.brown }} />
         </label>
         <div className="ch-scroll" style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
           {chat.groups.length === 0 && !chat.loading && (
-            <span style={{ fontSize: 12, color: C.muted, padding: '4px 8px' }}>{chat.search ? 'No chats match your search.' : 'No chats yet.'}</span>
+            <EmptyState>{chat.search ? 'No chats match your search.' : 'No chats yet.'}</EmptyState>
           )}
           {chat.groups.map((g) => (
             <div key={g.label} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -183,7 +184,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
               onClick={() => setView('actions')}
               className="ch-btn"
               title="Actions"
-              style={{ marginLeft: 'auto', height: 34, padding: '0 14px', borderRadius: 8, border: 'none', backgroundColor: C.brown, color: '#FFFFFF', fontWeight: 600, fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}
+              style={{ marginLeft: 'auto', height: 34, padding: '0 14px', borderRadius: 8, border: 'none', backgroundColor: 'var(--c-button)', color: 'var(--c-button-ink)', fontWeight: 600, fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
@@ -209,7 +210,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
                 {messages.map((m) =>
                   m.role === 'user' ? (
                     <div key={m.id} className="ch-in" style={{ alignSelf: 'flex-end', maxWidth: '75%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
-                      <div style={{ padding: '10px 14px', borderRadius: '16px 16px 4px 16px', backgroundColor: C.brown, color: '#FFFFFF', fontSize: 14, lineHeight: 1.55, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                      <div style={{ padding: '10px 14px', borderRadius: '16px 16px 4px 16px', backgroundColor: 'var(--c-dark)', color: '#FFFFFF', fontSize: 14, lineHeight: 1.55, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
                         {m.text}
                       </div>
                       {agent?.id && (
@@ -262,7 +263,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
                           borderRadius: 12,
                           border: `1px solid ${C.border}`,
                           borderLeft: '4px solid var(--c-main)',
-                          backgroundColor: '#FFFFFF',
+                          backgroundColor: 'var(--c-card)',
                           boxShadow: '0 4px 14px rgba(var(--c-dark-rgb), 0.06)',
                           display: 'flex',
                           flexDirection: 'column',
@@ -291,7 +292,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
                                 padding: '0 10px',
                                 borderRadius: 8,
                                 border: `1px solid ${C.border}`,
-                                backgroundColor: '#FFFFFF',
+                                backgroundColor: 'var(--c-card)',
                                 color: C.brown,
                                 fontSize: 12,
                                 fontWeight: 600,
@@ -313,7 +314,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
                                 borderRadius: 8,
                                 border: 'none',
                                 backgroundColor: 'var(--c-main)',
-                                color: '#FFFFFF',
+                                color: 'var(--c-button-ink)',
                                 fontSize: 12,
                                 fontWeight: 600,
                                 cursor: 'pointer',
@@ -333,7 +334,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
                                   borderRadius: 8,
                                   border: `1px solid ${C.border}`,
                                   borderTop: `2.5px solid ${SECTION_COLORS[hIdx % SECTION_COLORS.length].color}`,
-                                  backgroundColor: '#F8FAFC',
+                                  backgroundColor: 'var(--c-tint-2)',
                                 }}
                               >
                                 <div style={{ fontSize: 14, fontWeight: 800, color: C.brown }}>{h.value}</div>
@@ -458,7 +459,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
                                     padding: '0 14px',
                                     borderRadius: 6,
                                     border: '1px solid rgba(220,38,38,0.35)',
-                                    backgroundColor: '#FFFFFF',
+                                    backgroundColor: 'var(--c-card)',
                                     color: '#DC2626',
                                     fontSize: 12,
                                     fontWeight: 600,
@@ -495,7 +496,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
 
             {/* Input */}
             <div style={{ padding: '12px 16px 18px' }}>
-              <div style={{ maxWidth: 760, margin: '0 auto', display: 'flex', alignItems: 'flex-end', gap: 8, padding: '8px 8px 8px 14px', borderRadius: 18, border: `1px solid ${chat.listening ? C.orange : C.border}`, boxShadow: '0 6px 20px rgba(62,39,35,.08)', backgroundColor: '#FFFFFF', transition: 'border-color .2s' }}>
+              <div className="c-field" style={{ maxWidth: 760, margin: '0 auto', display: 'flex', alignItems: 'flex-end', gap: 8, padding: '8px 8px 8px 14px', borderRadius: 18, border: `1px solid ${chat.listening ? C.orange : C.border}`, boxShadow: '0 6px 20px rgba(62,39,35,.08)', backgroundColor: 'var(--c-card)', transition: 'border-color .2s' }}>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                   {chat.listening && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 4, color: C.orange, fontSize: 12, fontWeight: 600 }}>
@@ -524,7 +525,7 @@ function ChatOption1({ chat, agent, agentName }: DesignProps) {
                 >
                   {chat.listening ? <span style={{ width: 11, height: 11, borderRadius: 2, backgroundColor: '#FFFFFF' }} /> : Icons.mic()}
                 </button>
-                <button type="button" onClick={() => chat.send()} disabled={!chat.input.trim() || chat.sending || !chat.active} className="ch-btn" aria-label="Send" style={roundBtn(C.orange, '#FFFFFF', 38)}>
+                <button type="button" onClick={() => chat.send()} disabled={!chat.input.trim() || chat.sending || !chat.active} className="ch-btn" aria-label="Send" style={roundBtn('var(--c-button-2)', '#FFFFFF', 38)}>
                   {Icons.send()}
                 </button>
               </div>

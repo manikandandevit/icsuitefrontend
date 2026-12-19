@@ -3,8 +3,9 @@ import { agentApi, type AgentItem } from '../api/agentApi'
 import { toast } from '../components/Toast'
 import AgentUserUsage from './AgentUserUsage'
 import { formatTime } from './formatTime'
+import EmptyState from '../components/EmptyState'
 
-const NAVY = 'var(--c-dark)'
+const NAVY = 'var(--c-text)'
 
 const css = `
 .tu-row { transition: border-color .15s, box-shadow .15s; }
@@ -44,6 +45,7 @@ function TokenUsageTab() {
   return (
     <div
       style={{
+        flex: 1,
         display: 'flex',
         flexDirection: 'column',
         gap: 20,
@@ -52,7 +54,7 @@ function TokenUsageTab() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
         <div>
           <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: NAVY }}>Agent Token Usage</h3>
-          <p style={{ margin: '4px 0 0', fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.65)' }}>
+          <p style={{ margin: '4px 0 0', fontSize: 12, color: 'rgba(var(--c-text-rgb), 0.65)' }}>
             Cumulative AI tokens consumed across chats and automated runs.
           </p>
         </div>
@@ -105,14 +107,14 @@ function TokenUsageTab() {
           style={{
             padding: '16px 18px',
             borderRadius: 6,
-            border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
-            backgroundColor: '#F8FAFC',
+            border: '1px solid rgba(var(--c-text-rgb), 0.12)',
+            backgroundColor: 'var(--c-tint-2)',
             display: 'flex',
             flexDirection: 'column',
             gap: 8,
           }}
         >
-          <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>
+          <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'rgba(var(--c-text-rgb), 0.6)' }}>
             Input vs Output
           </span>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 700, color: NAVY }}>
@@ -120,7 +122,7 @@ function TokenUsageTab() {
             <span style={{ color: 'var(--c-main-ink)' }}>Out: {totalCompletion.toLocaleString()}</span>
           </div>
           <div style={{ height: 7, borderRadius: 999, backgroundColor: 'rgba(var(--c-main-rgb), 0.18)', overflow: 'hidden' }}>
-            <div style={{ width: `${promptPct}%`, height: '100%', backgroundColor: NAVY, borderRadius: 999 }} />
+            <div style={{ width: `${promptPct}%`, height: '100%', backgroundColor: 'var(--c-dark)', borderRadius: 999 }} />
           </div>
         </div>
 
@@ -128,14 +130,14 @@ function TokenUsageTab() {
           style={{
             padding: '16px 18px',
             borderRadius: 6,
-            border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
-            backgroundColor: '#F8FAFC',
+            border: '1px solid rgba(var(--c-text-rgb), 0.12)',
+            backgroundColor: 'var(--c-tint-2)',
             display: 'flex',
             flexDirection: 'column',
             gap: 6,
           }}
         >
-          <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>
+          <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'rgba(var(--c-text-rgb), 0.6)' }}>
             Top Agent
           </span>
           <span style={{ fontSize: 16, fontWeight: 700, color: NAVY, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -152,7 +154,7 @@ function TokenUsageTab() {
       <style>{css}</style>
       {/* Agent Breakdown */}
       {agents.length === 0 ? (
-        <div style={{ padding: 16, fontSize: 13, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>{loading ? 'Loading token usage...' : 'No agents created yet.'}</div>
+        <EmptyState>{loading ? 'Loading token usage...' : 'No agents created yet.'}</EmptyState>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {sortedAgents.map((a) => {
@@ -172,8 +174,8 @@ function TokenUsageTab() {
                   cursor: 'pointer',
                   padding: '14px 16px',
                   borderRadius: 6,
-                  border: '1px solid rgba(var(--c-dark-rgb), 0.11)',
-                  backgroundColor: '#FFFFFF',
+                  border: '1px solid rgba(var(--c-text-rgb), 0.11)',
+                  backgroundColor: 'var(--c-card)',
                   display: 'grid',
                   gridTemplateColumns: 'minmax(180px, 1.5fr) minmax(160px, 1.2fr) minmax(160px, 1fr) 110px',
                   alignItems: 'center',
@@ -202,7 +204,7 @@ function TokenUsageTab() {
                     <div style={{ fontSize: 14, fontWeight: 700, color: NAVY, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {a.name}
                     </div>
-                    <div style={{ fontSize: 11, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>
+                    <div style={{ fontSize: 11, color: 'rgba(var(--c-text-rgb), 0.6)' }}>
                       Input {(u?.promptTokens || 0).toLocaleString()} · Output {(u?.completionTokens || 0).toLocaleString()}
                     </div>
                   </div>
@@ -220,22 +222,22 @@ function TokenUsageTab() {
                         fontSize: 11,
                         fontWeight: 600,
                         color: NAVY,
-                        backgroundColor: 'rgba(var(--c-dark-rgb), 0.06)',
+                        backgroundColor: 'rgba(var(--c-text-rgb), 0.06)',
                       }}
                     >
                       <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#16A34A' }} />
                       {u.lastProvider.toUpperCase()} · {u.lastModel || '—'}
                     </span>
                   ) : (
-                    <span style={{ fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.45)' }}>Not run yet</span>
+                    <span style={{ fontSize: 12, color: 'rgba(var(--c-text-rgb), 0.45)' }}>Not run yet</span>
                   )}
                   {u?.lastUsedAt && (
-                    <div style={{ marginTop: 4, fontSize: 11, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>Last used {formatTime(u.lastUsedAt)}</div>
+                    <div style={{ marginTop: 4, fontSize: 11, color: 'rgba(var(--c-text-rgb), 0.6)' }}>Last used {formatTime(u.lastUsedAt)}</div>
                   )}
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ flex: 1, height: 6, borderRadius: 999, backgroundColor: 'rgba(var(--c-dark-rgb), 0.08)', overflow: 'hidden' }}>
+                  <div style={{ flex: 1, height: 6, borderRadius: 999, backgroundColor: 'rgba(var(--c-text-rgb), 0.08)', overflow: 'hidden' }}>
                     <div
                       style={{
                         width: `${sharePct}%`,
@@ -245,14 +247,14 @@ function TokenUsageTab() {
                       }}
                     />
                   </div>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: 'rgba(var(--c-dark-rgb), 0.65)', width: 32, textAlign: 'right' }}>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: 'rgba(var(--c-text-rgb), 0.65)', width: 32, textAlign: 'right' }}>
                     {sharePct}%
                   </span>
                 </div>
 
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: 15, fontWeight: 800, color: NAVY }}>{total.toLocaleString()}</div>
-                  <div style={{ fontSize: 10, fontWeight: 600, color: 'rgba(var(--c-dark-rgb), 0.55)', textTransform: 'uppercase' }}>
+                  <div style={{ fontSize: 10, fontWeight: 600, color: 'rgba(var(--c-text-rgb), 0.55)', textTransform: 'uppercase' }}>
                     tokens
                   </div>
                 </div>

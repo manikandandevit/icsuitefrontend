@@ -6,10 +6,11 @@ import { downloadsApi, type DownloadItem } from '../api/downloadsApi'
 import { knowledgeSourceApi } from '../api/knowledgeSourceApi'
 import { toast } from '../components/Toast'
 import { downloadReportFile, printReportPdf } from './reportFile'
+import EmptyState from '../components/EmptyState'
 
-const NAVY = 'var(--c-dark)'
-const MUTED = 'rgba(var(--c-dark-rgb), 0.65)'
-const BORDER = '1px solid rgba(var(--c-dark-rgb), 0.14)'
+const NAVY = 'var(--c-text)'
+const MUTED = 'rgba(var(--c-text-rgb), 0.65)'
+const BORDER = '1px solid rgba(var(--c-text-rgb), 0.14)'
 
 const cell: CSSProperties = { padding: '12px 16px', textAlign: 'left', verticalAlign: 'middle' }
 const button: CSSProperties = {
@@ -17,7 +18,7 @@ const button: CSSProperties = {
   padding: '0 12px',
   borderRadius: 6,
   border: BORDER,
-  backgroundColor: '#FFFFFF',
+  backgroundColor: 'var(--c-card)',
   color: NAVY,
   fontSize: 12,
   fontWeight: 600,
@@ -95,7 +96,7 @@ function Reports() {
 
   return (
     <AppLayout title="Reports">
-      <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ minHeight: '100%', boxSizing: 'border-box', padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: NAVY }}>Downloaded Reports</h2>
@@ -109,61 +110,56 @@ function Reports() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search reports..."
             aria-label="Search reports"
-            style={{ width: 280, maxWidth: '100%', height: 40, padding: '0 12px', boxSizing: 'border-box', borderRadius: 6, border: '1px solid rgba(var(--c-dark-rgb), 0.2)', fontSize: 14, color: NAVY }}
+            style={{ width: 280, maxWidth: '100%', height: 40, padding: '0 12px', boxSizing: 'border-box', borderRadius: 6, border: '1px solid rgba(var(--c-text-rgb), 0.2)', fontSize: 14, color: NAVY }}
           />
         </div>
 
-        {message ? (
-          <div role="status" style={{ padding: '36px 20px', borderRadius: 8, border: '1px dashed rgba(var(--c-dark-rgb), 0.25)', textAlign: 'center', fontSize: 14, color: loadError ? '#C62828' : MUTED }}>
-            {message}
-          </div>
-        ) : (
-          <div style={{ overflowX: 'auto', border: BORDER, borderRadius: 8 }}>
-            <table style={{ width: '100%', minWidth: 820, borderCollapse: 'collapse', fontSize: 13, color: NAVY }}>
-              <thead>
-                <tr style={{ backgroundColor: 'var(--c-tint-2)' }}>
-                  {['Name', 'Type', 'Source', 'Last downloaded', 'Actions'].map((h) => (
-                    <th key={h} scope="col" style={{ ...cell, fontSize: 12, fontWeight: 700 }}>
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((item) => {
-                  const busy = busyId === item.id
-                  return (
-                    <tr key={item.id} style={{ borderTop: BORDER }}>
-                      <td style={{ ...cell, fontWeight: 600, wordBreak: 'break-word' }}>{item.title}</td>
-                      <td style={cell}>{item.type}</td>
-                      <td style={cell}>{item.sourceName || '-'}</td>
-                      <td style={{ ...cell, color: MUTED, whiteSpace: 'nowrap' }}>{formatDate(item.lastDownloadedAt)}</td>
-                      <td style={cell}>
-                        <div style={{ display: 'flex', gap: 8 }}>
-                          {canDownload && (
-                            <button type="button" disabled={busy} onClick={() => download(item)} style={{ ...button, backgroundColor: 'var(--c-main)', color: '#FFFFFF', border: 0 }}>
-                              {item.kind === 'attachment' ? 'Open' : 'Download'}
-                            </button>
-                          )}
-                          {canDownload && item.kind === 'document' && (
-                            <button type="button" disabled={busy} onClick={() => print(item)} style={button}>
-                              Print / PDF
-                            </button>
-                          )}
-                          {canDelete && (
-                            <button type="button" disabled={busy} onClick={() => remove(item)} aria-label={`Remove ${item.title}`} style={{ ...button, color: '#C62828' }}>
-                              Remove
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <div style={{ flex: message ? '1 0 auto' : undefined, display: 'flex', flexDirection: 'column', overflowX: 'auto', border: BORDER, borderRadius: 8 }}>
+          <table style={{ width: '100%', minWidth: 820, borderCollapse: 'collapse', fontSize: 13, color: NAVY }}>
+            <thead>
+              <tr style={{ backgroundColor: 'var(--c-tint-2)' }}>
+                {['Name', 'Type', 'Source', 'Last downloaded', 'Actions'].map((h) => (
+                  <th key={h} scope="col" style={{ ...cell, fontSize: 12, fontWeight: 700 }}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((item) => {
+                const busy = busyId === item.id
+                return (
+                  <tr key={item.id} style={{ borderTop: BORDER }}>
+                    <td style={{ ...cell, fontWeight: 600, wordBreak: 'break-word' }}>{item.title}</td>
+                    <td style={cell}>{item.type}</td>
+                    <td style={cell}>{item.sourceName || '-'}</td>
+                    <td style={{ ...cell, color: MUTED, whiteSpace: 'nowrap' }}>{formatDate(item.lastDownloadedAt)}</td>
+                    <td style={cell}>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        {canDownload && (
+                          <button type="button" disabled={busy} onClick={() => download(item)} style={{ ...button, backgroundColor: 'var(--c-main)', color: 'var(--c-button-ink)', border: 0 }}>
+                            {item.kind === 'attachment' ? 'Open' : 'Download'}
+                          </button>
+                        )}
+                        {canDownload && item.kind === 'document' && (
+                          <button type="button" disabled={busy} onClick={() => print(item)} style={button}>
+                            Print / PDF
+                          </button>
+                        )}
+                        {canDelete && (
+                          <button type="button" disabled={busy} onClick={() => remove(item)} aria-label={`Remove ${item.title}`} style={{ ...button, color: '#C62828' }}>
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+          {message && <EmptyState error={Boolean(loadError)}>{message}</EmptyState>}
+        </div>
       </div>
     </AppLayout>
   )

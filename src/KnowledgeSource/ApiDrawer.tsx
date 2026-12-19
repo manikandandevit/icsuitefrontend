@@ -33,15 +33,15 @@ const input: CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
   padding: '0 12px',
-  border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
+  border: '1px solid rgba(var(--c-text-rgb), 0.25)',
   borderRadius: 4,
   fontSize: 13,
-  color: 'var(--c-dark)',
-  backgroundColor: '#FFFFFF',
+  color: 'var(--c-text)',
+  backgroundColor: 'var(--c-card)',
   outline: 'none',
 }
 
-const label: CSSProperties = { fontSize: 12, fontWeight: 600, color: 'var(--c-dark)' }
+const label: CSSProperties = { fontSize: 12, fontWeight: 600, color: 'var(--c-text)' }
 
 // Drawer to add many custom APIs (name, URL, method, auth)
 function ApiDrawer({ open, onClose, onSaved }: Props) {
@@ -93,17 +93,17 @@ function ApiDrawer({ open, onClose, onSaved }: Props) {
             <div
               key={row.id}
               style={{
-                border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+                border: '1px solid rgba(var(--c-text-rgb), 0.12)',
                 borderRadius: 6,
                 padding: 16,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 12,
-                backgroundColor: 'rgba(var(--c-dark-rgb), 0.02)',
+                backgroundColor: 'rgba(var(--c-text-rgb), 0.02)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--c-dark)' }}>API {i + 1}</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--c-text)' }}>API {i + 1}</span>
                 {rows.length > 1 && (
                   <button
                     type="button"

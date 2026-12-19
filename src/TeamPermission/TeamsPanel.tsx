@@ -4,7 +4,7 @@ import { roleApi, type RoleItem } from '../api/roleApi'
 import { getStoredUser, hasPermission } from '../api/authApi'
 import { toast } from '../components/Toast'
 
-const BROWN = 'var(--c-dark)'
+const BROWN = 'var(--c-text)'
 const PAGE_SIZE = 7
 
 type StatusFilter = 'all' | 'active' | 'inactive'
@@ -232,7 +232,7 @@ function TeamsPanel() {
               width: 190,
               padding: '0 10px',
               borderRadius: 4,
-              border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
+              border: '1px solid rgba(var(--c-text-rgb), 0.25)',
               fontSize: 13,
               color: BROWN,
               outline: 'none',
@@ -250,8 +250,8 @@ function TeamsPanel() {
                 minWidth: 136,
                 padding: '0 10px',
                 borderRadius: 4,
-                border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
-                backgroundColor: '#FFFFFF',
+                border: '1px solid rgba(var(--c-text-rgb), 0.25)',
+                backgroundColor: 'var(--c-card)',
                 fontSize: 13,
                 fontWeight: 500,
                 color: BROWN,
@@ -290,9 +290,9 @@ function TeamsPanel() {
                   zIndex: 40,
                   width: 156,
                   padding: 6,
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--c-card)',
                   borderRadius: 6,
-                  border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+                  border: '1px solid rgba(var(--c-text-rgb), 0.14)',
                   boxShadow: '0 10px 25px rgba(0, 0, 0, 0.16)',
                   display: 'flex',
                   flexDirection: 'column',
@@ -312,7 +312,7 @@ function TeamsPanel() {
                         setPage(1)
                         setFilterOpen(false)
                       }}
-                      className="transition-colors hover:bg-[color:var(--c-dark)]/[0.06]"
+                      className="transition-colors hover:bg-[color:var(--c-text)]/[0.06]"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -362,8 +362,8 @@ function TeamsPanel() {
                 padding: '0 14px',
                 borderRadius: 4,
                 border: 0,
-                backgroundColor: BROWN,
-                color: '#FFFFFF',
+                backgroundColor: 'var(--c-button)',
+                color: 'var(--c-button-ink)',
                 fontSize: 13,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -385,7 +385,7 @@ function TeamsPanel() {
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
-          border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+          border: '1px solid rgba(var(--c-text-rgb), 0.12)',
           borderRadius: 6,
         }}
       >
@@ -393,10 +393,10 @@ function TeamsPanel() {
           <thead>
             <tr
               style={{
-                backgroundColor: 'rgba(var(--c-dark-rgb), 0.04)',
-                borderBottom: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+                backgroundColor: 'var(--c-table-head)',
+                borderBottom: '1px solid rgba(var(--c-text-rgb), 0.12)',
                 textAlign: 'left',
-                color: 'rgba(var(--c-dark-rgb), 0.7)',
+                color: 'rgba(var(--c-text-rgb), 0.7)',
               }}
             >
               <th style={{ padding: '12px 14px', fontWeight: 600, width: 64 }}>S.No</th>
@@ -413,12 +413,12 @@ function TeamsPanel() {
               {items.map((user, idx) => (
                 <tr
                   key={user.id}
-                  className="transition-colors hover:bg-[color:var(--c-dark)]/[0.03]"
+                  className="transition-colors hover:bg-[color:var(--c-text)]/[0.03]"
                   style={{
-                    borderBottom: idx === items.length - 1 ? 0 : '1px solid rgba(var(--c-dark-rgb), 0.08)',
+                    borderBottom: idx === items.length - 1 ? 0 : '1px solid rgba(var(--c-text-rgb), 0.08)',
                   }}
                 >
-                  <td style={{ padding: '14px 14px', color: 'rgba(var(--c-dark-rgb), 0.65)', fontWeight: 500 }}>
+                  <td style={{ padding: '14px 14px', color: 'rgba(var(--c-text-rgb), 0.65)', fontWeight: 500 }}>
                     {(page - 1) * PAGE_SIZE + idx + 1}
                   </td>
                   <td style={{ padding: '14px 14px', fontWeight: 600, color: BROWN, maxWidth: 220 }}>
@@ -448,7 +448,7 @@ function TeamsPanel() {
                             zIndex: 60,
                             padding: '6px 10px',
                             borderRadius: 4,
-                            backgroundColor: BROWN,
+                            backgroundColor: 'var(--c-dark)',
                             color: '#FFFFFF',
                             fontSize: 12,
                             fontWeight: 500,
@@ -462,7 +462,7 @@ function TeamsPanel() {
                       )}
                     </div>
                   </td>
-                  <td style={{ padding: '14px 14px', color: 'rgba(var(--c-dark-rgb), 0.85)', fontWeight: 500 }}>
+                  <td style={{ padding: '14px 14px', color: 'rgba(var(--c-text-rgb), 0.85)', fontWeight: 500 }}>
                     {user.role?.name || '—'}
                   </td>
                   <td style={{ padding: '14px 14px' }}>
@@ -504,8 +504,8 @@ function TeamsPanel() {
                               height: 30,
                               borderRadius: 4,
                               border: 0,
-                              backgroundColor: BROWN,
-                              color: '#FFFFFF',
+                              backgroundColor: 'var(--c-button)',
+                              color: 'var(--c-button-ink)',
                               cursor: 'pointer',
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -551,7 +551,7 @@ function TeamsPanel() {
         </table>
 
         {(loading || items.length === 0) && (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: 'rgba(var(--c-text-rgb), 0.6)' }}>
             {loading
               ? 'Loading users...'
               : search || statusFilter !== 'all'
@@ -569,9 +569,9 @@ function TeamsPanel() {
           justifyContent: 'space-between',
           paddingTop: 12,
           marginTop: 'auto',
-          borderTop: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+          borderTop: '1px solid rgba(var(--c-text-rgb), 0.12)',
           fontSize: 13,
-          color: 'rgba(var(--c-dark-rgb), 0.75)',
+          color: 'rgba(var(--c-text-rgb), 0.75)',
         }}
       >
         <span>
@@ -586,8 +586,8 @@ function TeamsPanel() {
               height: 34,
               padding: '0 12px',
               borderRadius: 4,
-              border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
-              backgroundColor: '#FFFFFF',
+              border: '1px solid rgba(var(--c-text-rgb), 0.25)',
+              backgroundColor: 'var(--c-card)',
               color: BROWN,
               fontSize: 12,
               fontWeight: 600,
@@ -606,8 +606,8 @@ function TeamsPanel() {
               padding: '0 12px',
               borderRadius: 4,
               border: 0,
-              backgroundColor: BROWN,
-              color: '#FFFFFF',
+              backgroundColor: 'var(--c-button)',
+              color: 'var(--c-button-ink)',
               fontSize: 12,
               fontWeight: 600,
               cursor: page >= totalPages ? 'not-allowed' : 'pointer',
@@ -643,8 +643,8 @@ function TeamsPanel() {
             width: 400,
             maxWidth: '90vw',
             height: '100%',
-            backgroundColor: '#FFFFFF',
-            borderLeft: '1px solid rgba(var(--c-dark-rgb), 0.16)',
+            backgroundColor: 'var(--c-card)',
+            borderLeft: '1px solid rgba(var(--c-text-rgb), 0.16)',
             boxShadow: '-8px 0 28px rgba(var(--c-dark-rgb), 0.14)',
             display: 'flex',
             flexDirection: 'column',
@@ -655,7 +655,7 @@ function TeamsPanel() {
             <div
               style={{
                 padding: '18px 20px',
-                borderBottom: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+                borderBottom: '1px solid rgba(var(--c-text-rgb), 0.12)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -699,7 +699,7 @@ function TeamsPanel() {
                     height: 38,
                     padding: '0 10px',
                     borderRadius: 4,
-                    border: '1px solid rgba(var(--c-dark-rgb), 0.3)',
+                    border: '1px solid rgba(var(--c-text-rgb), 0.3)',
                     fontSize: 13,
                     color: BROWN,
                     outline: 'none',
@@ -725,7 +725,7 @@ function TeamsPanel() {
                       boxSizing: 'border-box',
                       padding: '0 48px 0 10px',
                       borderRadius: 4,
-                      border: '1px solid rgba(var(--c-dark-rgb), 0.3)',
+                      border: '1px solid rgba(var(--c-text-rgb), 0.3)',
                       fontSize: 13,
                       color: BROWN,
                       outline: 'none',
@@ -741,7 +741,7 @@ function TeamsPanel() {
                       transform: 'translateY(-50%)',
                       border: 0,
                       background: 'transparent',
-                      color: 'rgba(var(--c-dark-rgb), 0.7)',
+                      color: 'rgba(var(--c-text-rgb), 0.7)',
                       fontSize: 11,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -765,11 +765,11 @@ function TeamsPanel() {
                       width: '100%',
                       padding: '0 10px',
                       borderRadius: 4,
-                      border: '1px solid rgba(var(--c-dark-rgb), 0.3)',
-                      backgroundColor: '#FFFFFF',
+                      border: '1px solid rgba(var(--c-text-rgb), 0.3)',
+                      backgroundColor: 'var(--c-card)',
                       fontSize: 13,
                       fontWeight: selectedRoleName ? 500 : 400,
-                      color: selectedRoleName ? BROWN : 'rgba(var(--c-dark-rgb), 0.5)',
+                      color: selectedRoleName ? BROWN : 'rgba(var(--c-text-rgb), 0.5)',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -794,9 +794,9 @@ function TeamsPanel() {
                         maxHeight: 200,
                         overflowY: 'auto',
                         padding: 6,
-                        backgroundColor: '#FFFFFF',
+                        backgroundColor: 'var(--c-card)',
                         borderRadius: 6,
-                        border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+                        border: '1px solid rgba(var(--c-text-rgb), 0.14)',
                         boxShadow: '0 10px 25px rgba(0, 0, 0, 0.16)',
                         display: 'flex',
                         flexDirection: 'column',
@@ -804,7 +804,7 @@ function TeamsPanel() {
                       }}
                     >
                       {roles.length === 0 ? (
-                        <div style={{ padding: '8px 10px', fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>
+                        <div style={{ padding: '8px 10px', fontSize: 12, color: 'rgba(var(--c-text-rgb), 0.6)' }}>
                           No active roles found
                         </div>
                       ) : (
@@ -820,7 +820,7 @@ function TeamsPanel() {
                                 setRoleInput(r.id)
                                 setRoleDropOpen(false)
                               }}
-                              className="transition-colors hover:bg-[color:var(--c-dark)]/[0.06]"
+                              className="transition-colors hover:bg-[color:var(--c-text)]/[0.06]"
                               style={{
                                 display: 'flex',
                                 alignItems: 'center',
@@ -856,7 +856,7 @@ function TeamsPanel() {
             <div
               style={{
                 padding: '14px 20px',
-                borderTop: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+                borderTop: '1px solid rgba(var(--c-text-rgb), 0.12)',
                 display: 'flex',
                 gap: 10,
               }}
@@ -870,7 +870,7 @@ function TeamsPanel() {
                   height: 38,
                   borderRadius: 4,
                   border: `1px solid ${BROWN}`,
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--c-card)',
                   color: BROWN,
                   fontSize: 13,
                   fontWeight: 600,
@@ -887,8 +887,8 @@ function TeamsPanel() {
                   height: 38,
                   borderRadius: 4,
                   border: 0,
-                  backgroundColor: BROWN,
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--c-button)',
+                  color: 'var(--c-button-ink)',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -921,7 +921,7 @@ function TeamsPanel() {
             style={{
               width: '100%',
               maxWidth: 280,
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--c-card)',
               borderRadius: 6,
               padding: 18,
               boxShadow: '0 14px 32px rgba(0, 0, 0, 0.28)',
@@ -950,7 +950,7 @@ function TeamsPanel() {
 
             <div>
               <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: BROWN }}>Are you sure?</h3>
-              <p style={{ margin: '4px 0 0', fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
+              <p style={{ margin: '4px 0 0', fontSize: 12, color: 'rgba(var(--c-text-rgb), 0.7)' }}>
                 Delete user "{deletingUser.email}"?
               </p>
             </div>
@@ -965,7 +965,7 @@ function TeamsPanel() {
                   height: 34,
                   borderRadius: 4,
                   border: `1px solid ${BROWN}`,
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--c-card)',
                   color: BROWN,
                   fontSize: 12,
                   fontWeight: 600,
@@ -983,8 +983,8 @@ function TeamsPanel() {
                   height: 34,
                   borderRadius: 4,
                   border: 0,
-                  backgroundColor: BROWN,
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--c-button)',
+                  color: 'var(--c-button-ink)',
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',

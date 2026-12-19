@@ -1,9 +1,9 @@
 import { useEffect, type ReactNode } from 'react'
 import type { AgentItem } from '../api/agentApi'
 
-const BROWN = 'var(--c-dark)'
-const MUTED = 'rgba(var(--c-dark-rgb), 0.6)'
-const BORDER = 'rgba(var(--c-dark-rgb), 0.15)'
+const BROWN = 'var(--c-text)'
+const MUTED = 'rgba(var(--c-text-rgb), 0.6)'
+const BORDER = 'rgba(var(--c-text-rgb), 0.15)'
 
 const css = `
 @keyframes am-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -12,7 +12,7 @@ const css = `
 .am-box { animation: am-pop .25s cubic-bezier(.2,.7,.2,1); }
 `
 
-function Modal({ title, onClose, width = 560, children, footer }: { title: string; onClose: () => void; width?: number; children: ReactNode; footer?: ReactNode }) {
+export function Modal({ title, onClose, width = 560, children, footer }: { title: string; onClose: () => void; width?: number; children: ReactNode; footer?: ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -32,7 +32,7 @@ function Modal({ title, onClose, width = 560, children, footer }: { title: strin
         aria-label={title}
         className="am-box"
         onClick={(e) => e.stopPropagation()}
-        style={{ width, maxWidth: '100%', maxHeight: '85vh', display: 'flex', flexDirection: 'column', borderRadius: 8, backgroundColor: '#FFFFFF', boxShadow: '0 20px 50px rgba(0,0,0,.3)', overflow: 'hidden' }}
+        style={{ width, maxWidth: '100%', maxHeight: '85vh', display: 'flex', flexDirection: 'column', borderRadius: 8, backgroundColor: 'var(--c-card)', boxShadow: '0 20px 50px rgba(0,0,0,.3)', overflow: 'hidden' }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: `1px solid ${BORDER}` }}>
           <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>{title}</h3>
@@ -57,7 +57,7 @@ export function DeleteAgentModal({ agent, busy, onCancel, onConfirm }: { agent: 
       width={440}
       footer={
         <>
-          <button type="button" onClick={onCancel} style={{ ...btn, border: `1px solid ${BORDER}`, backgroundColor: '#FFFFFF', color: BROWN }}>
+          <button type="button" onClick={onCancel} style={{ ...btn, border: `1px solid ${BORDER}`, backgroundColor: 'var(--c-card)', color: BROWN }}>
             Cancel
           </button>
           <button type="button" onClick={onConfirm} disabled={busy} style={{ ...btn, border: 'none', backgroundColor: '#C62828', color: '#FFFFFF', opacity: busy ? 0.7 : 1 }}>

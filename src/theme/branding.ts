@@ -4,7 +4,7 @@ import { settingsApi, type BrandingDto } from '../api/settingsApi'
 import { applyPalette } from './palettes'
 
 const CACHE_KEY = 'csuite_branding'
-const DEFAULTS: BrandingDto = { palette: 'default', logo: null, icon: null }
+const DEFAULTS: BrandingDto = { palette: 'default', colors: {}, logo: null, icon: null }
 
 // The last known logo and colors, so a page opens with them instead of flashing the defaults
 function readCache(): BrandingDto {
@@ -31,7 +31,7 @@ function logoUrls(b: BrandingDto) {
 
 // Colors and the browser tab icon live outside React, so they are set on the page itself
 function applyToPage(b: BrandingDto) {
-  applyPalette(b.palette)
+  applyPalette(b.palette, b.colors)
   const tabIcon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
   if (!tabIcon) return
   // The uploaded icon can be PNG, JPG or WebP
@@ -40,10 +40,10 @@ function applyToPage(b: BrandingDto) {
 }
 
 export function setBranding(next: BrandingDto) {
-  current = next
-  applyToPage(next)
+  current = { ...DEFAULTS, ...next }
+  applyToPage(current)
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(next))
+    localStorage.setItem(CACHE_KEY, JSON.stringify(current))
   } catch {
     // Storage can be full or blocked. The page still uses the new branding.
   }
@@ -56,13 +56,12 @@ export function startBranding() {
   settingsApi.getBranding().then(setBranding).catch(() => {})
 }
 
-export function useLogos() {
-  const b = useSyncExternalStore(
-    (l) => {
-      listeners.add(l)
-      return () => listeners.delete(l)
-    },
-    getBranding,
-  )
-  return logoUrls(b)
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
 }
+
+/** The saved logo and colors. Updates when they arrive from the server or are saved. */
+export const useSavedBranding = () => useSyncExternalStore(subscribe, getBranding)
+
+export const useLogos = () => logoUrls(useSavedBranding())

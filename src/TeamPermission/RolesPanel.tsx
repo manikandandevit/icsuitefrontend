@@ -3,7 +3,7 @@ import { roleApi, type RoleItem } from '../api/roleApi'
 import { getStoredUser, hasPermission } from '../api/authApi'
 import { toast } from '../components/Toast'
 
-const BROWN = 'var(--c-dark)'
+const BROWN = 'var(--c-text)'
 const ORANGE = 'var(--c-accent)'
 const PAGE_SIZE = 7
 
@@ -184,7 +184,7 @@ function RolesPanel() {
               width: 190,
               padding: '0 10px',
               borderRadius: 4,
-              border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
+              border: '1px solid rgba(var(--c-text-rgb), 0.25)',
               fontSize: 13,
               color: BROWN,
               outline: 'none',
@@ -201,8 +201,8 @@ function RolesPanel() {
                 minWidth: 136,
                 padding: '0 10px',
                 borderRadius: 4,
-                border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
-                backgroundColor: '#FFFFFF',
+                border: '1px solid rgba(var(--c-text-rgb), 0.25)',
+                backgroundColor: 'var(--c-card)',
                 fontSize: 13,
                 fontWeight: 500,
                 color: BROWN,
@@ -241,9 +241,9 @@ function RolesPanel() {
                   zIndex: 40,
                   width: 156,
                   padding: 6,
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--c-card)',
                   borderRadius: 6,
-                  border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+                  border: '1px solid rgba(var(--c-text-rgb), 0.14)',
                   boxShadow: '0 10px 25px rgba(0, 0, 0, 0.16)',
                   display: 'flex',
                   flexDirection: 'column',
@@ -263,7 +263,7 @@ function RolesPanel() {
                         setPage(1)
                         setFilterOpen(false)
                       }}
-                      className="transition-colors hover:bg-[color:var(--c-dark)]/[0.06]"
+                      className="transition-colors hover:bg-[color:var(--c-text)]/[0.06]"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -312,8 +312,8 @@ function RolesPanel() {
                 padding: '0 14px',
                 borderRadius: 4,
                 border: 0,
-                backgroundColor: BROWN,
-                color: '#FFFFFF',
+                backgroundColor: 'var(--c-button)',
+                color: 'var(--c-button-ink)',
                 fontSize: 13,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -335,7 +335,7 @@ function RolesPanel() {
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
-          border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+          border: '1px solid rgba(var(--c-text-rgb), 0.12)',
           borderRadius: 6,
         }}
       >
@@ -343,10 +343,10 @@ function RolesPanel() {
           <thead>
             <tr
               style={{
-                backgroundColor: 'rgba(var(--c-dark-rgb), 0.04)',
-                borderBottom: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+                backgroundColor: 'var(--c-table-head)',
+                borderBottom: '1px solid rgba(var(--c-text-rgb), 0.12)',
                 textAlign: 'left',
-                color: 'rgba(var(--c-dark-rgb), 0.7)',
+                color: 'rgba(var(--c-text-rgb), 0.7)',
               }}
             >
               <th style={{ padding: '12px 14px', fontWeight: 600, width: 68 }}>S.No</th>
@@ -362,12 +362,12 @@ function RolesPanel() {
               {items.map((role, idx) => (
                 <tr
                   key={role.id}
-                  className="transition-colors hover:bg-[color:var(--c-dark)]/[0.03]"
+                  className="transition-colors hover:bg-[color:var(--c-text)]/[0.03]"
                   style={{
-                    borderBottom: idx === items.length - 1 ? 0 : '1px solid rgba(var(--c-dark-rgb), 0.08)',
+                    borderBottom: idx === items.length - 1 ? 0 : '1px solid rgba(var(--c-text-rgb), 0.08)',
                   }}
                 >
-                  <td style={{ padding: '14px 14px', color: 'rgba(var(--c-dark-rgb), 0.65)', fontWeight: 500 }}>
+                  <td style={{ padding: '14px 14px', color: 'rgba(var(--c-text-rgb), 0.65)', fontWeight: 500 }}>
                     {(page - 1) * PAGE_SIZE + idx + 1}
                   </td>
                   <td style={{ padding: '14px 14px', fontWeight: 600, color: BROWN }}>{role.name}</td>
@@ -410,8 +410,8 @@ function RolesPanel() {
                               height: 30,
                               borderRadius: 4,
                               border: 0,
-                              backgroundColor: BROWN,
-                              color: '#FFFFFF',
+                              backgroundColor: 'var(--c-button)',
+                              color: 'var(--c-button-ink)',
                               cursor: 'pointer',
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -457,7 +457,7 @@ function RolesPanel() {
         </table>
 
         {(loading || items.length === 0) && (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: 'rgba(var(--c-text-rgb), 0.6)' }}>
             {loading
               ? 'Loading roles...'
               : search || statusFilter !== 'all'
@@ -475,9 +475,9 @@ function RolesPanel() {
           justifyContent: 'space-between',
           paddingTop: 12,
           marginTop: 'auto',
-          borderTop: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+          borderTop: '1px solid rgba(var(--c-text-rgb), 0.12)',
           fontSize: 13,
-          color: 'rgba(var(--c-dark-rgb), 0.75)',
+          color: 'rgba(var(--c-text-rgb), 0.75)',
         }}
       >
         <span>
@@ -492,8 +492,8 @@ function RolesPanel() {
               height: 34,
               padding: '0 12px',
               borderRadius: 4,
-              border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
-              backgroundColor: '#FFFFFF',
+              border: '1px solid rgba(var(--c-text-rgb), 0.25)',
+              backgroundColor: 'var(--c-card)',
               color: BROWN,
               fontSize: 12,
               fontWeight: 600,
@@ -512,8 +512,8 @@ function RolesPanel() {
               padding: '0 12px',
               borderRadius: 4,
               border: 0,
-              backgroundColor: BROWN,
-              color: '#FFFFFF',
+              backgroundColor: 'var(--c-button)',
+              color: 'var(--c-button-ink)',
               fontSize: 12,
               fontWeight: 600,
               cursor: page >= totalPages ? 'not-allowed' : 'pointer',
@@ -546,7 +546,7 @@ function RolesPanel() {
             style={{
               width: '100%',
               maxWidth: 380,
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--c-card)',
               borderRadius: 6,
               padding: 20,
               boxShadow: '0 16px 40px rgba(0, 0, 0, 0.28)',
@@ -574,7 +574,7 @@ function RolesPanel() {
                   height: 38,
                   padding: '0 10px',
                   borderRadius: 4,
-                  border: '1px solid rgba(var(--c-dark-rgb), 0.3)',
+                  border: '1px solid rgba(var(--c-text-rgb), 0.3)',
                   fontSize: 13,
                   color: BROWN,
                   outline: 'none',
@@ -601,8 +601,8 @@ function RolesPanel() {
                   height: 36,
                   padding: '0 14px',
                   borderRadius: 4,
-                  border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
-                  backgroundColor: '#FFFFFF',
+                  border: '1px solid rgba(var(--c-text-rgb), 0.25)',
+                  backgroundColor: 'var(--c-card)',
                   color: BROWN,
                   fontSize: 13,
                   fontWeight: 600,
@@ -619,8 +619,8 @@ function RolesPanel() {
                   padding: '0 16px',
                   borderRadius: 4,
                   border: 0,
-                  backgroundColor: BROWN,
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--c-button)',
+                  color: 'var(--c-button-ink)',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -654,7 +654,7 @@ function RolesPanel() {
             style={{
               width: '100%',
               maxWidth: 280,
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--c-card)',
               borderRadius: 6,
               padding: 18,
               boxShadow: '0 14px 32px rgba(0, 0, 0, 0.28)',
@@ -683,7 +683,7 @@ function RolesPanel() {
 
             <div>
               <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: BROWN }}>Are you sure?</h3>
-              <p style={{ margin: '4px 0 0', fontSize: 12, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
+              <p style={{ margin: '4px 0 0', fontSize: 12, color: 'rgba(var(--c-text-rgb), 0.7)' }}>
                 Delete role "{deletingRole.name}"?
               </p>
             </div>
@@ -698,7 +698,7 @@ function RolesPanel() {
                   height: 34,
                   borderRadius: 4,
                   border: `1px solid ${BROWN}`,
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--c-card)',
                   color: BROWN,
                   fontSize: 12,
                   fontWeight: 600,
@@ -716,8 +716,8 @@ function RolesPanel() {
                   height: 34,
                   borderRadius: 4,
                   border: 0,
-                  backgroundColor: BROWN,
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--c-button)',
+                  color: 'var(--c-button-ink)',
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',

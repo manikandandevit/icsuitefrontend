@@ -11,8 +11,9 @@ import {
 } from '../api/knowledgeSourceApi'
 import { toast } from '../components/Toast'
 import KnowledgeSourceBanner from './banners/BannerOption1'
+import EmptyState from '../components/EmptyState'
 
-const BROWN = 'var(--c-dark)'
+const BROWN = 'var(--c-text)'
 
 type ConnectorCardConfig = {
   id: KnowledgeProvider
@@ -427,8 +428,8 @@ function KnowledgeSource() {
           {/* Custom API Card (supports multiple custom APIs) */}
           <div
             style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+              backgroundColor: 'var(--c-card)',
+              border: '1px solid rgba(var(--c-text-rgb), 0.14)',
               borderRadius: 8,
               padding: 22,
               display: 'flex',
@@ -443,7 +444,7 @@ function KnowledgeSource() {
                   width: 56,
                   height: 56,
                   borderRadius: 10,
-                  backgroundColor: 'rgba(var(--c-dark-rgb), 0.04)',
+                  backgroundColor: 'rgba(var(--c-text-rgb), 0.04)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -462,9 +463,9 @@ function KnowledgeSource() {
                   borderRadius: 999,
                   fontSize: 11,
                   fontWeight: 600,
-                  color: customApis.length > 0 ? '#2E7D32' : 'rgba(var(--c-dark-rgb), 0.6)',
+                  color: customApis.length > 0 ? '#2E7D32' : 'rgba(var(--c-text-rgb), 0.6)',
                   backgroundColor:
-                    customApis.length > 0 ? 'rgba(46, 125, 50, 0.1)' : 'rgba(var(--c-dark-rgb), 0.07)',
+                    customApis.length > 0 ? 'rgba(46, 125, 50, 0.1)' : 'rgba(var(--c-text-rgb), 0.07)',
                 }}
               >
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
@@ -478,7 +479,7 @@ function KnowledgeSource() {
 
             <div>
               <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>Custom API</h2>
-              <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
+              <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-text-rgb), 0.7)' }}>
                 Connect multiple custom REST APIs with optional Bearer or API Key auth.
               </p>
             </div>
@@ -496,8 +497,8 @@ function KnowledgeSource() {
                   height: 36,
                   borderRadius: 4,
                   border: 0,
-                  backgroundColor: BROWN,
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--c-button)',
+                  color: 'var(--c-button-ink)',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -511,8 +512,8 @@ function KnowledgeSource() {
           {/* Internal Documents Upload Card */}
           <div
             style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+              backgroundColor: 'var(--c-card)',
+              border: '1px solid rgba(var(--c-text-rgb), 0.14)',
               borderRadius: 8,
               padding: 22,
               display: 'flex',
@@ -527,7 +528,7 @@ function KnowledgeSource() {
                   width: 56,
                   height: 56,
                   borderRadius: 10,
-                  backgroundColor: 'rgba(var(--c-dark-rgb), 0.04)',
+                  backgroundColor: 'rgba(var(--c-text-rgb), 0.04)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -546,9 +547,9 @@ function KnowledgeSource() {
                   borderRadius: 999,
                   fontSize: 11,
                   fontWeight: 600,
-                  color: documents.length > 0 ? '#2E7D32' : 'rgba(var(--c-dark-rgb), 0.6)',
+                  color: documents.length > 0 ? '#2E7D32' : 'rgba(var(--c-text-rgb), 0.6)',
                   backgroundColor:
-                    documents.length > 0 ? 'rgba(46, 125, 50, 0.1)' : 'rgba(var(--c-dark-rgb), 0.07)',
+                    documents.length > 0 ? 'rgba(46, 125, 50, 0.1)' : 'rgba(var(--c-text-rgb), 0.07)',
                 }}
               >
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
@@ -562,7 +563,7 @@ function KnowledgeSource() {
 
             <div>
               <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>Internal Documents</h2>
-              <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
+              <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-text-rgb), 0.7)' }}>
                 Upload PDF, Word, Excel, or text files directly into your knowledge base.
               </p>
             </div>
@@ -576,8 +577,8 @@ function KnowledgeSource() {
                   height: 36,
                   borderRadius: 4,
                   border: 0,
-                  backgroundColor: BROWN,
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--c-button)',
+                  color: 'var(--c-button-ink)',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -591,8 +592,8 @@ function KnowledgeSource() {
           {/* iHRConnectz Card */}
           <div
             style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+              backgroundColor: 'var(--c-card)',
+              border: '1px solid rgba(var(--c-text-rgb), 0.14)',
               borderRadius: 8,
               padding: 22,
               display: 'flex',
@@ -629,8 +630,8 @@ function KnowledgeSource() {
                   borderRadius: 999,
                   fontSize: 11,
                   fontWeight: 600,
-                  color: 'rgba(var(--c-dark-rgb), 0.6)',
-                  backgroundColor: 'rgba(var(--c-dark-rgb), 0.07)',
+                  color: 'rgba(var(--c-text-rgb), 0.6)',
+                  backgroundColor: 'rgba(var(--c-text-rgb), 0.07)',
                 }}
               >
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
@@ -640,7 +641,7 @@ function KnowledgeSource() {
 
             <div>
               <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>iHRConnectz</h2>
-              <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
+              <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-text-rgb), 0.7)' }}>
                 Connect HR, employee directory, attendance, and payroll knowledge sources.
               </p>
             </div>
@@ -654,8 +655,8 @@ function KnowledgeSource() {
                   height: 36,
                   borderRadius: 4,
                   border: 0,
-                  backgroundColor: BROWN,
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--c-button)',
+                  color: 'var(--c-button-ink)',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -669,8 +670,8 @@ function KnowledgeSource() {
           {/* iSafety Card */}
           <div
             style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+              backgroundColor: 'var(--c-card)',
+              border: '1px solid rgba(var(--c-text-rgb), 0.14)',
               borderRadius: 8,
               padding: 22,
               display: 'flex',
@@ -707,8 +708,8 @@ function KnowledgeSource() {
                   borderRadius: 999,
                   fontSize: 11,
                   fontWeight: 600,
-                  color: 'rgba(var(--c-dark-rgb), 0.6)',
-                  backgroundColor: 'rgba(var(--c-dark-rgb), 0.07)',
+                  color: 'rgba(var(--c-text-rgb), 0.6)',
+                  backgroundColor: 'rgba(var(--c-text-rgb), 0.07)',
                 }}
               >
                 <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
@@ -718,7 +719,7 @@ function KnowledgeSource() {
 
             <div>
               <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>iSafety</h2>
-              <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
+              <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-text-rgb), 0.7)' }}>
                 Connect safety permits, incident reports, gas-test logs, and compliance SOPs.
               </p>
             </div>
@@ -732,8 +733,8 @@ function KnowledgeSource() {
                   height: 36,
                   borderRadius: 4,
                   border: 0,
-                  backgroundColor: BROWN,
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--c-button)',
+                  color: 'var(--c-button-ink)',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -751,8 +752,8 @@ function KnowledgeSource() {
             return (
               <div
                 style={{
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+                  backgroundColor: 'var(--c-card)',
+                  border: '1px solid rgba(var(--c-text-rgb), 0.14)',
                   borderRadius: 8,
                   padding: 22,
                   display: 'flex',
@@ -775,14 +776,14 @@ function KnowledgeSource() {
                     }}
                   >
                     <svg viewBox="0 0 48 48" style={{ width: 40, height: 40 }} aria-hidden="true">
-                      <rect x="7" y="14" width="20" height="27" rx="2" fill="var(--c-dark)" />
+                      <rect x="7" y="14" width="20" height="27" rx="2" fill="var(--c-text)" />
                       <path d="M12 9h10l3 5H9l3-5Z" fill="#DC2626" />
                       <rect x="11" y="19" width="4" height="4" rx="0.8" fill="#FFFFFF" />
                       <rect x="19" y="19" width="4" height="4" rx="0.8" fill="#FFFFFF" />
                       <rect x="11" y="26" width="4" height="4" rx="0.8" fill="#FFFFFF" />
                       <rect x="19" y="26" width="4" height="4" rx="0.8" fill="#FFFFFF" />
                       <rect x="14.5" y="33" width="5" height="8" rx="1" fill="#F59E0B" />
-                      <rect x="29" y="22" width="12" height="19" rx="2" fill="#EEF2FF" stroke="var(--c-dark)" strokeWidth="1.6" />
+                      <rect x="29" y="22" width="12" height="19" rx="2" fill="#EEF2FF" stroke="var(--c-text)" strokeWidth="1.6" />
                       <path d="M32 35v-4M35 35v-7M38 35v-9" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" />
                     </svg>
                   </div>
@@ -795,8 +796,8 @@ function KnowledgeSource() {
                       borderRadius: 999,
                       fontSize: 11,
                       fontWeight: 600,
-                      color: acraConnected ? '#2E7D32' : 'rgba(var(--c-dark-rgb), 0.6)',
-                      backgroundColor: acraConnected ? 'rgba(46, 125, 50, 0.1)' : 'rgba(var(--c-dark-rgb), 0.07)',
+                      color: acraConnected ? '#2E7D32' : 'rgba(var(--c-text-rgb), 0.6)',
+                      backgroundColor: acraConnected ? 'rgba(46, 125, 50, 0.1)' : 'rgba(var(--c-text-rgb), 0.07)',
                     }}
                   >
                     <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
@@ -806,7 +807,7 @@ function KnowledgeSource() {
 
                 <div>
                   <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>ACRA</h2>
-                  <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
+                  <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-text-rgb), 0.7)' }}>
                     Access Singapore company profiles, UEN registry, directors, shareholders, and XBRL financial statements.
                   </p>
                 </div>
@@ -823,8 +824,8 @@ function KnowledgeSource() {
                           height: 36,
                           borderRadius: 4,
                           border: 0,
-                          backgroundColor: BROWN,
-                          color: '#FFFFFF',
+                          backgroundColor: 'var(--c-button)',
+                          color: 'var(--c-button-ink)',
                           fontSize: 13,
                           fontWeight: 600,
                           cursor: acraBusy ? 'wait' : 'pointer',
@@ -867,7 +868,7 @@ function KnowledgeSource() {
                             padding: '0 12px',
                             borderRadius: 4,
                             border: '1px solid rgba(198, 40, 40, 0.45)',
-                            backgroundColor: '#FFFFFF',
+                            backgroundColor: 'var(--c-card)',
                             color: '#C62828',
                             fontSize: 12,
                             fontWeight: 600,
@@ -891,8 +892,8 @@ function KnowledgeSource() {
             return (
               <div
                 style={{
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+                  backgroundColor: 'var(--c-card)',
+                  border: '1px solid rgba(var(--c-text-rgb), 0.14)',
                   borderRadius: 8,
                   padding: 22,
                   display: 'flex',
@@ -936,9 +937,9 @@ function KnowledgeSource() {
                         strokeWidth="5"
                         strokeLinecap="round"
                       />
-                      <circle cx="24" cy="30" r="3" fill="var(--c-dark)" />
-                      <path d="M24 30l8-7" stroke="var(--c-dark)" strokeWidth="2.4" strokeLinecap="round" />
-                      <rect x="11" y="36" width="26" height="5" rx="2.5" fill="var(--c-dark)" opacity="0.12" />
+                      <circle cx="24" cy="30" r="3" fill="var(--c-text)" />
+                      <path d="M24 30l8-7" stroke="var(--c-text)" strokeWidth="2.4" strokeLinecap="round" />
+                      <rect x="11" y="36" width="26" height="5" rx="2.5" fill="var(--c-text)" opacity="0.12" />
                       <rect x="11" y="36" width="18" height="5" rx="2.5" fill="#10B981" />
                     </svg>
                   </div>
@@ -951,8 +952,8 @@ function KnowledgeSource() {
                       borderRadius: 999,
                       fontSize: 11,
                       fontWeight: 600,
-                      color: crifConnected ? '#2E7D32' : 'rgba(var(--c-dark-rgb), 0.6)',
-                      backgroundColor: crifConnected ? 'rgba(46, 125, 50, 0.1)' : 'rgba(var(--c-dark-rgb), 0.07)',
+                      color: crifConnected ? '#2E7D32' : 'rgba(var(--c-text-rgb), 0.6)',
+                      backgroundColor: crifConnected ? 'rgba(46, 125, 50, 0.1)' : 'rgba(var(--c-text-rgb), 0.07)',
                     }}
                   >
                     <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
@@ -962,7 +963,7 @@ function KnowledgeSource() {
 
                 <div>
                   <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>CRIF BizInsights</h2>
-                  <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
+                  <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-text-rgb), 0.7)' }}>
                     Connect ACRA profiles, credit scores, risk ratings, payment performance, and XBRL financial insights.
                   </p>
                 </div>
@@ -979,8 +980,8 @@ function KnowledgeSource() {
                           height: 36,
                           borderRadius: 4,
                           border: 0,
-                          backgroundColor: BROWN,
-                          color: '#FFFFFF',
+                          backgroundColor: 'var(--c-button)',
+                          color: 'var(--c-button-ink)',
                           fontSize: 13,
                           fontWeight: 600,
                           cursor: crifBusy ? 'wait' : 'pointer',
@@ -1023,7 +1024,7 @@ function KnowledgeSource() {
                             padding: '0 12px',
                             borderRadius: 4,
                             border: '1px solid rgba(198, 40, 40, 0.45)',
-                            backgroundColor: '#FFFFFF',
+                            backgroundColor: 'var(--c-card)',
                             color: '#C62828',
                             fontSize: 12,
                             fontWeight: 600,
@@ -1049,8 +1050,8 @@ function KnowledgeSource() {
               <div
                 key={c.id}
                 style={{
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+                  backgroundColor: 'var(--c-card)',
+                  border: '1px solid rgba(var(--c-text-rgb), 0.14)',
                   borderRadius: 8,
                   padding: 22,
                   display: 'flex',
@@ -1065,7 +1066,7 @@ function KnowledgeSource() {
                       width: 56,
                       height: 56,
                       borderRadius: 10,
-                      backgroundColor: 'rgba(var(--c-dark-rgb), 0.04)',
+                      backgroundColor: 'rgba(var(--c-text-rgb), 0.04)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1082,8 +1083,8 @@ function KnowledgeSource() {
                       borderRadius: 999,
                       fontSize: 11,
                       fontWeight: 600,
-                      color: connected ? '#2E7D32' : 'rgba(var(--c-dark-rgb), 0.6)',
-                      backgroundColor: connected ? 'rgba(46, 125, 50, 0.1)' : 'rgba(var(--c-dark-rgb), 0.07)',
+                      color: connected ? '#2E7D32' : 'rgba(var(--c-text-rgb), 0.6)',
+                      backgroundColor: connected ? 'rgba(46, 125, 50, 0.1)' : 'rgba(var(--c-text-rgb), 0.07)',
                     }}
                   >
                     <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
@@ -1093,7 +1094,7 @@ function KnowledgeSource() {
 
                 <div>
                   <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>{c.title}</h2>
-                  <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
+                  <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-text-rgb), 0.7)' }}>
                     {c.subtitle}
                   </p>
                   {connected && info?.connectedEmail && (
@@ -1115,8 +1116,8 @@ function KnowledgeSource() {
                           height: 36,
                           borderRadius: 4,
                           border: 0,
-                          backgroundColor: BROWN,
-                          color: '#FFFFFF',
+                          backgroundColor: 'var(--c-button)',
+                          color: 'var(--c-button-ink)',
                           fontSize: 13,
                           fontWeight: 600,
                           cursor: busy ? 'wait' : 'pointer',
@@ -1139,8 +1140,8 @@ function KnowledgeSource() {
                             height: 36,
                             borderRadius: 4,
                             border: 0,
-                            backgroundColor: BROWN,
-                            color: '#FFFFFF',
+                            backgroundColor: 'var(--c-button)',
+                            color: 'var(--c-button-ink)',
                             fontSize: 13,
                             fontWeight: 600,
                             cursor: 'pointer',
@@ -1165,7 +1166,7 @@ function KnowledgeSource() {
                             padding: '0 12px',
                             borderRadius: 4,
                             border: '1px solid rgba(198, 40, 40, 0.45)',
-                            backgroundColor: '#FFFFFF',
+                            backgroundColor: 'var(--c-card)',
                             color: '#C62828',
                             fontSize: 12,
                             fontWeight: 600,
@@ -1206,8 +1207,8 @@ function KnowledgeSource() {
             width: 440,
             maxWidth: '94vw',
             height: '100%',
-            backgroundColor: '#FFFFFF',
-            borderLeft: '1px solid rgba(var(--c-dark-rgb), 0.16)',
+            backgroundColor: 'var(--c-card)',
+            borderLeft: '1px solid rgba(var(--c-text-rgb), 0.16)',
             boxShadow: '-8px 0 28px rgba(var(--c-dark-rgb), 0.14)',
             display: 'flex',
             flexDirection: 'column',
@@ -1218,7 +1219,7 @@ function KnowledgeSource() {
           <div
             style={{
               padding: '18px 20px',
-              borderBottom: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+              borderBottom: '1px solid rgba(var(--c-text-rgb), 0.12)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -1250,8 +1251,8 @@ function KnowledgeSource() {
                 style={{
                   padding: 14,
                   borderRadius: 6,
-                  backgroundColor: 'rgba(var(--c-dark-rgb), 0.03)',
-                  border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+                  backgroundColor: 'rgba(var(--c-text-rgb), 0.03)',
+                  border: '1px solid rgba(var(--c-text-rgb), 0.12)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 10,
@@ -1267,10 +1268,10 @@ function KnowledgeSource() {
                     height: 36,
                     padding: '0 10px',
                     borderRadius: 4,
-                    border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
+                    border: '1px solid rgba(var(--c-text-rgb), 0.25)',
                     fontSize: 13,
                     color: BROWN,
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: 'var(--c-card)',
                     outline: 'none',
                   }}
                 />
@@ -1289,8 +1290,8 @@ function KnowledgeSource() {
                         minWidth: 78,
                         padding: '0 8px',
                         borderRadius: 4,
-                        border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
-                        backgroundColor: '#FFFFFF',
+                        border: '1px solid rgba(var(--c-text-rgb), 0.25)',
+                        backgroundColor: 'var(--c-card)',
                         fontSize: 12,
                         fontWeight: 600,
                         color: BROWN,
@@ -1316,9 +1317,9 @@ function KnowledgeSource() {
                           zIndex: 60,
                           width: 96,
                           padding: 5,
-                          backgroundColor: '#FFFFFF',
+                          backgroundColor: 'var(--c-card)',
                           borderRadius: 6,
-                          border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+                          border: '1px solid rgba(var(--c-text-rgb), 0.14)',
                           boxShadow: '0 10px 25px rgba(0, 0, 0, 0.16)',
                           display: 'flex',
                           flexDirection: 'column',
@@ -1337,7 +1338,7 @@ function KnowledgeSource() {
                                 setApiMethod(m)
                                 setMethodOpen(false)
                               }}
-                              className="transition-colors hover:bg-[color:var(--c-dark)]/[0.06]"
+                              className="transition-colors hover:bg-[color:var(--c-text)]/[0.06]"
                               style={{
                                 display: 'flex',
                                 alignItems: 'center',
@@ -1376,10 +1377,10 @@ function KnowledgeSource() {
                       flex: 1,
                       padding: '0 10px',
                       borderRadius: 4,
-                      border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
+                      border: '1px solid rgba(var(--c-text-rgb), 0.25)',
                       fontSize: 13,
                       color: BROWN,
-                      backgroundColor: '#FFFFFF',
+                      backgroundColor: 'var(--c-card)',
                       outline: 'none',
                     }}
                   />
@@ -1400,8 +1401,8 @@ function KnowledgeSource() {
                         minWidth: 144,
                         padding: '0 10px',
                         borderRadius: 4,
-                        border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
-                        backgroundColor: '#FFFFFF',
+                        border: '1px solid rgba(var(--c-text-rgb), 0.25)',
+                        backgroundColor: 'var(--c-card)',
                         fontSize: 12,
                         fontWeight: 500,
                         color: BROWN,
@@ -1433,9 +1434,9 @@ function KnowledgeSource() {
                           zIndex: 60,
                           width: 165,
                           padding: 5,
-                          backgroundColor: '#FFFFFF',
+                          backgroundColor: 'var(--c-card)',
                           borderRadius: 6,
-                          border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+                          border: '1px solid rgba(var(--c-text-rgb), 0.14)',
                           boxShadow: '0 10px 25px rgba(0, 0, 0, 0.16)',
                           display: 'flex',
                           flexDirection: 'column',
@@ -1460,7 +1461,7 @@ function KnowledgeSource() {
                                 setApiAuthType(opt.value)
                                 setAuthTypeOpen(false)
                               }}
-                              className="transition-colors hover:bg-[color:var(--c-dark)]/[0.06]"
+                              className="transition-colors hover:bg-[color:var(--c-text)]/[0.06]"
                               style={{
                                 display: 'flex',
                                 alignItems: 'center',
@@ -1500,10 +1501,10 @@ function KnowledgeSource() {
                         flex: 1,
                         padding: '0 10px',
                         borderRadius: 4,
-                        border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
+                        border: '1px solid rgba(var(--c-text-rgb), 0.25)',
                         fontSize: 12,
                         color: BROWN,
-                        backgroundColor: '#FFFFFF',
+                        backgroundColor: 'var(--c-card)',
                         outline: 'none',
                       }}
                     />
@@ -1520,10 +1521,10 @@ function KnowledgeSource() {
                       height: 36,
                       padding: '0 10px',
                       borderRadius: 4,
-                      border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
+                      border: '1px solid rgba(var(--c-text-rgb), 0.25)',
                       fontSize: 13,
                       color: BROWN,
-                      backgroundColor: '#FFFFFF',
+                      backgroundColor: 'var(--c-card)',
                       outline: 'none',
                     }}
                   />
@@ -1536,8 +1537,8 @@ function KnowledgeSource() {
                     height: 36,
                     borderRadius: 4,
                     border: 0,
-                    backgroundColor: BROWN,
-                    color: '#FFFFFF',
+                    backgroundColor: 'var(--c-button)',
+                    color: 'var(--c-button-ink)',
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -1550,13 +1551,11 @@ function KnowledgeSource() {
             )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
+              <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(var(--c-text-rgb), 0.7)' }}>
                 Connected APIs ({customApis.length})
               </span>
               {customApis.length === 0 ? (
-                <div style={{ fontSize: 13, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>
-                  No custom APIs connected yet.
-                </div>
+                <EmptyState>No custom APIs connected yet.</EmptyState>
               ) : (
                 customApis.map((api) => (
                   <div
@@ -1564,7 +1563,7 @@ function KnowledgeSource() {
                     style={{
                       padding: 12,
                       borderRadius: 6,
-                      border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+                      border: '1px solid rgba(var(--c-text-rgb), 0.14)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 8,
@@ -1578,7 +1577,7 @@ function KnowledgeSource() {
                           borderRadius: 4,
                           fontSize: 11,
                           fontWeight: 700,
-                          backgroundColor: 'rgba(var(--c-dark-rgb), 0.08)',
+                          backgroundColor: 'rgba(var(--c-text-rgb), 0.08)',
                           color: BROWN,
                         }}
                       >
@@ -1590,7 +1589,7 @@ function KnowledgeSource() {
                       style={{
                         display: 'block',
                         fontSize: 11,
-                        color: 'rgba(var(--c-dark-rgb), 0.6)',
+                        color: 'rgba(var(--c-text-rgb), 0.6)',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap',
@@ -1608,8 +1607,8 @@ function KnowledgeSource() {
                           padding: '0 12px',
                           borderRadius: 4,
                           border: 0,
-                          backgroundColor: BROWN,
-                          color: '#FFFFFF',
+                          backgroundColor: 'var(--c-button)',
+                          color: 'var(--c-button-ink)',
                           fontSize: 12,
                           fontWeight: 600,
                           cursor: 'pointer',
@@ -1626,7 +1625,7 @@ function KnowledgeSource() {
                             padding: '0 10px',
                             borderRadius: 4,
                             border: '1px solid rgba(198, 40, 40, 0.4)',
-                            backgroundColor: '#FFFFFF',
+                            backgroundColor: 'var(--c-card)',
                             color: '#C62828',
                             fontSize: 12,
                             fontWeight: 600,
@@ -1701,8 +1700,8 @@ function KnowledgeSource() {
             width: 440,
             maxWidth: '94vw',
             height: '100%',
-            backgroundColor: '#FFFFFF',
-            borderLeft: '1px solid rgba(var(--c-dark-rgb), 0.16)',
+            backgroundColor: 'var(--c-card)',
+            borderLeft: '1px solid rgba(var(--c-text-rgb), 0.16)',
             boxShadow: '-8px 0 28px rgba(var(--c-dark-rgb), 0.14)',
             display: 'flex',
             flexDirection: 'column',
@@ -1713,7 +1712,7 @@ function KnowledgeSource() {
           <div
             style={{
               padding: '18px 20px',
-              borderBottom: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+              borderBottom: '1px solid rgba(var(--c-text-rgb), 0.12)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -1745,8 +1744,8 @@ function KnowledgeSource() {
                 style={{
                   padding: 14,
                   borderRadius: 6,
-                  backgroundColor: 'rgba(var(--c-dark-rgb), 0.03)',
-                  border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+                  backgroundColor: 'rgba(var(--c-text-rgb), 0.03)',
+                  border: '1px solid rgba(var(--c-text-rgb), 0.12)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 10,
@@ -1762,10 +1761,10 @@ function KnowledgeSource() {
                     height: 36,
                     padding: '0 10px',
                     borderRadius: 4,
-                    border: '1px solid rgba(var(--c-dark-rgb), 0.25)',
+                    border: '1px solid rgba(var(--c-text-rgb), 0.25)',
                     fontSize: 13,
                     color: BROWN,
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: 'var(--c-card)',
                     outline: 'none',
                   }}
                 />
@@ -1782,8 +1781,8 @@ function KnowledgeSource() {
                   style={{
                     padding: '12px 14px',
                     borderRadius: 6,
-                    border: '1.5px dashed rgba(var(--c-dark-rgb), 0.35)',
-                    backgroundColor: '#FFFFFF',
+                    border: '1.5px dashed rgba(var(--c-text-rgb), 0.35)',
+                    backgroundColor: 'var(--c-card)',
                     color: BROWN,
                     fontSize: 12,
                     fontWeight: 600,
@@ -1802,8 +1801,8 @@ function KnowledgeSource() {
                     height: 36,
                     borderRadius: 4,
                     border: 0,
-                    backgroundColor: BROWN,
-                    color: '#FFFFFF',
+                    backgroundColor: 'var(--c-button)',
+                    color: 'var(--c-button-ink)',
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: uploadingDoc ? 'wait' : 'pointer',
@@ -1816,13 +1815,11 @@ function KnowledgeSource() {
             )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
+              <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(var(--c-text-rgb), 0.7)' }}>
                 Uploaded Documents ({documents.length})
               </span>
               {documents.length === 0 ? (
-                <div style={{ fontSize: 13, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>
-                  No internal documents uploaded yet.
-                </div>
+                <EmptyState>No internal documents uploaded yet.</EmptyState>
               ) : (
                 documents.map((doc) => (
                   <div
@@ -1830,14 +1827,14 @@ function KnowledgeSource() {
                     style={{
                       padding: 12,
                       borderRadius: 6,
-                      border: '1px solid rgba(var(--c-dark-rgb), 0.14)',
+                      border: '1px solid rgba(var(--c-text-rgb), 0.14)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 6,
                     }}
                   >
                     <span style={{ fontSize: 13, fontWeight: 700, color: BROWN }}>{doc.title}</span>
-                    <span style={{ fontSize: 11, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
+                    <span style={{ fontSize: 11, color: 'rgba(var(--c-text-rgb), 0.7)' }}>
                       {doc.originalName} • {(doc.size / 1024).toFixed(1)} KB
                     </span>
                     <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
@@ -1856,8 +1853,8 @@ function KnowledgeSource() {
                             padding: '0 12px',
                             borderRadius: 4,
                             border: 0,
-                            backgroundColor: BROWN,
-                            color: '#FFFFFF',
+                            backgroundColor: 'var(--c-button)',
+                            color: 'var(--c-button-ink)',
                             fontSize: 12,
                             fontWeight: 600,
                             cursor: 'pointer',
@@ -1875,7 +1872,7 @@ function KnowledgeSource() {
                             padding: '0 10px',
                             borderRadius: 4,
                             border: '1px solid rgba(198, 40, 40, 0.4)',
-                            backgroundColor: '#FFFFFF',
+                            backgroundColor: 'var(--c-card)',
                             color: '#C62828',
                             fontSize: 12,
                             fontWeight: 600,
@@ -1916,8 +1913,8 @@ function KnowledgeSource() {
             width: 420,
             maxWidth: '92vw',
             height: '100%',
-            backgroundColor: '#FFFFFF',
-            borderLeft: '1px solid rgba(var(--c-dark-rgb), 0.16)',
+            backgroundColor: 'var(--c-card)',
+            borderLeft: '1px solid rgba(var(--c-text-rgb), 0.16)',
             boxShadow: '-8px 0 28px rgba(var(--c-dark-rgb), 0.14)',
             display: 'flex',
             flexDirection: 'column',
@@ -1928,7 +1925,7 @@ function KnowledgeSource() {
           <div
             style={{
               padding: '18px 20px',
-              borderBottom: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+              borderBottom: '1px solid rgba(var(--c-text-rgb), 0.12)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -1955,9 +1952,9 @@ function KnowledgeSource() {
             </button>
           </div>
 
-          <div style={{ flex: 1, padding: 20, overflowY: 'auto' }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: 20, overflowY: 'auto' }}>
             {previewLoading ? (
-              <div style={{ fontSize: 13, color: 'rgba(var(--c-dark-rgb), 0.65)' }}>Loading...</div>
+              <EmptyState>Loading...</EmptyState>
             ) : previewProvider === 'google_weather' ? (
               weatherData ? (
                 <pre
@@ -1965,7 +1962,7 @@ function KnowledgeSource() {
                     margin: 0,
                     padding: 12,
                     borderRadius: 6,
-                    backgroundColor: 'rgba(var(--c-dark-rgb), 0.04)',
+                    backgroundColor: 'rgba(var(--c-text-rgb), 0.04)',
                     fontSize: 12,
                     color: BROWN,
                     overflowX: 'auto',
@@ -1974,10 +1971,10 @@ function KnowledgeSource() {
                   {JSON.stringify(weatherData, null, 2)}
                 </pre>
               ) : (
-                <div style={{ fontSize: 13, color: 'rgba(var(--c-dark-rgb), 0.65)' }}>No weather data.</div>
+                <EmptyState>No weather data.</EmptyState>
               )
             ) : files.length === 0 ? (
-              <div style={{ fontSize: 13, color: 'rgba(var(--c-dark-rgb), 0.65)' }}>No files found.</div>
+              <EmptyState>No files found.</EmptyState>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {files.map((f) => (
@@ -1992,13 +1989,13 @@ function KnowledgeSource() {
                       gap: 3,
                       padding: '10px 12px',
                       borderRadius: 6,
-                      border: '1px solid rgba(var(--c-dark-rgb), 0.12)',
+                      border: '1px solid rgba(var(--c-text-rgb), 0.12)',
                       textDecoration: 'none',
                       color: BROWN,
                     }}
                   >
                     <span style={{ fontSize: 13, fontWeight: 600 }}>{f.name}</span>
-                    <span style={{ fontSize: 11, color: 'rgba(var(--c-dark-rgb), 0.6)' }}>{f.mimeType}</span>
+                    <span style={{ fontSize: 11, color: 'rgba(var(--c-text-rgb), 0.6)' }}>{f.mimeType}</span>
                   </a>
                 ))}
               </div>
@@ -2014,7 +2011,7 @@ function KnowledgeSource() {
             position: 'fixed',
             inset: 0,
             zIndex: 9999,
-            backgroundColor: 'rgba(var(--c-dark-rgb), 0.38)',
+            backgroundColor: 'rgba(var(--c-text-rgb), 0.38)',
             backdropFilter: 'blur(3px)',
             display: 'flex',
             alignItems: 'center',
@@ -2044,7 +2041,7 @@ function KnowledgeSource() {
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--c-card)',
               borderRadius: 16,
               padding: '34px 38px',
               maxWidth: 360,
@@ -2098,7 +2095,7 @@ function KnowledgeSource() {
               <h3 style={{ margin: 0, fontSize: 19, fontWeight: 700, color: BROWN }}>
                 {connectSuccessModal.title}
               </h3>
-              <p style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.45, color: 'rgba(var(--c-dark-rgb), 0.7)' }}>
+              <p style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.45, color: 'rgba(var(--c-text-rgb), 0.7)' }}>
                 {connectSuccessModal.subtitle}
               </p>
             </div>

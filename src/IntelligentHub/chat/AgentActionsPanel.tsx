@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { agentActionApi, type AgentActionItem, type AgentUser } from '../../api/agentApi'
 import { getStoredUser } from '../../api/authApi'
+import DueDate from '../../components/DueDate'
 import { toast } from '../../components/Toast'
 import { C, Icons } from './chatShared'
 
@@ -51,6 +52,7 @@ export function AssignWorkModal({
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [assignedTo, setAssignedTo] = useState('')
+  const [dueAt, setDueAt] = useState('')
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -59,6 +61,7 @@ export function AssignWorkModal({
     const firstLine = clean.split('\n')[0] || ''
     setTitle(firstLine.slice(0, 120))
     setDescription(clean)
+    setDueAt('')
     setSaving(false)
     setLoadingUsers(true)
     agentActionApi
@@ -84,6 +87,7 @@ export function AssignWorkModal({
         description: description.trim(),
         assignedTo,
         chatId,
+        dueAt: dueAt ? new Date(dueAt).toISOString() : null,
       })
       toast.success('Work assigned successfully')
       onCreated(created)
@@ -102,7 +106,7 @@ export function AssignWorkModal({
         position: 'fixed',
         inset: 0,
         zIndex: 60,
-        backgroundColor: 'rgba(var(--c-dark-rgb),0.35)',
+        backgroundColor: 'rgba(var(--c-text-rgb),0.35)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -115,7 +119,7 @@ export function AssignWorkModal({
         style={{
           width: '100%',
           maxWidth: 480,
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--c-card)',
           borderRadius: 14,
           border: `1px solid ${C.border}`,
           boxShadow: '0 20px 50px rgba(var(--c-dark-rgb),0.2)',
@@ -150,7 +154,7 @@ export function AssignWorkModal({
               border: `1px solid ${C.border}`,
               fontSize: 13,
               color: C.brown,
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--c-card)',
               outline: 'none',
             }}
           >
@@ -209,6 +213,18 @@ export function AssignWorkModal({
           />
         </label>
 
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: C.brown }}>
+            Due Date <span style={{ fontWeight: 500, color: C.muted }}>(optional)</span>
+          </span>
+          <input
+            type="datetime-local"
+            value={dueAt}
+            onChange={(e) => setDueAt(e.target.value)}
+            style={{ height: 38, boxSizing: 'border-box', padding: '0 10px', borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 13, color: C.brown, backgroundColor: 'var(--c-card)', outline: 'none' }}
+          />
+        </label>
+
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 4 }}>
           <button
             type="button"
@@ -218,7 +234,7 @@ export function AssignWorkModal({
               padding: '0 14px',
               borderRadius: 8,
               border: `1px solid ${C.border}`,
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--c-card)',
               color: C.brown,
               fontWeight: 600,
               fontSize: 13,
@@ -235,8 +251,8 @@ export function AssignWorkModal({
               padding: '0 16px',
               borderRadius: 8,
               border: 'none',
-              backgroundColor: C.orange,
-              color: '#FFFFFF',
+              backgroundColor: 'var(--c-button-2)',
+              color: 'var(--c-button-ink)',
               fontWeight: 600,
               fontSize: 13,
               cursor: saving ? 'not-allowed' : 'pointer',
@@ -400,8 +416,8 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
           padding: '0 12px',
           borderRadius: 8,
           border: `1px solid ${active ? C.brown : C.border}`,
-          backgroundColor: active ? C.brown : '#FFFFFF',
-          color: active ? '#FFFFFF' : C.brown,
+          backgroundColor: active ? 'var(--c-button)' : 'var(--c-card)',
+          color: active ? 'var(--c-button-ink)' : C.brown,
           fontWeight: 600,
           fontSize: 12,
           cursor: 'pointer',
@@ -429,7 +445,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
   }
 
   return (
-    <div className="ch-in" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', padding: '18px 24px', gap: 14, overflowY: 'auto' }}>
+    <div className="ch-in" style={{ minHeight: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', padding: '18px 24px', gap: 14 }}>
       {/* Top toolbar */}
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -446,7 +462,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
               padding: '0 12px',
               borderRadius: 8,
               border: `1px solid ${C.border}`,
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--c-card)',
               color: C.brown,
               fontWeight: 600,
               fontSize: 12,
@@ -467,8 +483,8 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
                 padding: '0 14px',
                 borderRadius: 8,
                 border: 'none',
-                backgroundColor: C.orange,
-                color: '#FFFFFF',
+                backgroundColor: 'var(--c-button-2)',
+                color: 'var(--c-button-ink)',
                 fontWeight: 600,
                 fontSize: 12,
                 cursor: 'pointer',
@@ -508,7 +524,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
                   padding: '14px 16px',
                   borderRadius: 12,
                   border: `1px solid ${C.border}`,
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--c-card)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -542,6 +558,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
                     <span>By: <strong style={{ color: C.brown }}>{item.assignedBy?.userName || item.assignedBy?.email}</strong></span>
                     <span>To: <strong style={{ color: C.brown }}>{item.assignedTo?.userName || item.assignedTo?.email}</strong></span>
                     <span>{fmtDate(item.createdAt)}</span>
+                    {item.dueAt && !isCompleted && <DueDate dueAt={item.dueAt} />}
                     {item.attachments.length > 0 && <span>📎 {item.attachments.length} file(s)</span>}
                   </div>
                 </div>
@@ -556,8 +573,8 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
                     padding: '0 12px',
                     borderRadius: 8,
                     border: `1px solid ${C.border}`,
-                    backgroundColor: !isCompleted && isMine ? C.orange : C.cream,
-                    color: !isCompleted && isMine ? '#FFFFFF' : C.brown,
+                    backgroundColor: !isCompleted && isMine ? 'var(--c-button-2)' : C.cream,
+                    color: !isCompleted && isMine ? 'var(--c-button-ink)' : C.brown,
                     fontWeight: 600,
                     fontSize: 12,
                     cursor: 'pointer',
@@ -580,7 +597,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
             position: 'fixed',
             inset: 0,
             zIndex: 60,
-            backgroundColor: 'rgba(var(--c-dark-rgb),0.35)',
+            backgroundColor: 'rgba(var(--c-text-rgb),0.35)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -594,7 +611,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
               maxWidth: 540,
               maxHeight: '88vh',
               overflowY: 'auto',
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--c-card)',
               borderRadius: 14,
               border: `1px solid ${C.border}`,
               boxShadow: '0 20px 50px rgba(var(--c-dark-rgb),0.2)',
@@ -611,6 +628,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
                   <span>By: <strong style={{ color: C.brown }}>{selected.assignedBy?.userName || selected.assignedBy?.email}</strong></span>
                   <span>To: <strong style={{ color: C.brown }}>{selected.assignedTo?.userName || selected.assignedTo?.email}</strong></span>
                   <span>{fmtDate(selected.createdAt)}</span>
+                  {selected.dueAt && selected.status !== 'completed' && <DueDate dueAt={selected.dueAt} />}
                 </div>
               </div>
               <span
@@ -770,7 +788,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
                     padding: '0 12px',
                     borderRadius: 8,
                     border: '1px solid rgba(198,40,40,0.3)',
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: 'var(--c-card)',
                     color: '#C62828',
                     fontWeight: 600,
                     fontSize: 12,
@@ -790,7 +808,7 @@ export function AgentActionsPanel({ agentId, agentName, onBack, onCountChange }:
                   padding: '0 14px',
                   borderRadius: 8,
                   border: `1px solid ${C.border}`,
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--c-card)',
                   color: C.brown,
                   fontWeight: 600,
                   fontSize: 12,

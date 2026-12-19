@@ -3,9 +3,10 @@ import { MAX_APPROVERS, approvalApi, approverLabel, type Approver } from '../api
 import { getStoredUser, hasPermission } from '../api/authApi'
 import Dropdown from '../components/Dropdown'
 import { toast } from '../components/Toast'
+import EmptyState from '../components/EmptyState'
 
-const NAVY = 'var(--c-dark)'
-const MUTED = 'rgba(var(--c-dark-rgb), 0.65)'
+const NAVY = 'var(--c-text)'
+const MUTED = 'rgba(var(--c-text-rgb), 0.65)'
 
 const COUNTS = Array.from({ length: MAX_APPROVERS }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))
 
@@ -69,7 +70,7 @@ function ApproversPanel() {
             onClick={save}
             disabled={saving || !complete}
             title={complete ? undefined : 'Select the number and a user for every approver first'}
-            style={{ height: 36, padding: '0 18px', borderRadius: 4, border: 0, backgroundColor: NAVY, color: '#FFFFFF', fontSize: 13, fontWeight: 600, cursor: saving || !complete ? 'not-allowed' : 'pointer', opacity: saving || !complete ? 0.5 : 1 }}
+            style={{ height: 36, padding: '0 18px', borderRadius: 4, border: 0, backgroundColor: 'var(--c-button)', color: 'var(--c-button-ink)', fontSize: 13, fontWeight: 600, cursor: saving || !complete ? 'not-allowed' : 'pointer', opacity: saving || !complete ? 0.5 : 1 }}
           >
             {saving ? 'Saving...' : 'Save'}
           </button>
@@ -77,12 +78,12 @@ function ApproversPanel() {
       </div>
 
       {note ? (
-        <div role="status" style={{ padding: '36px 20px', border: '1px solid rgba(var(--c-dark-rgb), 0.12)', borderRadius: 6, textAlign: 'center', fontSize: 13, color: MUTED }}>
-          {note}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', border: '1px solid rgba(var(--c-text-rgb), 0.12)', borderRadius: 6 }}>
+          <EmptyState>{note}</EmptyState>
         </div>
       ) : (
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '14px 16px', borderRadius: 6, backgroundColor: 'var(--c-tint-2)', border: '1px solid rgba(var(--c-dark-rgb), 0.12)', fontSize: 14, fontWeight: 700, color: NAVY }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '14px 16px', borderRadius: 6, backgroundColor: 'var(--c-tint-2)', border: '1px solid rgba(var(--c-text-rgb), 0.12)', fontSize: 14, fontWeight: 700, color: NAVY }}>
             Number of approvers
             <Dropdown label="Number of approvers" value={count ? String(count) : ''} options={COUNTS} disabled={!canEdit} onChange={(v) => changeCount(Number(v))} style={{ width: 110 }} />
           </div>
@@ -95,8 +96,8 @@ function ApproversPanel() {
               ? [!person.can.view && 'View', isLast ? !person.can.approve && 'Approve' : !person.can.move && 'Move to Next'].filter(Boolean)
               : []
             return (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '12px 16px', borderRadius: 6, border: '1px solid rgba(var(--c-dark-rgb), 0.12)' }}>
-                <span style={{ width: 26, height: 26, flexShrink: 0, borderRadius: '50%', backgroundColor: 'var(--c-main)', color: '#FFFFFF', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '12px 16px', borderRadius: 6, border: '1px solid rgba(var(--c-text-rgb), 0.12)' }}>
+                <span style={{ width: 26, height: 26, flexShrink: 0, borderRadius: '50%', backgroundColor: 'var(--c-main)', color: 'var(--c-button-ink)', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
                 <span style={{ flex: '1 1 150px', fontSize: 14, fontWeight: 700, color: NAVY }}>{approverLabel(i)}</span>
                 <Dropdown
                   label={approverLabel(i)}

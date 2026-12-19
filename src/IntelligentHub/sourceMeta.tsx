@@ -11,14 +11,14 @@ const MapApiIcon = ({ size }: { size: number }) => (
 
 const AcraIcon = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
-    <rect x="7" y="14" width="20" height="27" rx="2" fill="var(--c-dark)" />
+    <rect x="7" y="14" width="20" height="27" rx="2" fill="var(--c-text)" />
     <path d="M12 9h10l3 5H9l3-5Z" fill="#DC2626" />
     <rect x="11" y="19" width="4" height="4" rx="0.8" fill="#FFFFFF" />
     <rect x="19" y="19" width="4" height="4" rx="0.8" fill="#FFFFFF" />
     <rect x="11" y="26" width="4" height="4" rx="0.8" fill="#FFFFFF" />
     <rect x="19" y="26" width="4" height="4" rx="0.8" fill="#FFFFFF" />
     <rect x="14.5" y="33" width="5" height="8" rx="1" fill="#F59E0B" />
-    <rect x="29" y="22" width="12" height="19" rx="2" fill="#EEF2FF" stroke="var(--c-dark)" strokeWidth="1.6" />
+    <rect x="29" y="22" width="12" height="19" rx="2" fill="#EEF2FF" stroke="var(--c-text)" strokeWidth="1.6" />
     <path d="M32 35v-4M35 35v-7M38 35v-9" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" />
   </svg>
 )
@@ -28,9 +28,9 @@ const CrifIcon = ({ size }: { size: number }) => (
     <path d="M10 30a14 14 0 1 1 28 0" fill="none" stroke="#E2E8F0" strokeWidth="5" strokeLinecap="round" />
     <path d="M10 30a14 14 0 0 1 21-12.1" fill="none" stroke="#10B981" strokeWidth="5" strokeLinecap="round" />
     <path d="M31 17.9A14 14 0 0 1 38 30" fill="none" stroke="var(--c-main)" strokeWidth="5" strokeLinecap="round" />
-    <circle cx="24" cy="30" r="3" fill="var(--c-dark)" />
-    <path d="M24 30l8-7" stroke="var(--c-dark)" strokeWidth="2.4" strokeLinecap="round" />
-    <rect x="11" y="36" width="26" height="5" rx="2.5" fill="var(--c-dark)" opacity="0.12" />
+    <circle cx="24" cy="30" r="3" fill="var(--c-text)" />
+    <path d="M24 30l8-7" stroke="var(--c-text)" strokeWidth="2.4" strokeLinecap="round" />
+    <rect x="11" y="36" width="26" height="5" rx="2.5" fill="var(--c-text)" opacity="0.12" />
     <rect x="11" y="36" width="18" height="5" rx="2.5" fill="#10B981" />
   </svg>
 )

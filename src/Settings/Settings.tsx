@@ -3,6 +3,7 @@ import AppLayout from '../Layout/AppLayout'
 import { getStoredUser, hasPermission } from '../api/authApi'
 import AiModelsTab from './AiModelsTab'
 import LogoTab from './LogoTab'
+import ModelBuyTab from './ModelBuyTab'
 import PaletteTab from './PaletteTab'
 import TokenUsageTab from './TokenUsageTab'
 
@@ -10,7 +11,8 @@ import TokenUsageTab from './TokenUsageTab'
 type Tab = { id: string; label: string; Panel: ComponentType; moduleKey: string; editable?: boolean }
 
 const TABS: Tab[] = [
-  { id: 'ai-models', label: 'AI Models', Panel: AiModelsTab, moduleKey: 'settings_ai', editable: true },
+  { id: 'ai-models', label: 'AI Provider', Panel: AiModelsTab, moduleKey: 'settings_ai', editable: true },
+  { id: 'model-buy', label: 'Premium Models', Panel: ModelBuyTab, moduleKey: 'settings_ai' },
   { id: 'token-usage', label: 'Token Usage', Panel: TokenUsageTab, moduleKey: 'settings_tokens' },
   { id: 'logo', label: 'Logo', Panel: LogoTab, moduleKey: 'settings_global', editable: true },
   { id: 'palette', label: 'Color Palette', Panel: PaletteTab, moduleKey: 'settings_global', editable: true },
@@ -19,12 +21,13 @@ const TABS: Tab[] = [
 // Tabs take 20% and the open tab 80%, both exactly as tall as the page. The page stays still and only the inside of the open tab's card scrolls. On small screens the tabs move on top.
 const css = `
 .st-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); gap: 20px; height: 100%; }
-.st-tabs, .st-card { box-sizing: border-box; min-height: 0; overflow-y: auto; border-radius: 4px; background: #FFFFFF; border: 1px solid rgba(var(--c-dark-rgb), 0.14); box-shadow: 0 4px 16px rgba(var(--c-dark-rgb), 0.05); }
+.st-tabs, .st-card { box-sizing: border-box; min-height: 0; overflow-y: auto; border-radius: 4px; background: var(--c-card); border: 1px solid rgba(var(--c-text-rgb), 0.14); box-shadow: 0 4px 16px rgba(var(--c-dark-rgb), 0.05); }
 .st-tabs { display: flex; flex-direction: column; gap: 6px; padding: 12px; }
-.st-panel { margin: 0; padding: 24px; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.st-card { display: flex; flex-direction: column; }
+.st-panel { flex: 1 0 auto; box-sizing: border-box; margin: 0; padding: 24px; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 .st-panel:disabled button, .st-panel:disabled label { cursor: not-allowed !important; opacity: 0.6 !important; }
 .st-tab { background-color: transparent; }
-.st-tab:hover { background-color: rgba(var(--c-dark-rgb), 0.06); }
+.st-tab:hover { background-color: rgba(var(--c-text-rgb), 0.06); }
 @media (max-width: 1240px) {
   .st-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .st-tabs { flex-direction: row; flex-wrap: wrap; }
@@ -65,7 +68,7 @@ function Settings() {
                     borderRadius: 4,
                     textAlign: 'left',
                     backgroundColor: selected ? 'var(--c-main)' : undefined,
-                    color: selected ? '#FFFFFF' : 'var(--c-dark)',
+                    color: selected ? 'var(--c-button-ink)' : 'var(--c-text)',
                     fontSize: 14,
                     fontWeight: 600,
                     cursor: 'pointer',

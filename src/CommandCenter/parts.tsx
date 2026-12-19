@@ -41,7 +41,7 @@ export function Card({ title, subtitle, right, children, style, delay = 0, dark 
         animationDelay: `${delay}s`,
         padding: 20,
         borderRadius: 14,
-        backgroundColor: dark ? 'rgba(255,255,255,.05)' : '#FFFFFF',
+        backgroundColor: dark ? 'rgba(255,255,255,.05)' : 'var(--c-card)',
         border: `1px solid ${dark ? 'rgba(255,255,255,.1)' : T.border}`,
         boxShadow: dark ? 'none' : '0 2px 10px rgba(var(--c-dark-rgb),.05)',
         minWidth: 0,
@@ -134,7 +134,7 @@ export function QuickActions({ dark = false }: { dark?: boolean }) {
             fontWeight: 600,
             textDecoration: 'none',
             color: i === 0 ? '#FFFFFF' : dark ? '#FFFFFF' : T.brown,
-            backgroundColor: i === 0 ? T.orange : dark ? 'rgba(255,255,255,.1)' : '#FFFFFF',
+            backgroundColor: i === 0 ? T.orange : dark ? 'rgba(255,255,255,.1)' : 'var(--c-card)',
             border: i === 0 ? 'none' : `1px solid ${dark ? 'rgba(255,255,255,.15)' : T.border}`,
           }}
         >
@@ -148,7 +148,7 @@ export function QuickActions({ dark = false }: { dark?: boolean }) {
 
 export function AiBadge({ size = 44 }: { size?: number }) {
   return (
-    <span style={{ width: size, height: size, flexShrink: 0, borderRadius: size / 3.5, backgroundImage: `linear-gradient(135deg, ${T.brown}, ${T.brown2})`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 14px rgba(var(--c-dark-rgb),.25)' }}>
+    <span style={{ width: size, height: size, flexShrink: 0, borderRadius: size / 3.5, backgroundImage: `linear-gradient(135deg, var(--c-dark), ${T.brown2})`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 14px rgba(var(--c-dark-rgb),.25)' }}>
       <AiIcon size={Math.round(size * 0.6)} />
     </span>
   )

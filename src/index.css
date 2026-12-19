@@ -17,6 +17,25 @@ button {
   font: inherit;
 }
 
+/* Text fields with own colors from Settings. .c-field is a box around a field that has no border itself. */
+[data-own-field] :is(input:not([type="checkbox"], [type="radio"], [type="color"], [type="range"], [type="file"]), textarea, select, [aria-haspopup="listbox"], .c-field) {
+  background-color: var(--c-field) !important;
+  color: var(--c-field-ink) !important;
+}
+
+[data-own-field] :is(input, textarea)::placeholder {
+  color: var(--c-field-ink);
+  opacity: 0.6;
+}
+
+[data-own-field-line] :is(input:not([type="checkbox"], [type="radio"], [type="color"], [type="range"], [type="file"], [aria-invalid="true"]), textarea, select, [aria-haspopup="listbox"], .c-field) {
+  border-color: var(--c-field-line) !important;
+}
+
+[data-own-field] .c-field :is(input, textarea) {
+  background-color: transparent !important;
+}
+
 /* Tabbar logo rain on the left side */
 @keyframes logo-rain {
   from {
