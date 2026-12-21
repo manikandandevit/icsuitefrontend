@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { agentActionApi, type AgentActionItem, type AgentUser } from '../../api/agentApi'
 import { getStoredUser } from '../../api/authApi'
 import DueDate from '../../components/DueDate'
+import Dropdown from '../../components/Dropdown'
 import { toast } from '../../components/Toast'
 import { C, Icons } from './chatShared'
 
@@ -140,37 +141,17 @@ export function AssignWorkModal({
           </button>
         </div>
 
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
           <span style={{ fontSize: 12, fontWeight: 600, color: C.brown }}>Assign To (Agent Access Users)</span>
-          <select
+          <Dropdown
+            label="Assign To"
             value={assignedTo}
-            onChange={(e) => setAssignedTo(e.target.value)}
+            options={assignees.map((u) => ({ value: u.id, label: u.userName || u.email, hint: u.id === currentUser?.id ? '(You)' : u.email }))}
+            placeholder={loadingUsers ? 'Loading users...' : assignees.length === 0 ? 'No accessible users found' : 'Select a user'}
+            onChange={setAssignedTo}
             disabled={loadingUsers || assignees.length === 0}
-            required
-            style={{
-              height: 38,
-              padding: '0 10px',
-              borderRadius: 8,
-              border: `1px solid ${C.border}`,
-              fontSize: 13,
-              color: C.brown,
-              backgroundColor: 'var(--c-card)',
-              outline: 'none',
-            }}
-          >
-            {loadingUsers ? (
-              <option value="">Loading users...</option>
-            ) : assignees.length === 0 ? (
-              <option value="">No accessible users found</option>
-            ) : (
-              assignees.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.userName || u.email} {u.id === currentUser?.id ? '(You)' : `(${u.email})`}
-                </option>
-              ))
-            )}
-          </select>
-        </label>
+          />
+        </div>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
           <span style={{ fontSize: 12, fontWeight: 600, color: C.brown }}>Task Title</span>

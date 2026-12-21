@@ -50,7 +50,7 @@ function CapabilityModal({ capability, usedNames, onSave, onDelete, onClose }: P
 
   return (
     <Modal
-      title={capability ? 'Edit Capability' : 'Create Capability'}
+      title={capability ? 'Edit Skill' : 'Create Skill'}
       onClose={onClose}
       width={520}
       footer={
@@ -71,7 +71,7 @@ function CapabilityModal({ capability, usedNames, onSave, onDelete, onClose }: P
     >
       <form id="capability-form" onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <label style={label}>
-          <span>Capability Name{star}</span>
+          <span>Skill Name{star}</span>
           <input className="ca-input" autoFocus style={input} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="e.g. Supplier check" />
           {isUsed && <span style={{ fontSize: 12, fontWeight: 500, color: '#C62828' }}>This name is already used</span>}
         </label>
@@ -93,7 +93,7 @@ function CapabilityModal({ capability, usedNames, onSave, onDelete, onClose }: P
           <span style={{ fontSize: 12, fontWeight: 400, color: MUTED }}>What it is for and when to use it.</span>
         </label>
         <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: MUTED }}>
-          It can read this agent&apos;s sources. If the purpose needs tasks, emails, reports or calculations, also select that capability in the list.
+          It can read this agent&apos;s sources. If the purpose needs tasks, emails, reports or calculations, also select that skill in the list.
         </p>
       </form>
     </Modal>

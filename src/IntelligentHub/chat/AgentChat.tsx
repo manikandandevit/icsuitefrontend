@@ -115,7 +115,7 @@ function AgentChat() {
   const ruleProblems = !agent
     ? []
     : [
-        !can('automate_workflows') && 'These rules are not used: turn on the "Automate workflows" capability in Settings.',
+        !can('automate_workflows') && 'These rules are not used: turn on the "Automate workflows" skill in Settings.',
         !agent.isActive && 'This agent is inactive, so it does not run by itself.',
         agent.isActive && !nextRunAt && 'The rules are only checked when someone clicks Run Agent. To check them by themselves, set "Run automatically" in Settings.',
         overview?.emailReady === false && 'Emails cannot be sent yet: SMTP_USER and SMTP_PASS are missing on the server.',
@@ -473,7 +473,7 @@ function AgentChat() {
 
                   {/* Capabilities */}
                   <div style={{ padding: 18, borderRadius: 12, border: `1px solid ${BORDER}`, backgroundColor: 'var(--c-card)', boxShadow: '0 4px 14px rgba(var(--c-dark-rgb), 0.04)' }}>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: NAVY, marginBottom: 10 }}>Enabled Capabilities</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: NAVY, marginBottom: 10 }}>Enabled Skills</div>
                     {agent?.capabilities?.length ? (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                         {agent.capabilities.map((c) => (
@@ -483,7 +483,7 @@ function AgentChat() {
                         ))}
                       </div>
                     ) : (
-                      <span style={{ fontSize: 12, color: MUTED }}>Default Q&A capabilities</span>
+                      <span style={{ fontSize: 12, color: MUTED }}>Default Q&A skills</span>
                     )}
                   </div>
 
@@ -928,7 +928,7 @@ function AgentChat() {
                 <div><strong>Document Folders:</strong> {agent.folders?.length ? agent.folders.map((f) => f.name).join(', ') : 'None'}</div>
                 <div><strong>Custom APIs:</strong> {agent.customApis.length ? agent.customApis.map((a) => a.name).join(', ') : 'None'}</div>
                 <div>
-                  <strong>Capabilities:</strong>{' '}
+                  <strong>Skills:</strong>{' '}
                   {agent.capabilities?.length ? agent.capabilities.map((c) => capabilityName(agent, c)).join(', ') : 'All'}
                 </div>
                 <div>

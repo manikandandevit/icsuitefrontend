@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import AppLayout from '../Layout/AppLayout'
 import { toast } from '../components/Toast'
 import { agentApi, type AgentItem, type AgentUser, type CustomCapability } from '../api/agentApi'
+import { Modal } from './AgentModals'
 import CapabilityModal from './CapabilityModal'
 import ScheduleFields from './ScheduleFields'
 import { newSchedule, scheduleText } from './schedule'
@@ -20,7 +21,7 @@ const ORANGE = 'var(--c-accent)'
 const MUTED = 'rgba(var(--c-text-rgb), 0.6)'
 const BORDER = 'rgba(var(--c-text-rgb), 0.15)'
 
-const STEPS = ['Agent Details', 'Connect Sources', 'Capabilities', 'Configuration', 'Review & Submit']
+const STEPS = ['Agent Details', 'Connect Sources', 'Skills', 'Configuration', 'Review & Submit']
 
 const CAPABILITY_OPTIONS = [
   { id: 'retrieve_information', title: 'Retrieve information', desc: 'Search connected knowledge sources' },
@@ -55,6 +56,8 @@ const css = `
 .ca-in { animation: ca-in .35s cubic-bezier(.2,.7,.2,1); }
 .ca-input:focus { border-color: ${ORANGE} !important; box-shadow: 0 0 0 3px rgba(var(--c-accent-soft-rgb),.15); }
 .ca-row { transition: background-color .15s, border-color .15s; }
+.ca-icon { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+.ca-icon:hover { background: rgba(var(--c-text-rgb), 0.08); }
 .ca-row:hover { background-color: rgba(var(--c-main-rgb), 0.08); }
 @media (prefers-reduced-motion: reduce) { .ca-in { animation: none; } }
 `
@@ -349,6 +352,8 @@ function CreateAgent() {
   const [customCapabilities, setCustomCapabilities] = useState<CustomCapability[]>([])
   // The capability open in the popup: 'new', one to change, or null when it is closed
   const [capabilityForm, setCapabilityForm] = useState<CustomCapability | 'new' | null>(null)
+  // The skill waiting for the user to confirm its deletion
+  const [skillToDelete, setSkillToDelete] = useState<CustomCapability | null>(null)
   const [purpose, setPurpose] = useState('')
   const [control, setControl] = useState('')
   const [executionMode, setExecutionMode] = useState<'on_demand' | 'autonomous' | 'hybrid'>('hybrid')
@@ -456,7 +461,7 @@ function CreateAgent() {
       if (totalPicked === 0) return 'Select at least one knowledge source'
     }
     if (s === 2) {
-      if (capabilities.length === 0) return 'Select at least one capability'
+      if (capabilities.length === 0) return 'Select at least one skill'
       if (executionMode === 'autonomous' && schedule.every === 'off') return 'Select when the autonomous agent runs'
     }
     if (s === 3 && totalPicked === 0) return 'Select at least one knowledge source'
@@ -837,6 +842,7 @@ function CreateAgent() {
     setCustomCapabilities((list) => list.filter((c) => c.key !== key))
     setCapabilities((list) => list.filter((id) => id !== key))
     setCapabilityForm(null)
+    setSkillToDelete(null)
   }
 
   const stepCapabilities = (
@@ -851,15 +857,15 @@ function CreateAgent() {
                 onClick={() => setCapabilityForm('new')}
                 style={{ height: 36, padding: '0 16px', borderRadius: 6, border: 'none', fontSize: 13, fontWeight: 600, cursor: 'pointer', backgroundColor: 'var(--c-button)', color: 'var(--c-button-ink)' }}
               >
-                + Create Capability
+                + Create Skill
               </button>
             )
           }
         >
-          Agent Capabilities
+          Agent Skills
         </SectionTitle>
         <span style={{ fontSize: 12, color: MUTED, marginTop: -6 }}>
-          Configure the intelligence and operational capabilities of your AI Agent.
+          Configure the intelligence and operational skills of your AI Agent.
         </span>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {allCapabilities.map((cap) => {
@@ -877,7 +883,7 @@ function CreateAgent() {
                     display: 'flex',
                     alignItems: 'center',
                     gap: 12,
-                    padding: cap.custom && !viewOnly ? '12px 58px 12px 14px' : '12px 14px',
+                    padding: cap.custom && !viewOnly ? '12px 76px 12px 14px' : '12px 14px',
                     borderRadius: 8,
                     textAlign: 'left',
                     cursor: 'pointer',
@@ -912,14 +918,22 @@ function CreateAgent() {
                   </span>
                 </button>
                 {cap.custom && !viewOnly && (
-                  <button
-                    type="button"
-                    aria-label={`Edit ${cap.title}`}
-                    onClick={() => setCapabilityForm(cap.custom || null)}
-                    style={{ position: 'absolute', top: 10, right: 10, border: 'none', background: 'transparent', padding: 4, fontSize: 12, fontWeight: 600, color: 'var(--c-main)', cursor: 'pointer' }}
-                  >
-                    Edit
-                  </button>
+                  <span style={{ position: 'absolute', top: '50%', right: 10, transform: 'translateY(-50%)', display: 'flex', gap: 4 }}>
+                    <button type="button" className="ca-icon" aria-label={`Edit ${cap.title}`} title="Edit" onClick={() => setCapabilityForm(cap.custom || null)} style={{ color: 'var(--c-main)' }}>
+                      <svg viewBox="0 0 24 24" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                      </svg>
+                    </button>
+                    <button type="button" className="ca-icon" aria-label={`Delete ${cap.title}`} title="Delete" onClick={() => setSkillToDelete(cap.custom || null)} style={{ color: '#C62828' }}>
+                      <svg viewBox="0 0 24 24" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4h8v2" />
+                        <path d="M19 6l-1 14H6L5 6" />
+                        <path d="M10 11v6M14 11v6" />
+                      </svg>
+                    </button>
+                  </span>
                 )}
               </div>
             )
@@ -1083,7 +1097,7 @@ function CreateAgent() {
       {reviewRow('Instructions', instructions || '-')}
       {reviewRow('Knowledge Sources', selectedGroups(false))}
       {reviewRow(
-        'Capabilities',
+        'Skills',
         capabilities.length > 0
           ? capabilities
               .map((id) => allCapabilities.find((c) => c.id === id)?.title || id)
@@ -1187,6 +1201,27 @@ function CreateAgent() {
           </div>
         </div>
       </div>
+      {skillToDelete && (
+        <Modal
+          title="Delete skill"
+          onClose={() => setSkillToDelete(null)}
+          width={420}
+          footer={
+            <>
+              <button type="button" onClick={() => setSkillToDelete(null)} style={{ ...btn, height: 38, border: `1px solid ${BORDER}`, backgroundColor: 'var(--c-card)', color: BROWN }}>
+                Cancel
+              </button>
+              <button type="button" onClick={() => deleteCapability(skillToDelete.key)} style={{ ...btn, height: 38, border: 'none', backgroundColor: '#C62828', color: '#FFFFFF' }}>
+                Delete
+              </button>
+            </>
+          }
+        >
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: BROWN }}>
+            Delete the skill <strong>{skillToDelete.name}</strong>? It is removed from this agent when you save the agent.
+          </p>
+        </Modal>
+      )}
       {capabilityForm && (
         <CapabilityModal
           capability={capabilityForm === 'new' ? null : capabilityForm}
