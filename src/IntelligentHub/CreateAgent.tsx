@@ -1093,7 +1093,7 @@ function CreateAgent() {
       {customCapabilities
         .filter((c) => capabilities.includes(c.key))
         .map((c) => (
-          <div key={c.key}>{reviewRow(`Rule: ${c.name}`, c.rule)}</div>
+          <div key={c.key}>{reviewRow(`Purpose: ${c.name}`, c.rule)}</div>
         ))}
       {reviewRow('Purpose', purpose || '-')}
       {reviewRow('Control', control || '-')}

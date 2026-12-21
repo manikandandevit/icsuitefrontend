@@ -86,7 +86,7 @@ function Available({ model, money }: { model: PremiumModel; money: number }) {
         <i />
       </div>
       <div style={{ marginTop: 6, fontSize: 12, lineHeight: 1.5, color: MUTED }}>
-        {tokensFor(money, model.input)} input or {tokensFor(money, model.output)} output tokens
+        {tokensFor(money, model.price)} tokens
       </div>
     </div>
   )
@@ -177,10 +177,10 @@ function BuyModal({ model, available, onBought, onClose }: { model: PremiumModel
           <BuyAnimation model={model} done={done} />
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: 22, fontWeight: 700, color: INK, fontVariantNumeric: 'tabular-nums' }}>
-              <CountUp to={Math.round((money / model.input) * 1_000_000)} />
+              <CountUp to={Math.round((money / model.price) * 1_000_000)} />
             </div>
             <div style={{ fontSize: 13, color: MUTED }}>
-              input tokens of {model.name} for {usd.format(money)}
+              tokens of {model.name} for {usd.format(money)}
             </div>
           </div>
           {done && <Available model={model} money={available} />}
@@ -219,14 +219,10 @@ function BuyModal({ model, available, onBought, onClose }: { model: PremiumModel
         </label>
         <div>
           <div style={{ marginBottom: 6, fontSize: 12, color: MUTED }}>You can use it for</div>
-          <dl className="mb-facts" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <dl className="mb-facts" style={{ gridTemplateColumns: '1fr' }}>
             <div>
-              <dt>Input tokens</dt>
-              <dd>{valid ? tokensFor(money, model.input) : '-'}</dd>
-            </div>
-            <div>
-              <dt>or output tokens</dt>
-              <dd>{valid ? tokensFor(money, model.output) : '-'}</dd>
+              <dt>Total tokens</dt>
+              <dd>{valid ? tokensFor(money, model.price) : '-'}</dd>
             </div>
           </dl>
         </div>
@@ -245,7 +241,7 @@ function ModelBuyTab() {
       <style>{css}</style>
       <div>
         <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: INK }}>Premium Models</h2>
-        <p style={{ margin: '4px 0 0', fontSize: 13, color: MUTED }}>Input and output prices are for 1 million tokens. These are example prices.</p>
+        <p style={{ margin: '4px 0 0', fontSize: 13, color: MUTED }}>Prices are for 1 million tokens, input and output together. These are example prices.</p>
       </div>
 
       <div className="mb-grid">
@@ -253,14 +249,10 @@ function ModelBuyTab() {
           <article key={m.name} className="mb-card">
             <ModelTitle model={m} />
             <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: MUTED }}>{m.about}</p>
-            <dl className="mb-facts" style={{ marginTop: 'auto' }}>
+            <dl className="mb-facts" style={{ marginTop: 'auto', gridTemplateColumns: '1fr 1fr' }}>
               <div>
-                <dt>Input</dt>
-                <dd>{usd.format(m.input)}</dd>
-              </div>
-              <div>
-                <dt>Output</dt>
-                <dd>{usd.format(m.output)}</dd>
+                <dt>Total tokens / 1M</dt>
+                <dd>{usd.format(m.price)}</dd>
               </div>
               <div>
                 <dt>Context</dt>
@@ -271,7 +263,7 @@ function ModelBuyTab() {
               <Available key={balance[m.name]} model={m} money={balance[m.name]} />
             ) : (
               <div style={{ minHeight: 56, fontSize: 12, lineHeight: 1.5, color: MUTED }}>
-                <strong style={{ color: INK }}>$1</strong> gives {tokensFor(1, m.input)} input or {tokensFor(1, m.output)} output tokens
+                <strong style={{ color: INK }}>$1</strong> gives {tokensFor(1, m.price)} tokens
               </div>
             )}
             <button type="button" className="mb-buy" aria-label={`Buy ${m.name}`} onClick={() => setBuying(m)}>

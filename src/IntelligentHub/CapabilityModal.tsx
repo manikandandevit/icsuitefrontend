@@ -76,7 +76,7 @@ function CapabilityModal({ capability, usedNames, onSave, onDelete, onClose }: P
           {isUsed && <span style={{ fontSize: 12, fontWeight: 500, color: '#C62828' }}>This name is already used</span>}
         </label>
         <label style={label}>
-          <span>Rule{star}</span>
+          <span>Purpose{star}</span>
           <textarea
             className="ca-input"
             style={{ ...input, minHeight: 120, resize: 'vertical', lineHeight: 1.5 }}
@@ -93,7 +93,7 @@ function CapabilityModal({ capability, usedNames, onSave, onDelete, onClose }: P
           <span style={{ fontSize: 12, fontWeight: 400, color: MUTED }}>What it is for and when to use it.</span>
         </label>
         <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: MUTED }}>
-          It can read this agent&apos;s sources. If the rule needs tasks, emails, reports or calculations, also select that capability in the list.
+          It can read this agent&apos;s sources. If the purpose needs tasks, emails, reports or calculations, also select that capability in the list.
         </p>
       </form>
     </Modal>
