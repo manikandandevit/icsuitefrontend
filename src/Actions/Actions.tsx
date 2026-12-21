@@ -32,7 +32,7 @@ const STATUSES = [
 
 const nameOf = (user: AgentUser | null) => user?.userName || user?.email || 'Deleted user'
 
-// Work assigned in all agents, and the approver reviews of new agents. This page is only for reading.
+// Work assigned in all agents. This page is only for reading.
 function Actions() {
   const [agents, setAgents] = useState<{ id: string; name: string }[]>([])
   const [actions, setActions] = useState<AgentActionRow[]>([])
@@ -57,19 +57,19 @@ function Actions() {
   }, [])
 
   const agentOptions = [{ value: ALL, label: 'All agents' }, ...agents.map((a) => ({ value: a.id, label: a.name }))]
-  // Everyone who has work assigned to them
+  // Everyone who assigned work or has work assigned to them
   const userOptions = useMemo(() => {
-    const users = new Map(actions.flatMap((a) => (a.assignedTo ? [[a.assignedTo.id, nameOf(a.assignedTo)] as const] : [])))
+    const users = new Map(actions.flatMap((a) => [a.assignedBy, a.assignedTo].flatMap((u) => (u ? [[u.id, nameOf(u)] as const] : []))))
     const sorted = [...users].sort((a, b) => a[1].localeCompare(b[1]))
     return [{ value: ALL, label: 'All users' }, ...sorted.map(([value, label]) => ({ value, label }))]
   }, [actions])
 
   // The cards follow the agent and user filter
-  const inScope = actions.filter((a) => (agentId === ALL || a.agentId === agentId) && (userId === ALL || a.assignedTo?.id === userId))
+  const inScope = actions.filter((a) => (agentId === ALL || a.agentId === agentId) && (userId === ALL || a.assignedTo?.id === userId || a.assignedBy?.id === userId))
   const pending = inScope.filter((a) => a.status === 'pending').length
   const stats = [
     { label: 'Total Agents', value: agents.length, hint: 'Agents you can see', accent: 'var(--c-dark-2)', icon: <StatIcon d={ICONS.robot} color="var(--c-dark-2)" /> },
-    { label: 'Total Actions', value: inScope.length, hint: 'Work and approver reviews', accent: 'var(--c-main)', icon: <StatIcon d={ICONS.list} color="var(--c-main)" /> },
+    { label: 'Total Actions', value: inScope.length, hint: 'Assigned work', accent: 'var(--c-main)', icon: <StatIcon d={ICONS.list} color="var(--c-main)" /> },
     { label: 'Pending', value: pending, hint: 'Not done yet', accent: '#D97706', icon: <StatIcon d={ICONS.clock} color="#B45309" /> },
     { label: 'Completed', value: inScope.length - pending, hint: 'Done', accent: '#2E7D32', icon: <StatIcon d={ICONS.check} color="#2E7D32" /> },
   ]
@@ -82,7 +82,16 @@ function Actions() {
   const rows = shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
   const message = loading
     ? 'Loading actions...'
-    : error || (actions.length === 0 ? 'No actions yet. Assigned work and approver reviews appear here.' : shown.length === 0 ? 'No actions match your search or filter.' : '')
+    : error || (actions.length === 0 ? 'No actions yet. Work assigned in agents appears here.' : shown.length === 0 ? 'No actions match your search or filter.' : '')
+
+  const filtered = search.trim() !== '' || agentId !== ALL || userId !== ALL || status !== ALL
+  const clearFilters = () => {
+    setSearch('')
+    setAgentId(ALL)
+    setUserId(ALL)
+    setStatus(ALL)
+    setPage(1)
+  }
 
   // A new search or filter starts on the first page
   const change = (set: (value: string) => void) => (value: string) => {
@@ -113,8 +122,13 @@ function Actions() {
               />
             </label>
             <Dropdown label="Filter by agent" value={agentId} options={agentOptions} onChange={change(setAgentId)} style={{ width: 200 }} />
-            <Dropdown label="Filter by assigned user" value={userId} options={userOptions} onChange={change(setUserId)} style={{ width: 170 }} />
+            <Dropdown label="Filter by user" value={userId} options={userOptions} onChange={change(setUserId)} style={{ width: 170 }} />
             <Dropdown label="Filter by status" value={status} options={STATUSES} onChange={change(setStatus)} style={{ width: 140 }} />
+            {filtered && (
+              <button type="button" onClick={clearFilters} style={{ ...button, height: 38, border: 0, background: 'transparent', color: 'var(--c-main)' }}>
+                Clear
+              </button>
+            )}
           </div>
 
           <div style={{ flexShrink: 0, overflowX: 'auto', marginBottom: -1, borderBottom: BORDER }}>

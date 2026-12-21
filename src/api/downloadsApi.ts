@@ -4,6 +4,8 @@ import { toast } from '../components/Toast'
 
 export type DownloadItem = {
   id: string
+  /** Who downloaded it. Superadmins see the reports of every user. */
+  user?: { id: string; userName: string }
   kind: 'document' | 'attachment' | 'file'
   title: string
   type: string

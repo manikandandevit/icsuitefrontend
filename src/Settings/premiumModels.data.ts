@@ -22,5 +22,11 @@ export const PREMIUM_MODELS: PremiumModel[] = [
   { name: 'DeepSeek V4.1 Flash', company: 'DeepSeek', icon: 'deepseek', about: 'Low-cost model for coding agents.', context: 1048576, price: 0.18 },
 ]
 
+// What we sell for: the price plus this part of it (0.5 = 50% more)
+export const SELLING_MARKUP = 0.5
+
+/** Selling price for 1 million tokens */
+export const sellingPrice = (model: PremiumModel) => Math.round(model.price * (1 + SELLING_MARKUP) * 1000) / 1000
+
 // Amounts offered in the Buy window, in US dollars
 export const BUY_AMOUNTS = [1, 5, 10, 25]

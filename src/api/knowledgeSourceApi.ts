@@ -12,6 +12,7 @@ export type KnowledgeProvider =
   | 'google_earth_engine'
   | 'acra'
   | 'crif_bizinsights'
+  | 'workday'
 
 export type ProviderStatus = {
   connected: boolean
@@ -88,7 +89,7 @@ export const knowledgeSourceApi = {
     })
   },
 
-  connectDemo(provider: 'acra' | 'crif_bizinsights') {
+  connectDemo(provider: 'acra' | 'crif_bizinsights' | 'workday') {
     return apiFetch<{ provider: string; connected: boolean; connectedEmail: string }>(
       `/api/knowledge-source/demo/${provider}/connect`,
       { method: 'POST' }

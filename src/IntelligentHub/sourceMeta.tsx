@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { CustomApiIcon, GoogleDriveIcon, GoogleSlidesIcon, InternalDocsIcon, WeatherIcon } from '../KnowledgeSource/brandIcons'
 
 // Generic pin icon for Google Maps style APIs that have no brand icon here
@@ -22,6 +22,24 @@ const AcraIcon = ({ size }: { size: number }) => (
     <path d="M32 35v-4M35 35v-7M38 35v-9" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" />
   </svg>
 )
+
+// Workday's own logo, from public/workday-icon.png. Until that file is added, a generic HR icon shows.
+export function WorkdayIcon({ size }: { size: number }) {
+  const [missing, setMissing] = useState(false)
+  if (!missing) {
+    return <img src="/workday-icon.png" alt="" width={size} height={size} onError={() => setMissing(true)} style={{ objectFit: 'contain' }} />
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="18" cy="17" r="6" fill="#F59E0B" />
+      <path d="M7 37c0-6.6 4.9-11 11-11s11 4.4 11 11v2H7v-2Z" fill="#F59E0B" />
+      <rect x="27" y="22" width="15" height="15" rx="2.5" fill="var(--c-card)" stroke="var(--c-main)" strokeWidth="2" />
+      <path d="M27 27h15" stroke="var(--c-main)" strokeWidth="2" />
+      <path d="M31 20v4M38 20v4" stroke="var(--c-main)" strokeWidth="2" strokeLinecap="round" />
+      <path d="m31 32 2.5 2.5L38 30" fill="none" stroke="#16A34A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
 
 const CrifIcon = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
@@ -47,6 +65,7 @@ export const CONNECTOR_META: Record<string, { label: string; icon: (size: number
   google_earth_engine: { label: 'Google Earth Engine', icon: (s) => <MapApiIcon size={s} /> },
   acra: { label: 'ACRA', icon: (s) => <AcraIcon size={s} /> },
   crif_bizinsights: { label: 'CRIF BizInsights', icon: (s) => <CrifIcon size={s} /> },
+  workday: { label: 'Workday', icon: (s) => <WorkdayIcon size={s} /> },
 }
 
 export const connectorLabel = (id: string) => CONNECTOR_META[id]?.label ?? id

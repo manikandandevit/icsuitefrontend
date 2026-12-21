@@ -12,6 +12,7 @@ import {
 import { toast } from '../components/Toast'
 import KnowledgeSourceBanner from './banners/BannerOption1'
 import EmptyState from '../components/EmptyState'
+import { WorkdayIcon } from '../IntelligentHub/sourceMeta'
 
 const BROWN = 'var(--c-text)'
 
@@ -244,17 +245,19 @@ function KnowledgeSource() {
     }
   }
 
-  const handleDemoConnect = async (provider: 'acra' | 'crif_bizinsights') => {
+  const handleDemoConnect = async (provider: 'acra' | 'crif_bizinsights' | 'workday') => {
     setBusyProvider(provider)
     try {
       await knowledgeSourceApi.connectDemo(provider)
       await loadStatus()
       setConnectSuccessModal({
-        title: provider === 'acra' ? 'ACRA Connected' : 'CRIF BizInsights Connected',
+        title: provider === 'acra' ? 'ACRA Connected' : provider === 'workday' ? 'Workday Connected' : 'CRIF BizInsights Connected',
         subtitle:
           provider === 'acra'
             ? 'Singapore company profile & XBRL financial data source is ready.'
-            : 'ACRA profile, credit score & risk analytics source is ready.',
+            : provider === 'workday'
+              ? 'Workday HR, employee and payroll source is ready (demo).'
+              : 'ACRA profile, credit score & risk analytics source is ready.',
       })
       window.setTimeout(() => {
         setConnectSuccessModal(null)
@@ -744,6 +747,66 @@ function KnowledgeSource() {
               </button>
             </div>
           </div>
+
+          {/* Workday Card (demo connection) */}
+          {(() => {
+            const connected = Boolean(status?.workday?.connected)
+            const busy = busyProvider === 'workday'
+            return (
+              <div style={{ backgroundColor: 'var(--c-card)', border: '1px solid rgba(var(--c-text-rgb), 0.14)', borderRadius: 8, padding: 22, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: '0 2px 8px rgba(var(--c-dark-rgb), 0.05)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{ width: 56, height: 56, borderRadius: 10, backgroundColor: 'rgba(245, 158, 11, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <WorkdayIcon size={40} />
+                  </div>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 600, color: connected ? '#2E7D32' : 'rgba(var(--c-text-rgb), 0.6)', backgroundColor: connected ? 'rgba(46, 125, 50, 0.1)' : 'rgba(var(--c-text-rgb), 0.07)' }}>
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'currentColor' }} />
+                    {loading ? 'Checking...' : connected ? 'Connected' : 'Not Connected'}
+                  </span>
+                </div>
+
+                <div>
+                  <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: BROWN }}>Workday</h2>
+                  <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--c-text-rgb), 0.7)' }}>
+                    Connect Workday HR data: employees, leave, attendance and payroll.
+                  </p>
+                </div>
+
+                <div style={{ marginTop: 'auto', display: 'flex', gap: 8 }}>
+                  {!connected ? (
+                    canAdd && (
+                      <button
+                        type="button"
+                        disabled={busy || loading}
+                        onClick={() => handleDemoConnect('workday')}
+                        style={{ flex: 1, height: 36, borderRadius: 4, border: 0, backgroundColor: 'var(--c-button)', color: 'var(--c-button-ink)', fontSize: 13, fontWeight: 600, cursor: busy ? 'wait' : 'pointer', opacity: busy || loading ? 0.65 : 1 }}
+                      >
+                        {busy ? 'Connecting...' : 'Connect'}
+                      </button>
+                    )
+                  ) : (
+                    <>
+                      <div style={{ flex: 1, height: 36, borderRadius: 4, backgroundColor: 'rgba(46, 125, 50, 0.1)', border: '1px solid rgba(46, 125, 50, 0.35)', color: '#2E7D32', fontSize: 13, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        Connected
+                      </div>
+                      {canDelete && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleDisconnect('workday')}
+                          style={{ height: 36, padding: '0 12px', borderRadius: 4, border: '1px solid rgba(198, 40, 40, 0.45)', backgroundColor: 'var(--c-card)', color: '#C62828', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                        >
+                          Disconnect
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            )
+          })()}
 
           {/* ACRA Card */}
           {(() => {

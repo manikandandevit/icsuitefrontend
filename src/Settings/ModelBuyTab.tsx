@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Modal } from '../IntelligentHub/AgentModals'
-import { BUY_AMOUNTS, PREMIUM_MODELS, type PremiumModel } from './premiumModels.data'
+import { BUY_AMOUNTS, PREMIUM_MODELS, SELLING_MARKUP, sellingPrice, type PremiumModel } from './premiumModels.data'
 
 const INK = 'var(--c-text)'
 const MUTED = 'rgba(var(--c-text-rgb), 0.68)'
@@ -21,6 +21,10 @@ const css = `
 .mb-facts div + div { border-left: 1px solid rgba(var(--c-text-rgb), 0.12); }
 .mb-facts dt { font-size: 11px; color: ${MUTED}; }
 .mb-facts dd { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: ${INK}; }
+.mb-tags { margin: auto 0 0; border-top: 1px solid rgba(var(--c-text-rgb), 0.12); }
+.mb-tags div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(var(--c-text-rgb), 0.12); font-size: 13px; }
+.mb-tags dt { color: ${MUTED}; }
+.mb-tags dd { margin: 0; font-weight: 600; color: ${INK}; white-space: nowrap; }
 .mb-buy { flex: none; height: 34px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--c-main); color: var(--c-button-ink); font-size: 13px; font-weight: 600; cursor: pointer; }
 .mb-buy:hover { background: var(--c-main-strong); }
 .mb-buy:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -86,7 +90,7 @@ function Available({ model, money }: { model: PremiumModel; money: number }) {
         <i />
       </div>
       <div style={{ marginTop: 6, fontSize: 12, lineHeight: 1.5, color: MUTED }}>
-        {tokensFor(money, model.price)} tokens
+        {tokensFor(money, sellingPrice(model))} tokens
       </div>
     </div>
   )
@@ -177,7 +181,7 @@ function BuyModal({ model, available, onBought, onClose }: { model: PremiumModel
           <BuyAnimation model={model} done={done} />
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: 22, fontWeight: 700, color: INK, fontVariantNumeric: 'tabular-nums' }}>
-              <CountUp to={Math.round((money / model.price) * 1_000_000)} />
+              <CountUp to={Math.round((money / sellingPrice(model)) * 1_000_000)} />
             </div>
             <div style={{ fontSize: 13, color: MUTED }}>
               tokens of {model.name} for {usd.format(money)}
@@ -222,7 +226,7 @@ function BuyModal({ model, available, onBought, onClose }: { model: PremiumModel
           <dl className="mb-facts" style={{ gridTemplateColumns: '1fr' }}>
             <div>
               <dt>Total tokens</dt>
-              <dd>{valid ? tokensFor(money, model.price) : '-'}</dd>
+              <dd>{valid ? tokensFor(money, sellingPrice(model)) : '-'}</dd>
             </div>
           </dl>
         </div>
@@ -241,7 +245,7 @@ function ModelBuyTab() {
       <style>{css}</style>
       <div>
         <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: INK }}>Premium Models</h2>
-        <p style={{ margin: '4px 0 0', fontSize: 13, color: MUTED }}>Prices are for 1 million tokens, input and output together. These are example prices.</p>
+        <p style={{ margin: '4px 0 0', fontSize: 13, color: MUTED }}>Prices are for 1 million tokens. Selling price is {Math.round(SELLING_MARKUP * 100)}% more than the price.</p>
       </div>
 
       <div className="mb-grid">
@@ -249,23 +253,17 @@ function ModelBuyTab() {
           <article key={m.name} className="mb-card">
             <ModelTitle model={m} />
             <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: MUTED }}>{m.about}</p>
-            <dl className="mb-facts" style={{ marginTop: 'auto', gridTemplateColumns: '1fr 1fr' }}>
+            <dl className="mb-tags">
               <div>
-                <dt>Total tokens / 1M</dt>
-                <dd>{usd.format(m.price)}</dd>
+                <dt>Original price</dt>
+                <dd>{usd.format(m.price)} / 1M tokens</dd>
               </div>
               <div>
-                <dt>Context</dt>
-                <dd>{short.format(m.context)}</dd>
+                <dt>Selling price</dt>
+                <dd>{usd.format(sellingPrice(m))} / 1M tokens</dd>
               </div>
             </dl>
-            {balance[m.name] ? (
-              <Available key={balance[m.name]} model={m} money={balance[m.name]} />
-            ) : (
-              <div style={{ minHeight: 56, fontSize: 12, lineHeight: 1.5, color: MUTED }}>
-                <strong style={{ color: INK }}>$1</strong> gives {tokensFor(1, m.price)} tokens
-              </div>
-            )}
+            {Boolean(balance[m.name]) && <Available key={balance[m.name]} model={m} money={balance[m.name]} />}
             <button type="button" className="mb-buy" aria-label={`Buy ${m.name}`} onClick={() => setBuying(m)}>
               {balance[m.name] ? 'Buy More' : 'Buy Now'}
             </button>

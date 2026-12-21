@@ -29,7 +29,7 @@ const navItems: NavItem[] = [
     icon: 'M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2ZM9 4h2v5l-1-.75L9 9V4Zm9 16H6V4h1v9l3-2.25L13 13V4h5v16Z',
   },
   {
-    label: 'Upload Document',
+    label: 'Documents',
     href: '/knowledge-source/documents',
     moduleKeys: ['upload_document'],
     icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm-1 13v4h-2v-4H8l4-4 4 4h-3Zm0-6V3.5L18.5 9H13Z',

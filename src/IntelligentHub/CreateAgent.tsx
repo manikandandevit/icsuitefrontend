@@ -3,6 +3,8 @@ import AppLayout from '../Layout/AppLayout'
 import { toast } from '../components/Toast'
 import { agentApi, type AgentItem, type AgentUser, type CustomCapability } from '../api/agentApi'
 import { Modal } from './AgentModals'
+import HelpTip from '../components/HelpTip'
+import { SECTION_HELP } from './sourceHelp'
 import CapabilityModal from './CapabilityModal'
 import ScheduleFields from './ScheduleFields'
 import { newSchedule, scheduleText } from './schedule'
@@ -280,10 +282,13 @@ function SourceRow({
   )
 }
 
-function SectionTitle({ children, extra }: { children: ReactNode; extra?: ReactNode }) {
+function SectionTitle({ children, extra, help }: { children: ReactNode; extra?: ReactNode; help?: keyof typeof SECTION_HELP }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-      <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: BROWN }}>{children}</h3>
+      <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 700, color: BROWN }}>
+        {children}
+        {help && <HelpTip {...SECTION_HELP[help]} />}
+      </h3>
       {extra}
     </div>
   )
@@ -600,7 +605,7 @@ function CreateAgent() {
   const stepSources = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <SectionTitle>Connectors</SectionTitle>
+        <SectionTitle help="connectors">Connectors</SectionTitle>
         {connectedConnectors.length === 0 ? (
           emptyNote('No connectors are connected yet.')
         ) : (
@@ -617,6 +622,8 @@ function CreateAgent() {
                     ? 'Singapore Registry & Financials'
                     : id === 'crif_bizinsights'
                       ? 'ACRA Data & Credit Score API'
+                      : id === 'workday'
+                        ? 'HR, employees & payroll (demo)'
                       : info.connectedEmail && info.connectedEmail !== 'Demo Connected'
                         ? `Connected as ${info.connectedEmail}`
                         : 'Connected'
@@ -680,7 +687,7 @@ function CreateAgent() {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <SectionTitle>Document Folders</SectionTitle>
+        <SectionTitle help="folders">Document Folders</SectionTitle>
         {folders.length === 0 ? (
           emptyNote('No folders created yet. Create a folder in Knowledge Source -> Internal Documents.')
         ) : (
@@ -725,7 +732,7 @@ function CreateAgent() {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <SectionTitle>Custom APIs</SectionTitle>
+        <SectionTitle help="apis">Custom APIs</SectionTitle>
         {customApis.length === 0 ? (
           emptyNote('No custom APIs added yet.')
         ) : (
@@ -854,6 +861,7 @@ function CreateAgent() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <SectionTitle
+          help="skills"
           extra={
             !viewOnly &&
             customCapabilities.length < 20 && (
