@@ -888,7 +888,7 @@ function CreateAgent() {
                     display: 'flex',
                     alignItems: 'center',
                     gap: 12,
-                    padding: cap.custom && !viewOnly ? '12px 120px 12px 14px' : '12px 14px',
+                    padding: viewOnly ? '12px 14px' : cap.custom ? '12px 120px 12px 14px' : '12px 56px 12px 14px',
                     borderRadius: 8,
                     textAlign: 'left',
                     cursor: 'pointer',
@@ -920,14 +920,14 @@ function CreateAgent() {
                   <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: BROWN, overflowWrap: 'anywhere' }}>
                       {cap.title}
-                      {cap.custom && !active && (
+                      {!active && !viewOnly && (
                         <span style={{ marginLeft: 8, padding: '1px 8px', borderRadius: 999, fontSize: 11, fontWeight: 600, color: MUTED, backgroundColor: 'rgba(var(--c-text-rgb), 0.08)', whiteSpace: 'nowrap' }}>Disabled</span>
                       )}
                     </span>
                     <span style={{ fontSize: 12, color: MUTED, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{cap.desc}</span>
                   </span>
                 </button>
-                {cap.custom && !viewOnly && (
+                {!viewOnly && (
                   <span style={{ position: 'absolute', top: '50%', right: 10, transform: 'translateY(-50%)', display: 'flex', alignItems: 'center', gap: 4 }}>
                     <button
                       type="button"
@@ -940,6 +940,8 @@ function CreateAgent() {
                     >
                       <i />
                     </button>
+                    {cap.custom && (
+                      <>
                     <button type="button" className="ca-icon" aria-label={`Edit ${cap.title}`} title="Edit" onClick={() => setCapabilityForm(cap.custom || null)} style={{ color: 'var(--c-main)' }}>
                       <svg viewBox="0 0 24 24" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M12 20h9" />
@@ -954,6 +956,8 @@ function CreateAgent() {
                         <path d="M10 11v6M14 11v6" />
                       </svg>
                     </button>
+                      </>
+                    )}
                   </span>
                 )}
               </div>
