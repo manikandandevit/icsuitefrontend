@@ -110,7 +110,11 @@ function ReviewDrawer({ agentId, agentName, onClose, onSent }: Props) {
   useEffect(() => {
     reviewApi
       .list(agentId)
-      .then(setThread)
+      .then((t) => {
+        setThread(t)
+        // Nothing to ask once approved or rejected, so open the history
+        if (!t.canSend && t.stages?.length && (t.stages.some((st) => st.decision === 'rejected') || t.stages.every((st) => st.decision))) setTab('history')
+      })
       .catch((err) => setError(errorText(err)))
     panel.current?.focus()
   }, [agentId])

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import AppLayout from '../Layout/AppLayout'
 import { viewAgentUrl, type AgentApproval, type AgentItem } from '../api/agentApi'
-import { getStoredUser, hasPermission, type AuthUser } from '../api/authApi'
+import { getStoredUser, hasPermission } from '../api/authApi'
 import { approvalApi, type Approver } from '../api/approvalApi'
 import Dropdown from '../components/Dropdown'
 import EmptyState from '../components/EmptyState'
@@ -24,11 +24,10 @@ const button: CSSProperties = { height: 30, padding: '0 12px', borderRadius: 6, 
 
 // Review: this person has to write now (the approver asks, the creator answers).
 // Orange: asked, not answered yet. Filled: read what was written.
-// A creator who is not a superadmin has nothing to open after answering.
-function reviewButtonOf({ approval, ownerId }: AgentItem, user: AuthUser | null) {
+// Shown on every row, also after approval, to read the questions, answers and reasons.
+function reviewButtonOf({ approval }: AgentItem) {
   if (approval.review?.canSend) return { text: 'Review', style: { border: '1px solid var(--c-main)', backgroundColor: 'var(--c-card)', color: 'var(--c-main-ink)' } }
-  if (!approval.review?.count || (ownerId === user?.id && user.typeofUser !== 'superadmin')) return null
-  if (approval.status === 'pending' && approval.review.state === 'asked') {
+  if (approval.status === 'pending' && approval.review?.state === 'asked') {
     return { text: 'Review', style: { border: '1px solid rgba(180, 83, 9, 0.4)', backgroundColor: 'rgba(245, 158, 11, 0.12)', color: '#B45309' } }
   }
   return { text: 'Review', style: { border: '1px solid var(--c-main)', backgroundColor: 'var(--c-main)', color: 'var(--c-button-ink)' } }
@@ -63,6 +62,8 @@ function ApprovalGovernance() {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('All')
   const [page, setPage] = useState(1)
+  // The agent picked in the table, shown in the banner
+  const [selectedId, setSelectedId] = useState('')
   const [reviewing, setReviewing] = useState<AgentItem | null>(null)
 
   const load = useCallback(async () => {
@@ -112,6 +113,8 @@ function ApprovalGovernance() {
     { label: 'Approved', value: count('approved'), hint: 'Ready to open', accent: '#2E7D32', icon: <StatIcon size={19} d={ICONS.check} color="#2E7D32" /> },
     { label: 'Rejected', value: count('rejected'), hint: 'Deleted after 24 hours', accent: '#C62828', icon: <StatIcon size={19} d={ICONS.cross} color="#C62828" /> },
   ]
+  // Latest data of the picked agent, so the banner follows refreshes
+  const selected = agents.find((a) => a.id === selectedId) || null
   const words = search.trim().toLowerCase()
   const shown = agents.filter((a) => {
     if (filter === MINE ? !a.approval.isMyTurn : filter !== 'All' && labelOf(a.approval).text !== filter) return false
@@ -132,7 +135,7 @@ function ApprovalGovernance() {
   return (
     <AppLayout title="Approval & Governance">
       <div style={{ minHeight: '100%', boxSizing: 'border-box', padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <ApproversBanner approvers={approvers} note={loading ? 'Loading...' : error || 'No approvers yet. Add them in Teams & Permission, Approvers Flow. Until then new agents open without approval.'} />
+        <ApproversBanner agent={selected} onClear={() => setSelectedId('')} approvers={approvers} note={loading ? 'Loading...' : error || 'No approvers yet. Add them in Teams & Permission, Approvers Flow. Until then new agents open without approval.'} />
         <StatCards stats={stats} small />
 
         {/* Fills the rest of the page, so the pagination stays at the bottom */}
@@ -177,9 +180,9 @@ function ApprovalGovernance() {
                   const { stage, steps, isMyTurn, deleteAt } = a.approval
                   const isLast = stage === steps.length
                   const [createdOn, createdAt] = formatTime(a.createdAt).split(', ')
-                  const reviewButton = reviewButtonOf(a, user)
+                  const reviewButton = reviewButtonOf(a)
                   return (
-                    <tr key={a.id} style={{ borderTop: BORDER }}>
+                    <tr key={a.id} onClick={() => setSelectedId(a.id === selectedId ? '' : a.id)} aria-selected={a.id === selectedId} style={{ borderTop: BORDER, cursor: 'pointer', backgroundColor: a.id === selectedId ? 'rgba(var(--c-main-rgb), 0.08)' : undefined, boxShadow: a.id === selectedId ? 'inset 3px 0 0 var(--c-main)' : undefined }}>
                       <td style={{ ...cell, minWidth: 150, fontWeight: 600, overflowWrap: 'anywhere' }}>{a.name}</td>
                       <td style={cell}>{a.ownerName || '-'}</td>
                       <td style={{ ...cell, whiteSpace: 'nowrap' }}>
