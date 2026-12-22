@@ -15,10 +15,21 @@ export function labelOf({ status, review }: AgentApproval) {
   return { text: 'Pending', colors: AMBER }
 }
 
+// Name of a step: its lifecycle stage, or "Stage 2" for agents made before stages
+const stepName = (step: AgentApproval['steps'][number] | undefined, index: number) => step?.stage || `Stage ${index + 1}`
+
 // One short label for where the agent is now
 export function ApprovalLabel({ approval }: { approval: AgentApproval }) {
   const { text, colors } = labelOf(approval)
-  return <span style={{ ...colors, padding: '3px 10px', borderRadius: 999, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>{text}</span>
+  const { status, stage, steps } = approval
+  // A waiting agent also says at which lifecycle stage it is
+  const at = status === 'pending' && stage ? stepName(steps[stage - 1], stage - 1) : ''
+  return (
+    <span style={{ display: 'inline-flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
+      <span style={{ ...colors, padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>{text}</span>
+      {at && <span style={{ fontSize: 10, fontWeight: 600, color: 'rgba(var(--c-text-rgb), 0.7)', whiteSpace: 'nowrap' }}>At {at}</span>}
+    </span>
+  )
 }
 
 // One bar per approver (green = approved), then the stage and the person it is about.
@@ -34,7 +45,7 @@ function ApprovalStage({ approval, withLabel }: { approval: AgentApproval; withL
         {steps.map((s, i) => (
           <span
             key={i}
-            title={`${i + 1}. ${s.name}`}
+            title={`${stepName(s, i)}: ${s.name}`}
             style={{ flex: '1 1 0', maxWidth: 28, height: 5, borderRadius: 999, backgroundColor: s.approvedAt ? '#16A34A' : i + 1 === stage ? (rejected ? '#DC2626' : '#F59E0B') : 'rgba(var(--c-text-rgb), 0.14)' }}
           />
         ))}
@@ -44,7 +55,7 @@ function ApprovalStage({ approval, withLabel }: { approval: AgentApproval; withL
           </span>
         )}
       </div>
-      <span style={{ fontSize: 12, fontWeight: 500, color: 'rgba(var(--c-text-rgb), 0.75)' }}>{stage ? `Stage ${stage} · ${who}` : 'All approved'}</span>
+      <span style={{ fontSize: 11, fontWeight: 500, color: 'rgba(var(--c-text-rgb), 0.75)' }}>{stage ? `${stepName(steps[stage - 1], stage - 1)} · ${who}` : 'All approved'}</span>
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import type { RiskLevel } from './riskTierApi'
 import { apiFetch, apiFile } from './authApi'
 import type { ReviewMessage } from './reviewApi'
 import { downloadsApi } from './downloadsApi'
@@ -8,7 +9,8 @@ export type AgentApproval = {
   status: 'pending' | 'approved' | 'rejected'
   /** The stage that is waiting or was rejected, 1 for the first approver. 0 when approved. */
   stage: number
-  steps: { name: string; approvedAt: string | null }[]
+  /** name: the approver. stage: the lifecycle stage they approve, empty for agents made before stages. */
+  steps: { name: string; stage?: string; approvedAt: string | null; reason?: string }[]
   rejectedBy: string
   /** A rejected agent is deleted by itself at this time */
   deleteAt: string | null
@@ -39,6 +41,7 @@ export type AgentItem = {
   executionMode?: 'on_demand' | 'autonomous' | 'hybrid'
   requireHumanApproval?: boolean
   schedule?: AgentSchedule & { nextRunAt: string | null; lastRunAt: string | null }
+  riskTier?: { id: string; level: string; risk: RiskLevel; isActive: boolean } | null
   automationRules?: AutomationRuleItem[]
   /** True for the creator and superadmins: they can edit, delete and change status */
   canManage: boolean
@@ -91,6 +94,7 @@ export type AgentPayload = {
   customCapabilities?: CustomCapability[]
   executionMode?: 'on_demand' | 'autonomous' | 'hybrid'
   requireHumanApproval?: boolean
+  riskTierId?: string
   schedule?: AgentSchedule
   aiConfig?: {
     provider: '' | 'groq' | 'openrouter' | 'openai'

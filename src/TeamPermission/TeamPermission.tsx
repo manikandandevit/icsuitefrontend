@@ -4,8 +4,10 @@ import RolesPanel from './RolesPanel'
 import TeamsPanel from './TeamsPanel'
 import PermissionPanel from './PermissionPanel'
 import ApproversPanel from './ApproversPanel'
+import RiskTiersPanel from './RiskTiersPanel'
+import LifecyclePanel from './LifecyclePanel'
 
-type Tab = 'roles' | 'teams' | 'permission' | 'approvers'
+type Tab = 'roles' | 'teams' | 'permission' | 'lifecycle' | 'approvers' | 'risk-tiers'
 
 const BROWN = 'var(--c-text)'
 const TAN = 'var(--c-main)'
@@ -27,9 +29,19 @@ const tabs: { id: Tab; label: string; icon: string }[] = [
     icon: 'M12 1.5 3.75 4.88v6.07c0 5.1 3.52 9.86 8.25 11.05 4.73-1.19 8.25-5.95 8.25-11.05V4.88L12 1.5Zm-1.2 14.7-3.6-3.6 1.4-1.4 2.2 2.2 5-5 1.4 1.4-6.4 6.4Z',
   },
   {
+    id: 'lifecycle',
+    label: 'Agent Lifecycle',
+    icon: 'M4 12a8 8 0 0 1 14-5.3V4h2v6h-6V8h3.1A6 6 0 1 0 18 12h2a8 8 0 0 1-16 0Z',
+  },
+  {
     id: 'approvers',
     label: 'Approvers Flow',
     icon: 'M5 3a3 3 0 0 1 1 5.83v2.17h10a2 2 0 0 1 2 2v2.17a3 3 0 1 1-2 0V13H6v2.17a3 3 0 1 1-2 0V8.83A3 3 0 0 1 5 3Z',
+  },
+  {
+    id: 'risk-tiers',
+    label: 'Risk Tiers',
+    icon: 'M3 20h4v-6H3v6Zm7 0h4V9h-4v11Zm7 0h4V4h-4v16Z',
   },
 ]
 
@@ -90,7 +102,9 @@ function TeamPermission() {
           {activeTab === 'roles' && <RolesPanel />}
           {activeTab === 'teams' && <TeamsPanel />}
           {activeTab === 'permission' && <PermissionPanel />}
-          {activeTab === 'approvers' && <ApproversPanel />}
+          {activeTab === 'lifecycle' && <LifecyclePanel />}
+          {activeTab === 'approvers' && <ApproversPanel onOpenLifecycle={() => setActiveTab('lifecycle')} />}
+          {activeTab === 'risk-tiers' && <RiskTiersPanel />}
         </div>
       </div>
     </AppLayout>

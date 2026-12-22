@@ -9,6 +9,8 @@ import CapabilityModal from './CapabilityModal'
 import ScheduleFields from './ScheduleFields'
 import { newSchedule, scheduleText } from './schedule'
 import UserAccessPicker from './UserAccessPicker'
+import Dropdown from '../components/Dropdown'
+import { RISKS, riskTierApi, type RiskTierItem } from '../api/riskTierApi'
 import {
   knowledgeSourceApi,
   type CustomApiItem,
@@ -360,6 +362,9 @@ function CreateAgent() {
   // Step 3: Capabilities
   const [capabilities, setCapabilities] = useState<string[]>(['retrieve_information', 'analyse_data'])
   const [customCapabilities, setCustomCapabilities] = useState<CustomCapability[]>([])
+  const [riskTierId, setRiskTierId] = useState('')
+  // Active tiers, plus the agent's own tier if it was made inactive later
+  const [riskTiers, setRiskTiers] = useState<Pick<RiskTierItem, 'id' | 'level' | 'risk' | 'description'>[]>([])
   // The capability open in the popup: 'new', one to change, or null when it is closed
   const [capabilityForm, setCapabilityForm] = useState<CustomCapability | 'new' | null>(null)
   // The skill waiting for the user to confirm its deletion
@@ -387,6 +392,14 @@ function CreateAgent() {
       setFolders(f)
       setCustomApis(a)
     })
+
+    // Tiers to pick from. Viewing shows only the agent's own tier.
+    if (!viewOnly) {
+      riskTierApi
+        .options()
+        .then((list) => setRiskTiers((own) => [...list, ...own.filter((t) => !list.some((x) => x.id === t.id))]))
+        .catch(() => toast.error('Failed to load risk tiers'))
+    }
 
     // Users list for the access picker (not critical: the agent still works without it)
     if (!viewOnly) agentApi.users().then(setAllUsers).catch(() => setAllUsers([]))
@@ -416,6 +429,11 @@ function CreateAgent() {
           setAllowedUserIds(a.allowedUsers.map((u) => u.id))
           if (a.capabilities) setCapabilities(a.capabilities)
           setCustomCapabilities(a.customCapabilities || [])
+          if (a.riskTier) {
+            const own = a.riskTier
+            setRiskTierId(own.id)
+            setRiskTiers((list) => (list.some((t) => t.id === own.id) ? list : [...list, { id: own.id, level: own.level, risk: own.risk, description: '' }]))
+          }
           if (a.executionMode) setExecutionMode(a.executionMode)
           if (a.schedule) setSchedule({ every: a.schedule.every, time: a.schedule.time, weekday: a.schedule.weekday, timeZone: a.schedule.timeZone })
           if (typeof a.requireHumanApproval === 'boolean') setRequireHumanApproval(a.requireHumanApproval)
@@ -472,6 +490,7 @@ function CreateAgent() {
     }
     if (s === 2) {
       if (capabilities.length === 0) return 'Select at least one skill'
+      if (!riskTierId) return 'Select a risk tier for this agent'
       if (executionMode === 'autonomous' && schedule.every === 'off') return 'Select when the autonomous agent runs'
     }
     if (s === 3 && totalPicked === 0) return 'Select at least one knowledge source'
@@ -507,6 +526,7 @@ function CreateAgent() {
       customApiIds: pickedApis.map((a) => a.id),
       capabilities,
       customCapabilities,
+      riskTierId,
       executionMode,
       requireHumanApproval,
       schedule,
@@ -623,7 +643,7 @@ function CreateAgent() {
                     : id === 'crif_bizinsights'
                       ? 'ACRA Data & Credit Score API'
                       : id === 'workday'
-                        ? 'HR, employees & payroll (demo)'
+                        ? 'HR, employees & payroll'
                       : info.connectedEmail && info.connectedEmail !== 'Demo Connected'
                         ? `Connected as ${info.connectedEmail}`
                         : 'Connected'
@@ -857,6 +877,8 @@ function CreateAgent() {
     setSkillToDelete(null)
   }
 
+  const selectedTier = riskTiers.find((t) => t.id === riskTierId)
+
   const stepCapabilities = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -904,31 +926,10 @@ function CreateAgent() {
                     backgroundColor: active ? 'rgba(var(--c-main-rgb), 0.06)' : 'var(--c-card)',
                   }}
                 >
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      width: 20,
-                      height: 20,
-                      borderRadius: '50%',
-                      flexShrink: 0,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: `1.5px solid ${active ? 'var(--c-main)' : BORDER}`,
-                      backgroundColor: active ? 'var(--c-main)' : 'transparent',
-                      color: '#FFFFFF',
-                    }}
-                  >
-                    {active && (
-                      <svg viewBox="0 0 24 24" width={12} height={12} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M5 12.5 10 17l9-10" />
-                      </svg>
-                    )}
-                  </span>
                   <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: BROWN, overflowWrap: 'anywhere' }}>
                       {cap.title}
-                      {!active && !viewOnly && (
+                      {!active && (
                         <span style={{ marginLeft: 8, padding: '1px 8px', borderRadius: 999, fontSize: 11, fontWeight: 600, color: MUTED, backgroundColor: 'rgba(var(--c-text-rgb), 0.08)', whiteSpace: 'nowrap' }}>Disabled</span>
                       )}
                     </span>
@@ -972,6 +973,32 @@ function CreateAgent() {
             )
           })}
         </div>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <SectionTitle>
+          Risk Tier<span style={{ color: '#C62828' }}> *</span>
+        </SectionTitle>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <Dropdown
+            label="Risk tier"
+            value={riskTierId}
+            options={riskTiers.map((t) => ({ value: t.id, label: t.level, hint: RISKS[t.risk].label }))}
+            placeholder={riskTiers.length === 0 && !viewOnly ? 'No active tiers yet' : 'Select risk tier'}
+            onChange={setRiskTierId}
+            disabled={viewOnly || riskTiers.length === 0}
+            style={{ width: 280 }}
+          />
+        </div>
+        {selectedTier?.description ? (
+          <div style={{ maxWidth: 720, padding: '10px 14px', borderRadius: 4, borderLeft: `3px solid ${RISKS[selectedTier.risk].color}`, backgroundColor: 'rgba(var(--c-text-rgb), 0.04)', fontSize: 13, lineHeight: 1.6, color: 'rgba(var(--c-text-rgb), 0.8)' }}>
+            {selectedTier.description}
+          </div>
+        ) : (
+          <span style={{ fontSize: 12, color: MUTED, lineHeight: 1.5 }}>
+            {riskTiers.length === 0 && !viewOnly ? 'Ask an admin to add risk tiers in Teams & Permission → Risk Tiers.' : 'Which risk tier this agent belongs to.'}
+          </span>
+        )}
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
@@ -1142,6 +1169,7 @@ function CreateAgent() {
         .map((c) => (
           <div key={c.key}>{reviewRow(`Purpose: ${c.name}`, c.rule)}</div>
         ))}
+      {reviewRow('Risk Tier', selectedTier ? `${selectedTier.level} (${RISKS[selectedTier.risk].label})` : '-')}
       {reviewRow('Purpose', purpose || '-')}
       {reviewRow('Control', control || '-')}
       {reviewRow(

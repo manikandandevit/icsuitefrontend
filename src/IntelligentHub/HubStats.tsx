@@ -41,10 +41,10 @@ function HubStats({ totalAgents, activeAgents, inactiveAgents, knowledgeSources,
   return <StatCards stats={stats} />
 }
 
-// small: two cards per row as one short line (icon, label, number)
+// small: short cards in one row (icon, label, number)
 export function StatCards({ stats, small }: { stats: Stat[]; small?: boolean }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: small ? 'repeat(2, minmax(0, 1fr))' : 'repeat(auto-fit, minmax(220px, 1fr))', gap: small ? 12 : 20 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: small ? 'repeat(auto-fit, minmax(180px, 1fr))' : 'repeat(auto-fit, minmax(220px, 1fr))', gap: small ? 12 : 20 }}>
       <style>{css}</style>
       {stats.map((s, i) => (
         <div

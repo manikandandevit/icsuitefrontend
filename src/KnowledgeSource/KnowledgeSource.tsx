@@ -256,7 +256,7 @@ function KnowledgeSource() {
           provider === 'acra'
             ? 'Singapore company profile & XBRL financial data source is ready.'
             : provider === 'workday'
-              ? 'Workday HR, employee and payroll source is ready (demo).'
+              ? 'Workday HR, employee and payroll source is ready.'
               : 'ACRA profile, credit score & risk analytics source is ready.',
       })
       window.setTimeout(() => {

@@ -1,4 +1,4 @@
-import { approverLabel, type Approver } from '../api/approvalApi'
+import type { Approver } from '../api/approvalApi'
 
 const css = `
 @keyframes ab-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -21,22 +21,22 @@ const Icon = ({ d, size }: { d: string; size: number }) => (
   </svg>
 )
 
-// Up to 7 steps stay in one row, more are split into rows of 6
-const MAX_ONE_ROW = 7
-const PER_ROW = 6
+// Up to 10 steps stay in one row, more are split into rows of 8
+const MAX_ONE_ROW = 10
+const PER_ROW = 8
 
 // Banner with the way of a new agent: created, each approver in order, ready to open
 function ApproversBanner({ approvers, note }: { approvers: Approver[]; note: string }) {
   const count = approvers.length
   const steps = [
     { label: '', name: 'New Agent', icon: ICONS.robot, order: 0 },
-    ...approvers.map((a, i) => ({ label: approverLabel(i), name: a.userName, icon: ICONS.approver, order: i + 1 })),
+    ...approvers.map((a, i) => ({ label: a.stages?.length ? a.stages.map((s) => s.name).join(', ') : `Stage ${i + 1}`, name: a.userName, icon: ICONS.approver, order: i + 1 })),
     { label: '', name: 'Ready', icon: ICONS.ready, order: 0 },
   ]
   const perRow = steps.length <= MAX_ONE_ROW ? steps.length : PER_ROW
 
   return (
-    <div style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', height: '100%', borderRadius: 6, padding: '13px 16px', color: '#FFFFFF', display: 'flex', flexDirection: 'column', gap: 12, backgroundImage: 'linear-gradient(120deg, var(--c-dark) 0%, var(--c-dark-2) 60%, var(--c-banner-1) 100%)' }}>
+    <div style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', borderRadius: 6, padding: '10px 16px', color: '#FFFFFF', display: 'flex', flexDirection: 'column', gap: 8, backgroundImage: 'linear-gradient(120deg, var(--c-dark) 0%, var(--c-dark-2) 60%, var(--c-banner-1) 100%)' }}>
       <style>{css}</style>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -84,6 +84,9 @@ function ApproversBanner({ approvers, note }: { approvers: Approver[]; note: str
               <span title={s.order ? `${s.label}: ${s.name}` : undefined} style={{ marginTop: 5, maxWidth: '100%', padding: '0 4px', boxSizing: 'border-box', fontSize: 13, fontWeight: 600, lineHeight: 1.3, textTransform: s.order ? 'capitalize' : 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {s.name}
               </span>
+              {s.order > 0 && (
+                <span style={{ maxWidth: '100%', padding: '0 4px', boxSizing: 'border-box', fontSize: 11, color: 'rgba(255, 255, 255, 0.75)', lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.label}</span>
+              )}
             </li>
           ))}
         </ol>

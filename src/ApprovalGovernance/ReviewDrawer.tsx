@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { FILE_ACCEPT, MAX_FILES, MAX_FILE_MB, fileProblem, reviewApi, type ReviewMessage, type ReviewThread } from '../api/reviewApi'
+import { FILE_ACCEPT, MAX_FILES, MAX_FILE_MB, fileProblem, reviewApi, type ReviewMessage, type ReviewStage, type ReviewThread } from '../api/reviewApi'
 import { toast } from '../components/Toast'
 import { formatTime } from '../Settings/formatTime'
 
@@ -29,12 +29,14 @@ const ClipIcon = () => (
 function Message({ agentId, message }: { agentId: string; message: ReviewMessage }) {
   const isQuestion = message.type === 'question'
   return (
-    <article style={{ borderRadius: 8, border: BORDER, borderLeft: `3px solid ${isQuestion ? 'var(--c-accent)' : '#16A34A'}`, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <article style={{ borderRadius: 4, border: BORDER, borderLeft: `3px solid ${isQuestion ? 'var(--c-accent)' : '#16A34A'}`, padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: NAVY }}>{isQuestion ? 'Question' : 'Review answer'}</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: NAVY }}>
+          {isQuestion ? 'Question' : 'Answer'} <span style={{ fontWeight: 500, color: MUTED, textTransform: 'capitalize' }}>· {message.userName}</span>
+        </span>
         <span style={{ fontSize: 11, color: MUTED }}>{formatTime(message.createdAt)}</span>
       </div>
-      <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: NAVY, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{message.text}</p>
+      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: NAVY, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{message.text}</p>
       {message.attachments.map((f) => (
         <button
           key={f.id}
@@ -49,10 +51,40 @@ function Message({ agentId, message }: { agentId: string; message: ReviewMessage
           <span style={{ marginLeft: 'auto', flexShrink: 0, fontWeight: 500, color: MUTED }}>{sizeText(f.size)}</span>
         </button>
       ))}
-      <span style={{ fontSize: 12, color: MUTED }}>
-        {message.userName} · Stage {message.stage}
-      </span>
     </article>
+  )
+}
+
+// What the approver decided at this stage and why
+function Decision({ stage, isLast }: { stage: ReviewStage; isLast: boolean }) {
+  const rejected = stage.decision === 'rejected'
+  const color = rejected ? '#C62828' : '#15803D'
+  return (
+    <article style={{ borderRadius: 4, border: BORDER, borderLeft: `3px solid ${color}`, padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 4, backgroundColor: rejected ? 'rgba(198, 40, 40, 0.04)' : 'rgba(21, 128, 61, 0.04)' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+        <span style={{ fontSize: 12, fontWeight: 700, color }}>
+          {rejected ? 'Rejected' : isLast ? 'Approved' : 'Moved'} <span style={{ fontWeight: 500, color: MUTED, textTransform: 'capitalize' }}>· {stage.decidedBy}</span>
+        </span>
+        {stage.decidedAt && <span style={{ fontSize: 11, color: MUTED }}>{formatTime(stage.decidedAt)}</span>}
+      </div>
+      {stage.reason && <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: NAVY, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{stage.reason}</p>}
+    </article>
+  )
+}
+
+// One stage: its name and approver, the questions and answers, then the decision
+function StageBlock({ agentId, stage, messages, isLast }: { agentId: string; stage: ReviewStage; messages: ReviewMessage[]; isLast: boolean }) {
+  return (
+    <section aria-label={stage.stageName || `Stage ${stage.stage}`} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, paddingBottom: 4, borderBottom: BORDER }}>
+        <span style={{ fontSize: 12, fontWeight: 700, color: NAVY, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{stage.stageName || `Stage ${stage.stage}`}</span>
+        <span style={{ flexShrink: 0, fontSize: 11, color: MUTED, textTransform: 'capitalize' }}>{stage.approver}</span>
+      </div>
+      {messages.map((m) => (
+        <Message key={m.id} agentId={agentId} message={m} />
+      ))}
+      {stage.decision && <Decision stage={stage} isLast={isLast} />}
+    </section>
   )
 }
 
@@ -71,6 +103,7 @@ function ReviewDrawer({ agentId, agentName, onClose, onSent }: Props) {
   const [text, setText] = useState('')
   const [files, setFiles] = useState<File[]>([])
   const [sending, setSending] = useState(false)
+  const [tab, setTab] = useState<'ask' | 'history'>('ask')
   const picker = useRef<HTMLInputElement>(null)
   const panel = useRef<HTMLElement>(null)
 
@@ -97,6 +130,12 @@ function ReviewDrawer({ agentId, agentName, onClose, onSent }: Props) {
   }
 
   const isQuestion = thread?.canSend === 'question'
+  // The stage waiting now (none once approved or rejected); every stage before it is history
+  const stages = thread?.stages || []
+  const stopped = stages.some((st) => st.decision === 'rejected')
+  const current = stopped ? undefined : stages.find((st) => !st.decision)
+  const currentMessages = current ? (thread?.messages || []).filter((m) => m.stage === current.stage) : []
+  const history = stages.filter((st) => st.decision && (thread?.messages.some((m) => m.stage === st.stage) || st.reason || st.decision))
   const send = async () => {
     setSending(true)
     try {
@@ -126,30 +165,59 @@ function ReviewDrawer({ agentId, agentName, onClose, onSent }: Props) {
         className="rv-panel"
         style={{ position: 'absolute', top: 0, right: 0, height: '100%', width: 'min(420px, 100%)', boxSizing: 'border-box', outline: 'none', backgroundColor: 'var(--c-card)', boxShadow: '-10px 0 28px rgba(var(--c-dark-rgb), 0.2)', display: 'flex', flexDirection: 'column' }}
       >
-        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '16px 20px', borderBottom: BORDER }}>
+        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '12px 16px', borderBottom: BORDER }}>
           <div style={{ minWidth: 0 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: NAVY }}>Review</h2>
-            <p style={{ margin: '2px 0 0', fontSize: 13, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{agentName}</p>
+            <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: NAVY }}>Review</h2>
+            <p style={{ margin: '2px 0 0', fontSize: 12, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{agentName}</p>
           </div>
           <button type="button" onClick={close} aria-label="Close" style={{ width: 32, height: 32, flexShrink: 0, borderRadius: 6, border: BORDER, backgroundColor: 'var(--c-card)', color: NAVY, fontSize: 18, lineHeight: 1, cursor: 'pointer' }}>
             ×
           </button>
         </header>
 
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {!thread && (
             <p role="status" style={{ margin: 0, fontSize: 13, color: error ? '#C62828' : MUTED }}>
               {error || 'Loading...'}
             </p>
           )}
-          {thread?.messages.map((m) => (
-            <Message key={m.id} agentId={agentId} message={m} />
-          ))}
-          {thread && thread.messages.length === 0 && !thread.canSend && <p style={{ margin: 0, fontSize: 13, color: MUTED }}>No questions yet.</p>}
+          {thread && (
+            <div role="tablist" aria-label="Review" style={{ display: 'flex', border: BORDER, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
+              {(
+                [
+                  ['ask', 'Ask'],
+                  ['history', `History${history.length ? ` (${history.length})` : ''}`],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === key}
+                  onClick={() => setTab(key)}
+                  style={{ flex: 1, height: 30, border: 0, fontSize: 12, fontWeight: 600, cursor: 'pointer', backgroundColor: tab === key ? 'var(--c-main)' : 'var(--c-card)', color: tab === key ? 'var(--c-button-ink)' : NAVY }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
 
-          {thread?.canSend && (
+          {/* History: earlier stages with their questions, answers and the decision with its reason */}
+          {thread && tab === 'history' && (history.length ? history.map((st) => <StageBlock key={st.stage} agentId={agentId} stage={st} messages={thread.messages.filter((m) => m.stage === st.stage)} isLast={st.stage === thread.stages?.length} />) : <p style={{ margin: 0, fontSize: 13, color: MUTED }}>No earlier stages yet.</p>)}
+
+          {/* Ask: the questions and answers of the stage that is waiting now */}
+          {thread && tab === 'ask' && (
+            <>
+              {current && currentMessages.length > 0 && <StageBlock agentId={agentId} stage={current} messages={currentMessages} isLast={false} />}
+              {!current && !thread.stages?.length && thread.messages.map((m) => <Message key={m.id} agentId={agentId} message={m} />)}
+              {currentMessages.length === 0 && !thread.canSend && <p style={{ margin: 0, fontSize: 13, color: MUTED }}>{current ? 'No questions yet.' : 'No stage is waiting. See History.'}</p>}
+            </>
+          )}
+
+          {thread?.canSend && tab === 'ask' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700, color: NAVY }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 700, color: NAVY }}>
                 {isQuestion ? 'Question' : 'Your answer'}
                 <textarea
                   className="rv-text"
@@ -157,12 +225,12 @@ function ReviewDrawer({ agentId, agentName, onClose, onSent }: Props) {
                   maxLength={2000}
                   onChange={(e) => setText(e.target.value)}
                   placeholder={isQuestion ? 'What do you want to ask about this agent?' : 'Write your answer to the question'}
-                  style={{ minHeight: 130, resize: 'vertical', padding: '10px 12px', borderRadius: 6, border: '1px solid rgba(var(--c-text-rgb), 0.22)', fontFamily: 'inherit', fontSize: 14, fontWeight: 400, lineHeight: 1.5, color: NAVY }}
+                  style={{ minHeight: 90, resize: 'vertical', padding: '8px 10px', borderRadius: 4, border: '1px solid rgba(var(--c-text-rgb), 0.22)', fontFamily: 'inherit', fontSize: 13, fontWeight: 400, lineHeight: 1.5, color: NAVY }}
                 />
               </label>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: NAVY }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: NAVY }}>
                   Attachments <span style={{ fontWeight: 500, color: MUTED }}>(optional)</span>
                 </span>
                 {files.map((f, i) => (
@@ -176,7 +244,7 @@ function ReviewDrawer({ agentId, agentName, onClose, onSent }: Props) {
                   </div>
                 ))}
                 {files.length < MAX_FILES && (
-                  <button type="button" className="rv-file" onClick={() => picker.current?.click()} style={{ padding: '12px 14px', borderRadius: 6, border: '1.5px dashed rgba(var(--c-text-rgb), 0.3)', backgroundColor: 'var(--c-card)', color: NAVY, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+                  <button type="button" className="rv-file" onClick={() => picker.current?.click()} style={{ padding: '8px 12px', borderRadius: 4, border: '1.5px dashed rgba(var(--c-text-rgb), 0.3)', backgroundColor: 'var(--c-card)', color: NAVY, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
                     {files.length ? 'Add more files' : 'Choose files'}
                     <span style={{ display: 'block', marginTop: 2, fontSize: 11, fontWeight: 500, color: MUTED }}>
                       PDF, image, Word, Excel, CSV or text. Up to {MAX_FILES} files, {MAX_FILE_MB} MB each.
@@ -189,12 +257,12 @@ function ReviewDrawer({ agentId, agentName, onClose, onSent }: Props) {
           )}
         </div>
 
-        <footer style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '14px 20px', borderTop: BORDER }}>
-          <button type="button" onClick={close} style={{ height: 38, padding: '0 18px', borderRadius: 6, border: BORDER, backgroundColor: 'var(--c-card)', color: NAVY, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+        <footer style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '10px 16px', borderTop: BORDER }}>
+          <button type="button" onClick={close} style={{ height: 34, padding: '0 16px', borderRadius: 4, border: BORDER, backgroundColor: 'var(--c-card)', color: NAVY, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
             Close
           </button>
-          {thread?.canSend && (
-            <button type="button" onClick={send} disabled={sending || !text.trim()} style={{ height: 38, padding: '0 22px', borderRadius: 6, border: 0, backgroundColor: 'var(--c-button)', color: 'var(--c-button-ink)', fontSize: 13, fontWeight: 600, cursor: sending || !text.trim() ? 'not-allowed' : 'pointer', opacity: sending || !text.trim() ? 0.5 : 1 }}>
+          {thread?.canSend && tab === 'ask' && (
+            <button type="button" onClick={send} disabled={sending || !text.trim()} style={{ height: 34, padding: '0 18px', borderRadius: 4, border: 0, backgroundColor: 'var(--c-button)', color: 'var(--c-button-ink)', fontSize: 13, fontWeight: 600, cursor: sending || !text.trim() ? 'not-allowed' : 'pointer', opacity: sending || !text.trim() ? 0.5 : 1 }}>
               {sending ? 'Sending...' : 'Send'}
             </button>
           )}

@@ -5,6 +5,7 @@ import { getStoredUser, hasPermission, type AuthUser } from '../api/authApi'
 import { approvalApi, type Approver } from '../api/approvalApi'
 import Dropdown from '../components/Dropdown'
 import EmptyState from '../components/EmptyState'
+import { Modal } from '../IntelligentHub/AgentModals'
 import { toast } from '../components/Toast'
 import { StatCards, StatIcon } from '../IntelligentHub/HubStats'
 import { formatTime } from '../Settings/formatTime'
@@ -18,19 +19,19 @@ const BORDER = '1px solid rgba(var(--c-text-rgb), 0.14)'
 const REFRESH_MS = 15000
 const PAGE_SIZE = 8
 
-const cell: CSSProperties = { padding: '12px 14px', textAlign: 'left', verticalAlign: 'middle' }
+const cell: CSSProperties = { padding: '10px 14px', textAlign: 'left', verticalAlign: 'middle' }
 const button: CSSProperties = { height: 30, padding: '0 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }
 
 // Review: this person has to write now (the approver asks, the creator answers).
-// Pending: asked, not answered yet. View Answer: read what was written.
+// Orange: asked, not answered yet. Filled: read what was written.
 // A creator who is not a superadmin has nothing to open after answering.
 function reviewButtonOf({ approval, ownerId }: AgentItem, user: AuthUser | null) {
   if (approval.review?.canSend) return { text: 'Review', style: { border: '1px solid var(--c-main)', backgroundColor: 'var(--c-card)', color: 'var(--c-main-ink)' } }
   if (!approval.review?.count || (ownerId === user?.id && user.typeofUser !== 'superadmin')) return null
   if (approval.status === 'pending' && approval.review.state === 'asked') {
-    return { text: 'Pending', style: { border: '1px solid rgba(180, 83, 9, 0.4)', backgroundColor: 'rgba(245, 158, 11, 0.12)', color: '#B45309' } }
+    return { text: 'Review', style: { border: '1px solid rgba(180, 83, 9, 0.4)', backgroundColor: 'rgba(245, 158, 11, 0.12)', color: '#B45309' } }
   }
-  return { text: 'View Answer', style: { border: '1px solid var(--c-main)', backgroundColor: 'var(--c-main)', color: 'var(--c-button-ink)' } }
+  return { text: 'Review', style: { border: '1px solid var(--c-main)', backgroundColor: 'var(--c-main)', color: 'var(--c-button-ink)' } }
 }
 
 const MINE = 'Waiting for you'
@@ -52,6 +53,13 @@ function ApprovalGovernance() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState('')
+  // The move or reject waiting for a reason in the card
+  const [deciding, setDeciding] = useState<{ agent: AgentItem; decision: 'approve' | 'reject'; isLast: boolean } | null>(null)
+  const [reason, setReason] = useState('')
+  const openDecision = (agent: AgentItem, decision: 'approve' | 'reject', isLast = false) => {
+    setReason('')
+    setDeciding({ agent, decision, isLast })
+  }
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('All')
   const [page, setPage] = useState(1)
@@ -80,19 +88,20 @@ function ApprovalGovernance() {
   }, [load])
 
   const decide = async (agent: AgentItem, decision: 'approve' | 'reject') => {
-    if (decision === 'reject' && !window.confirm(`Reject "${agent.name}"? It cannot be opened, and it is deleted automatically after 24 hours.`)) return
+    if (!reason.trim()) return
     setBusyId(agent.id)
     try {
-      const updated = await approvalApi[decision](agent.id, agent.approval.stage)
+      const updated = await approvalApi[decision](agent.id, agent.approval.stage, reason.trim())
       setAgents((list) => list.map((a) => (a.id === updated.id ? updated : a)))
       const { stage, steps, status } = updated.approval
       if (status === 'rejected') toast.success(`${agent.name} is rejected`)
-      else toast.success(stage ? `${agent.name} moved to ${steps[stage - 1].name}` : `${agent.name} is approved`)
+      else toast.success(stage ? `${agent.name} moved to ${steps[stage - 1].stage || steps[stage - 1].name} (${steps[stage - 1].name})` : `${agent.name} is approved`)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to save your decision')
       void load()
     } finally {
       setBusyId('')
+      setDeciding(null)
     }
   }
 
@@ -106,7 +115,7 @@ function ApprovalGovernance() {
   const words = search.trim().toLowerCase()
   const shown = agents.filter((a) => {
     if (filter === MINE ? !a.approval.isMyTurn : filter !== 'All' && labelOf(a.approval).text !== filter) return false
-    return [a.name, a.ownerName, ...a.approval.steps.map((s) => s.name)].some((t) => t.toLowerCase().includes(words))
+    return [a.name, a.ownerName, ...a.approval.steps.flatMap((s) => [s.name, s.stage || ''])].some((t) => t.toLowerCase().includes(words))
   })
   // The list can get shorter while the page is open, so never stay behind the last page
   const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE))
@@ -123,11 +132,8 @@ function ApprovalGovernance() {
   return (
     <AppLayout title="Approval & Governance">
       <div style={{ minHeight: '100%', boxSizing: 'border-box', padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
-        {/* Half banner, half cards. One below the other when there is no room. */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))', gap: 12 }}>
-          <ApproversBanner approvers={approvers} note={loading ? 'Loading...' : error || 'No approvers yet. Add them in Teams & Permission, Approvers Flow. Until then new agents open without approval.'} />
-          <StatCards stats={stats} small />
-        </div>
+        <ApproversBanner approvers={approvers} note={loading ? 'Loading...' : error || 'No approvers yet. Add them in Teams & Permission, Approvers Flow. Until then new agents open without approval.'} />
+        <StatCards stats={stats} small />
 
         {/* Fills the rest of the page, so the pagination stays at the bottom */}
         <section aria-label="Agents" style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', border: BORDER, borderRadius: 6, backgroundColor: 'var(--c-card)', overflow: 'hidden' }}>
@@ -156,11 +162,11 @@ function ApprovalGovernance() {
           </div>
 
           <div style={{ flexShrink: 0, overflowX: 'auto', marginBottom: -1, borderBottom: BORDER }}>
-            <table style={{ width: '100%', minWidth: 1060, borderCollapse: 'collapse', fontSize: 13, color: NAVY }}>
+            <table style={{ width: '100%', minWidth: 1060, borderCollapse: 'collapse', fontSize: 12, color: NAVY }}>
               <thead>
                 <tr style={{ borderTop: BORDER, backgroundColor: 'var(--c-tint-2)' }}>
                   {['Agent', 'Created by', 'Created on', 'Stage', 'Status', 'Action'].map((h) => (
-                    <th key={h} scope="col" style={{ ...cell, fontSize: 12, fontWeight: 600, color: MUTED, whiteSpace: 'nowrap' }}>
+                    <th key={h} scope="col" style={{ ...cell, fontSize: 11, fontWeight: 600, color: MUTED, whiteSpace: 'nowrap' }}>
                       {h}
                     </th>
                   ))}
@@ -178,14 +184,14 @@ function ApprovalGovernance() {
                       <td style={cell}>{a.ownerName || '-'}</td>
                       <td style={{ ...cell, whiteSpace: 'nowrap' }}>
                         {createdOn}
-                        <div style={{ fontSize: 12, color: MUTED }}>{createdAt}</div>
+                        <div style={{ fontSize: 11, color: MUTED }}>{createdAt}</div>
                       </td>
                       <td style={{ ...cell, minWidth: 200 }}>
                         <ApprovalStage approval={a.approval} />
                       </td>
                       <td style={cell}>
                         <ApprovalLabel approval={a.approval} />
-                        {deleteAt && <div style={{ marginTop: 6, fontSize: 11, color: MUTED, whiteSpace: 'nowrap' }}>Deletes {formatTime(deleteAt)}</div>}
+                        {deleteAt && <div style={{ marginTop: 6, fontSize: 10, color: MUTED, whiteSpace: 'nowrap' }}>Deletes {formatTime(deleteAt)}</div>}
                       </td>
                       <td style={cell}>
                         <div style={{ display: 'flex', gap: 6 }}>
@@ -198,12 +204,12 @@ function ApprovalGovernance() {
                             </button>
                           )}
                           {isMyTurn && can(isLast ? 'approve' : 'move') && (
-                            <button type="button" disabled={Boolean(busyId)} onClick={() => decide(a, 'approve')} style={{ ...button, border: 0, backgroundColor: '#15803D', color: '#FFFFFF', opacity: busyId ? 0.6 : 1 }}>
+                            <button type="button" disabled={Boolean(busyId)} onClick={() => openDecision(a, 'approve', isLast)} style={{ ...button, border: 0, backgroundColor: '#15803D', color: '#FFFFFF', opacity: busyId ? 0.6 : 1 }}>
                               {isLast ? 'Done' : 'Move'}
                             </button>
                           )}
                           {isMyTurn && can('reject') && (
-                            <button type="button" disabled={Boolean(busyId)} onClick={() => decide(a, 'reject')} style={{ ...button, border: '1px solid rgba(220, 38, 38, 0.35)', backgroundColor: 'var(--c-card)', color: '#C62828', opacity: busyId ? 0.6 : 1 }}>
+                            <button type="button" disabled={Boolean(busyId)} onClick={() => openDecision(a, 'reject')} style={{ ...button, border: '1px solid rgba(220, 38, 38, 0.35)', backgroundColor: 'var(--c-card)', color: '#C62828', opacity: busyId ? 0.6 : 1 }}>
                               Reject
                             </button>
                           )}
@@ -236,7 +242,63 @@ function ApprovalGovernance() {
         </section>
       </div>
 
-      {reviewing && <ReviewDrawer agentId={reviewing.id} agentName={reviewing.name} onClose={() => setReviewing(null)} onSent={load} />}
+      {reviewing && <ReviewDrawer key={reviewing.id} agentId={reviewing.id} agentName={reviewing.name} onClose={() => setReviewing(null)} onSent={load} />}
+      {deciding && (() => {
+        const { agent, decision, isLast } = deciding
+        const isReject = decision === 'reject'
+        const word = isReject ? 'Reject' : isLast ? 'Done' : 'Move'
+        const color = isReject ? '#C62828' : '#15803D'
+        const close = () => !busyId && setDeciding(null)
+        return (
+          <Modal
+            title={isReject ? 'Reject agent' : isLast ? 'Approve agent' : 'Move to next stage'}
+            width={440}
+            onClose={close}
+            footer={
+              <>
+                <button type="button" disabled={Boolean(busyId)} onClick={close} style={{ ...button, height: 36, padding: '0 16px', borderRadius: 4, border: BORDER, backgroundColor: 'var(--c-card)', color: NAVY }}>
+                  Cancel
+                </button>
+                <button type="submit" form="decide-form" disabled={Boolean(busyId) || !reason.trim()} style={{ ...button, height: 36, padding: '0 16px', borderRadius: 4, border: 0, backgroundColor: color, color: '#FFFFFF', opacity: busyId || !reason.trim() ? 0.5 : 1 }}>
+                  {busyId ? 'Saving...' : word}
+                </button>
+              </>
+            }
+          >
+            <form
+              id="decide-form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                void decide(agent, decision)
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+            >
+              <div style={{ fontSize: 13, lineHeight: 1.6, color: NAVY }}>
+                <p style={{ margin: 0 }}>
+                  {word} <strong>{agent.name}</strong>?
+                </p>
+                <p style={{ margin: '2px 0 0', color: MUTED }}>
+                  {isReject ? 'It cannot be opened and is deleted automatically after 24 hours.' : isLast ? 'The agent is approved and can be opened.' : 'The agent goes to the next approver.'}
+                </p>
+              </div>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600, color: NAVY }}>
+                <span>
+                  Reason <span style={{ color: '#C62828' }}>*</span>
+                </span>
+                <textarea
+                  autoFocus
+                  value={reason}
+                  maxLength={500}
+                  rows={3}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder={isReject ? 'Why is this agent rejected?' : 'Why is this agent moved?'}
+                  style={{ resize: 'vertical', minHeight: 72, padding: '8px 10px', borderRadius: 4, border: '1px solid rgba(var(--c-text-rgb), 0.22)', backgroundColor: 'var(--c-card)', color: NAVY, fontSize: 13, fontWeight: 400, fontFamily: 'inherit', outline: 'none' }}
+                />
+              </label>
+            </form>
+          </Modal>
+        )
+      })()}
     </AppLayout>
   )
 }

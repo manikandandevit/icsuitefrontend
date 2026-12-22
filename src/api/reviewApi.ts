@@ -10,9 +10,21 @@ export type ReviewMessage = {
   createdAt: string
 }
 
+/** One stage of the approvers flow, with the decision and its reason once made */
+export type ReviewStage = {
+  stage: number
+  stageName: string
+  approver: string
+  decision: 'approved' | 'rejected' | null
+  decidedBy: string
+  decidedAt: string | null
+  reason: string
+}
+
 export type ReviewThread = {
   /** What the signed-in user can send now, null when only reading */
   canSend: 'question' | 'answer' | null
+  stages?: ReviewStage[]
   messages: ReviewMessage[]
 }
 
